@@ -1639,6 +1639,288 @@
         .role-badge.editor { background: var(--info); color: var(--white); }
         .role-badge.viewer { background: var(--text-light); color: var(--white); }
 
+        /* ==================== IMPORT & ARSIP ==================== */
+        /* Tombol aksi kartu jadi baris sendiri agar tidak menimpa judul */
+        .card-actions.show {
+            position: static;
+            justify-content: flex-end;
+            margin-bottom: 10px;
+        }
+
+        .card-action-btn.archive {
+            background: #718096;
+            color: var(--white);
+        }
+
+        .archive-toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .archive-toolbar input,
+        .archive-toolbar select {
+            padding: 10px 14px;
+            border: 2px solid #E2E8F0;
+            border-radius: var(--radius);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            background: var(--white);
+        }
+
+        .archive-toolbar input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .archive-group {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .archive-group-header {
+            background: linear-gradient(135deg, #4A5568 0%, #718096 100%);
+            color: var(--white);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .archive-group-header h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+        }
+
+        .archive-group-header small {
+            opacity: 0.85;
+            font-size: 0.8rem;
+        }
+
+        .archive-group-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .archive-group-actions .btn,
+        .archive-item-actions .btn {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
+        .archive-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            border-bottom: 1px solid #E2E8F0;
+            flex-wrap: wrap;
+        }
+
+        .archive-item:last-child {
+            border-bottom: none;
+        }
+
+        .archive-item:hover {
+            background: var(--bg);
+        }
+
+        .archive-item-info {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .archive-item-info h4 {
+            color: var(--primary);
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+        }
+
+        .archive-item-info p {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        .archive-item-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .type-badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-right: 8px;
+            vertical-align: middle;
+            color: var(--white);
+        }
+
+        .type-badge.program { background: var(--primary); }
+        .type-badge.finance { background: var(--success); }
+        .type-badge.meeting { background: var(--info); }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-light);
+            padding: 40px 20px;
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .empty-state i {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .info-box {
+            background: rgba(66, 153, 225, 0.08);
+            border: 1px solid rgba(66, 153, 225, 0.4);
+            border-radius: var(--radius);
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        .info-box .info-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .info-box .info-actions .btn {
+            padding: 8px 14px;
+            font-size: 0.8rem;
+        }
+
+        .mode-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .mode-option {
+            border: 2px solid #E2E8F0;
+            border-radius: var(--radius);
+            padding: 12px 15px;
+            cursor: pointer;
+            display: flex !important;
+            gap: 10px;
+            align-items: flex-start;
+            font-size: 0.85rem;
+            font-weight: 400 !important;
+            color: var(--text) !important;
+            margin-bottom: 0 !important;
+        }
+
+        .mode-option input {
+            width: auto !important;
+            margin-top: 4px;
+        }
+
+        .mode-option strong {
+            display: block;
+            color: var(--primary);
+        }
+
+        .mode-option:has(input:checked) {
+            border-color: var(--primary);
+            background: rgba(0, 51, 102, 0.04);
+        }
+
+        .check-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .check-list label {
+            display: flex !important;
+            align-items: center;
+            gap: 10px;
+            font-weight: 400 !important;
+            color: var(--text) !important;
+            background: var(--bg);
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .check-list input {
+            width: auto !important;
+        }
+
+        .import-summary {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .import-chip {
+            background: var(--bg);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .import-preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+            margin-bottom: 15px;
+        }
+
+        .import-preview-table th {
+            background: var(--bg);
+            color: var(--primary);
+            text-align: left;
+            padding: 8px;
+        }
+
+        .import-preview-table td {
+            padding: 8px;
+            border-bottom: 1px solid #E2E8F0;
+            vertical-align: top;
+        }
+
+        .import-warnings {
+            background: rgba(237, 137, 54, 0.1);
+            border-left: 4px solid var(--warning);
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-size: 0.8rem;
+            margin-bottom: 15px;
+        }
+
+        .import-warnings ul {
+            margin: 5px 0 0 18px;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .toast.warning {
+            background: var(--warning);
+        }
+
         /* Responsive Fixes */
         @media (max-width: 768px) {
             .header-top-wrapper {
@@ -1736,6 +2018,7 @@
             <li><button class="nav-btn" onclick="showView('finance', event)"><i class="fas fa-coins"></i> Keuangan</button></li>
             <li><button class="nav-btn" onclick="showView('meetings', event)"><i class="fas fa-users"></i> Rapat & Notulen</button></li>
             <li><button class="nav-btn admin-only" id="kpiNavBtn" onclick="showView('kpi', event)"><i class="fas fa-chart-line"></i> KPI</button></li>
+            <li><button class="nav-btn admin-only" id="archiveNavBtn" onclick="showView('archive', event)"><i class="fas fa-box-archive"></i> Arsip</button></li>
             <li><button class="nav-btn super-admin-only" id="usersNavBtn" onclick="showView('users', event)"><i class="fas fa-users-cog"></i> Users</button></li>
         </ul>
     </nav>
@@ -1747,6 +2030,7 @@
             <button class="admin-btn" onclick="openAddModal('finance')"><i class="fas fa-plus"></i> Tambah Keuangan</button>
             <button class="admin-btn" onclick="openAddModal('meeting')"><i class="fas fa-plus"></i> Tambah Rapat</button>
             <button class="admin-btn" onclick="openUploadNotulenModal()"><i class="fas fa-upload"></i> Upload Notulen</button>
+            <button class="admin-btn" onclick="openImportModal()"><i class="fas fa-file-import"></i> Import Data</button>
             <button class="admin-btn super-admin-only" onclick="openKpiSettingsModal()"><i class="fas fa-cog"></i> Atur KPI</button>
             <button class="admin-btn logout" onclick="logoutAdmin()"><i class="fas fa-sign-out-alt"></i> Logout</button>
         </div>
@@ -1891,6 +2175,31 @@
                 <div class="kpi-summary-grid" id="kpiSummary">
                     </div>
             </div>
+        </div>
+
+        <div id="archive" class="view-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;">
+                <h2 class="section-title" style="margin-bottom: 0;"><i class="fas fa-box-archive"></i> Arsip Kegiatan</h2>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-secondary" onclick="openBulkArchiveModal()"><i class="fas fa-box-archive"></i> Arsipkan Data Aktif</button>
+                    <button class="btn btn-primary" onclick="openImportModal()"><i class="fas fa-file-import"></i> Import Data Baru</button>
+                </div>
+            </div>
+
+            <div class="archive-toolbar">
+                <input type="text" id="archiveSearch" placeholder="Cari judul kegiatan di arsip..." oninput="renderArchive()">
+                <select id="archiveTypeFilter" onchange="renderArchive()">
+                    <option value="all">Semua Jenis</option>
+                    <option value="program">Program</option>
+                    <option value="finance">Keuangan</option>
+                    <option value="meeting">Rapat</option>
+                </select>
+                <select id="archiveLabelFilter" onchange="renderArchive()">
+                    <option value="all">Semua Kelompok Arsip</option>
+                </select>
+            </div>
+
+            <div id="archiveList"></div>
         </div>
 
         <div id="users" class="view-section">
@@ -2291,6 +2600,104 @@
         </div>
     </div>
 
+    <div class="modal" id="importModal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <span class="modal-close" onclick="closeImportModal()">&times;</span>
+                <h2><i class="fas fa-file-import"></i> Import Data Baru</h2>
+            </div>
+            <div class="modal-body">
+                <div class="info-box">
+                    <strong><i class="fas fa-info-circle"></i> Cara pakai:</strong>
+                    Unduh template Excel, isi sheet <em>Program</em>, <em>Keuangan</em>, dan/atau <em>Rapat</em>, lalu upload di sini.
+                    Kolom wajib hanya <strong>Judul</strong>; baris tanpa judul dilewati.
+                    Format yang didukung: Excel (.xlsx/.xls), CSV, dan JSON (file backup aplikasi ini).
+                    <div class="info-actions">
+                        <button type="button" class="btn btn-success" onclick="downloadImportTemplate(false)"><i class="fas fa-file-excel"></i> Template Kosong</button>
+                        <button type="button" class="btn btn-info" onclick="downloadImportTemplate(true)"><i class="fas fa-file-export"></i> Export Data Aktif (Excel)</button>
+                        <button type="button" class="btn btn-secondary" onclick="downloadBackupJson()"><i class="fas fa-download"></i> Backup Semua Data (JSON)</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Pilih File *</label>
+                    <div class="upload-area" onclick="document.getElementById('importFile').click()">
+                        <i class="fas fa-file-upload"></i>
+                        <h4>Klik untuk memilih file</h4>
+                        <p>.xlsx, .xls, .csv, .json (Maks 5MB)</p>
+                        <p id="importFileName" style="margin-top: 10px; color: var(--success); font-weight: 600;"></p>
+                    </div>
+                    <input type="file" id="importFile" accept=".xlsx,.xls,.csv,.json" onchange="handleImportFileSelect(event)" style="display: none;">
+                </div>
+
+                <div class="form-group">
+                    <label>Jenis data untuk CSV / sheet yang namanya tidak dikenali</label>
+                    <select id="importDefaultType" onchange="reparseImport()">
+                        <option value="program">Program</option>
+                        <option value="finance">Keuangan</option>
+                        <option value="meeting">Rapat</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Mode Import</label>
+                    <div class="mode-options">
+                        <label class="mode-option">
+                            <input type="radio" name="importMode" value="add" checked onchange="toggleImportMode()">
+                            <span><strong>Tambahkan</strong>Data baru ditambahkan, data yang ada tetap aktif.</span>
+                        </label>
+                        <label class="mode-option">
+                            <input type="radio" name="importMode" value="replace" onchange="toggleImportMode()">
+                            <span><strong>Arsipkan lama &amp; ganti</strong>Data aktif dengan jenis yang sama dipindah ke Arsip, lalu diganti data baru.</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group" id="importArchiveLabelGroup" style="display: none;">
+                    <label>Nama Kelompok Arsip</label>
+                    <input type="text" id="importArchiveLabel" placeholder="Contoh: Program Kerja 2026">
+                </div>
+
+                <div id="importPreview"></div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeImportModal()">Batal</button>
+                    <button type="button" class="btn btn-success" id="importSubmitBtn" onclick="commitImport()" disabled><i class="fas fa-check"></i> Import Sekarang</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="bulkArchiveModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-close" onclick="closeBulkArchiveModal()">&times;</span>
+                <h2><i class="fas fa-box-archive"></i> Arsipkan Data Aktif</h2>
+            </div>
+            <div class="modal-body">
+                <form id="bulkArchiveForm">
+                    <div class="form-group">
+                        <label>Data yang diarsipkan</label>
+                        <div class="check-list">
+                            <label><input type="checkbox" name="bulkArchiveType" value="program" checked> Program <span id="bulkCountProgram" style="margin-left:auto; color: var(--text-light);"></span></label>
+                            <label><input type="checkbox" name="bulkArchiveType" value="finance"> Keuangan <span id="bulkCountFinance" style="margin-left:auto; color: var(--text-light);"></span></label>
+                            <label><input type="checkbox" name="bulkArchiveType" value="meeting"> Rapat <span id="bulkCountMeeting" style="margin-left:auto; color: var(--text-light);"></span></label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Nama Kelompok Arsip *</label>
+                        <input type="text" id="bulkArchiveLabel" required placeholder="Contoh: Program Kerja 2026">
+                    </div>
+                    <p style="font-size: 0.85rem; color: var(--text-light);">Data tidak dihapus. Semua bisa dipulihkan lagi dari menu Arsip kapan saja.</p>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeBulkArchiveModal()">Batal</button>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-box-archive"></i> Arsipkan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <div class="login-modal" id="loginModal">
         <div class="login-box">
             <div class="logo">
@@ -2602,7 +3009,8 @@
         let notulenData = [];
         let kpiSettings = {};
         let usersData = [];
-        
+        let archiveData = [];
+
         let currentUserRole = null;
         let isAdmin = false;
         
@@ -2666,6 +3074,9 @@
             if (document.getElementById('kpi').classList.contains('active') && isAdmin) {
                 renderKpiDashboard();
             }
+            if (document.getElementById('archive').classList.contains('active') && isAdmin) {
+                renderArchive();
+            }
         }
 
         // ==========================================================
@@ -2687,12 +3098,18 @@
                 // MENGEMBALIKAN KODE SINKRONISASI YANG HILANG
                 if (data) {
                     // Gunakan normalizeArray untuk membaca semua data secara aman
-                    programsData = data.programs ? normalizeArray(data.programs) : [...defaultPrograms];
-                    financeData = data.finance ? normalizeArray(data.finance) : [...defaultFinance];
-                    meetingsData = data.meetings ? normalizeArray(data.meetings) : [...defaultMeetings];
+                    // Firebase menghapus key berisi array kosong. Setelah database pernah disimpan
+                    // oleh versi ini (initialized = true), key yang hilang berarti "kosong",
+                    // bukan "kembali ke data default" — penting agar data yang sudah diarsipkan
+                    // semua tidak muncul lagi sebagai data default.
+                    const initialized = data.initialized === true;
+                    programsData = data.programs ? normalizeArray(data.programs) : (initialized ? [] : [...defaultPrograms]);
+                    financeData = data.finance ? normalizeArray(data.finance) : (initialized ? [] : [...defaultFinance]);
+                    meetingsData = data.meetings ? normalizeArray(data.meetings) : (initialized ? [] : [...defaultMeetings]);
                     notulenData = data.notulen ? normalizeArray(data.notulen) : [];
                     usersData = data.users ? normalizeArray(data.users) : [...defaultUsers];
                     kpiSettings = data.kpiSettings || {...defaultKpiSettings};
+                    archiveData = data.archive ? normalizeArray(data.archive) : [];
                 }
                 
                 checkUserSession();
@@ -2711,6 +3128,7 @@
             notulenData = [];
             kpiSettings = {...defaultKpiSettings};
             usersData = [...defaultUsers];
+            archiveData = [];
         }
 
         // FUNGSI INI TELAH DIMODIFIKASI UNTUK MENANGKAP ERROR FIREBASE
@@ -2722,7 +3140,9 @@
                 meetings: meetingsData,
                 notulen: notulenData,
                 kpiSettings: kpiSettings,
-                users: usersData
+                users: usersData,
+                archive: archiveData,
+                initialized: true
             }).catch((error) => {
                 // MENGANGKAP ERROR ASINKRON DARI FIREBASE (Misal: Permission Denied, Kuota Habis, dll)
                 console.error("Save failed", error);
@@ -2950,7 +3370,7 @@
 
             // Jika logout saat di tab KPI / Users, paksa kembali ke Dashboard
             const activeView = document.querySelector('.view-section.active');
-            if (activeView && ['kpi', 'users'].includes(activeView.id)) {
+            if (activeView && ['kpi', 'users', 'archive'].includes(activeView.id)) {
                 showView('dashboard');
             }
             
@@ -2982,6 +3402,10 @@
                 showToast('Akses ditolak! Fitur KPI hanya untuk admin/editor.', 'error');
                 return;
             }
+            if (viewId === 'archive' && !isAdmin) {
+                showToast('Akses ditolak! Fitur Arsip hanya untuk admin/editor.', 'error');
+                return;
+            }
             if (viewId === 'users' && currentUserRole !== 'admin') {
                 showToast('Akses ditolak! Fitur Users hanya untuk Super Admin.', 'error');
                 return;
@@ -3011,6 +3435,8 @@
                 renderKpiDashboard();
             } else if (viewId === 'users') {
                 renderUsersTable();
+            } else if (viewId === 'archive') {
+                renderArchive();
             }
             
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3146,6 +3572,7 @@
                 <div class="program-card" onclick="openViewModal(${program.id}, 'program')">
                     <div class="card-actions ${isAdmin ? 'show' : ''}" onclick="event.stopPropagation()">
                         <button class="card-action-btn edit" onclick="openEditModal(${program.id}, 'program')"><i class="fas fa-edit"></i></button>
+                        <button class="card-action-btn archive" title="Arsipkan" onclick="archiveItem(${program.id}, 'program')"><i class="fas fa-box-archive"></i></button>
                         <button class="card-action-btn delete" onclick="deleteItem(${program.id}, 'program')"><i class="fas fa-trash"></i></button>
                         ${isAdmin ? `<button class="card-action-btn kpi show" onclick="openKpiProgramModal(${program.id})"><i class="fas fa-chart-line"></i></button>` : ''}
                     </div>
@@ -3211,6 +3638,7 @@
                     <td>${formatText(f.execution)}</td>
                     <td class="admin-only" style="display: ${isAdmin ? 'table-cell' : 'none'}; min-width: 140px;">
                         <button class="btn btn-primary" style="padding: 5px 10px; font-size: 0.8rem; margin-bottom: 5px;" onclick="openEditModal(${f.id}, 'finance')">Edit</button>
+                        <button class="btn btn-secondary" style="padding: 5px 10px; font-size: 0.8rem; margin-bottom: 5px;" onclick="archiveItem(${f.id}, 'finance')">Arsip</button>
                         <button class="btn btn-danger" style="padding: 5px 10px; font-size: 0.8rem;" onclick="deleteItem(${f.id}, 'finance')">Hapus</button>
                     </td>
                 </tr>
@@ -3226,6 +3654,7 @@
                         ${hasNotulen ? '<span class="notulen-indicator"><i class="fas fa-file-alt"></i> Ada Notulen</span>' : ''}
                         <div class="card-actions ${isAdmin ? 'show' : ''}" onclick="event.stopPropagation()">
                             <button class="card-action-btn edit" onclick="openEditModal(${m.id}, 'meeting')"><i class="fas fa-edit"></i></button>
+                            <button class="card-action-btn archive" title="Arsipkan" onclick="archiveItem(${m.id}, 'meeting')"><i class="fas fa-box-archive"></i></button>
                             <button class="card-action-btn delete" onclick="deleteItem(${m.id}, 'meeting')"><i class="fas fa-trash"></i></button>
                             <button class="card-action-btn upload" onclick="openUploadNotulenModal(${m.id})"><i class="fas fa-upload"></i></button>
                         </div>
@@ -4227,6 +4656,694 @@
             if (kpiElement && kpiElement.classList.contains('active')) renderKpiDashboard();
         });
 
+        // ==================== ARSIP ====================
+        const TYPE_LABEL = { program: 'Program', finance: 'Keuangan', meeting: 'Rapat' };
+        const CAT_NAMES = { 'A': 'Persekutuan', 'B': 'Kesaksian', 'C': 'Pelayanan', 'D': 'Distrik', 'E': 'Keuangan', 'F': 'Rapat' };
+        let archiveSeq = 0;
+        let lastArchiveLabel = '';
+
+        function getCollection(type) {
+            if (type === 'program') return programsData;
+            if (type === 'finance') return financeData;
+            return meetingsData;
+        }
+
+        function setCollection(type, arr) {
+            if (type === 'program') programsData = arr;
+            else if (type === 'finance') financeData = arr;
+            else meetingsData = arr;
+        }
+
+        function currentUserName() {
+            return sessionStorage.getItem('gsm_user_name') || 'admin';
+        }
+
+        function defaultArchiveLabel() {
+            return 'Arsip ' + new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
+        function newUniqueId() {
+            // ID unik berbasis waktu + urutan agar tidak bentrok saat dibuat beruntun
+            archiveSeq = (archiveSeq + 1) % 1000;
+            return Date.now() * 1000 + archiveSeq;
+        }
+
+        function makeArchiveEntry(type, item, label) {
+            return {
+                id: newUniqueId(),
+                type: type,
+                label: label,
+                archivedAt: new Date().toISOString(),
+                archivedBy: currentUserName(),
+                item: JSON.parse(JSON.stringify(item))
+            };
+        }
+
+        function archiveItem(id, type) {
+            if (!isAdmin) {
+                showToast('Anda harus login sebagai admin/editor!', 'error');
+                return;
+            }
+            const parsedId = Number(id);
+            const list = getCollection(type);
+            const item = list.find(x => x.id === parsedId);
+            if (!item) return;
+
+            const label = prompt(`Arsipkan "${item.title}"?\n\nMasukkan nama kelompok arsip:`, lastArchiveLabel || defaultArchiveLabel());
+            if (label === null) return;
+            const finalLabel = label.trim() || defaultArchiveLabel();
+            lastArchiveLabel = finalLabel;
+
+            archiveData.push(makeArchiveEntry(type, item, finalLabel));
+            setCollection(type, list.filter(x => x.id !== parsedId));
+            saveData();
+            renderUI();
+            showToast(`"${item.title}" dipindahkan ke Arsip`, 'success');
+        }
+
+        function archiveCollections(types, label) {
+            let count = 0;
+            types.forEach(type => {
+                getCollection(type).forEach(item => {
+                    archiveData.push(makeArchiveEntry(type, item, label));
+                    count++;
+                });
+                setCollection(type, []);
+            });
+            return count;
+        }
+
+        function restoreArchiveEntry(archiveId) {
+            const idx = archiveData.findIndex(a => a.id === Number(archiveId));
+            if (idx === -1) return false;
+            const entry = archiveData[idx];
+            const item = JSON.parse(JSON.stringify(entry.item));
+            const list = getCollection(entry.type);
+            if (list.some(x => x.id === item.id)) item.id = newUniqueId();
+            if (entry.type === 'program' && !item.kpi) {
+                item.kpi = { status: 'not-started', progress: 0, participants: 0, quality: 0, notes: '' };
+            }
+            list.push(item);
+            archiveData.splice(idx, 1);
+            return true;
+        }
+
+        function restoreArchive(archiveId) {
+            if (!isAdmin) return;
+            const entry = archiveData.find(a => a.id === Number(archiveId));
+            if (!entry) return;
+            if (!confirm(`Pulihkan "${entry.item.title}" ke data aktif?`)) return;
+            restoreArchiveEntry(archiveId);
+            saveData();
+            renderUI();
+            showToast('Data berhasil dipulihkan!', 'success');
+        }
+
+        function restoreArchiveGroup(label) {
+            if (!isAdmin) return;
+            const ids = archiveData.filter(a => a.label === label).map(a => a.id);
+            if (!ids.length) return;
+            if (!confirm(`Pulihkan semua ${ids.length} item dari arsip "${label}" ke data aktif?`)) return;
+            ids.forEach(id => restoreArchiveEntry(id));
+            saveData();
+            renderUI();
+            showToast(`${ids.length} item berhasil dipulihkan!`, 'success');
+        }
+
+        function deleteArchive(archiveId) {
+            if (currentUserRole !== 'admin') {
+                showToast('Hanya Super Admin yang dapat menghapus arsip permanen!', 'error');
+                return;
+            }
+            const entry = archiveData.find(a => a.id === Number(archiveId));
+            if (!entry) return;
+            if (!confirm(`Hapus PERMANEN "${entry.item.title}" dari arsip?\n\nTindakan ini tidak bisa dibatalkan.`)) return;
+            archiveData = archiveData.filter(a => a.id !== Number(archiveId));
+            saveData();
+            renderUI();
+            showToast('Item arsip dihapus permanen', 'success');
+        }
+
+        function deleteArchiveGroup(label) {
+            if (currentUserRole !== 'admin') {
+                showToast('Hanya Super Admin yang dapat menghapus arsip permanen!', 'error');
+                return;
+            }
+            const count = archiveData.filter(a => a.label === label).length;
+            if (!confirm(`Hapus PERMANEN seluruh arsip "${label}" (${count} item)?\n\nTindakan ini tidak bisa dibatalkan.`)) return;
+            archiveData = archiveData.filter(a => a.label !== label);
+            saveData();
+            renderUI();
+            showToast('Kelompok arsip dihapus permanen', 'success');
+        }
+
+        function viewArchive(archiveId) {
+            const entry = archiveData.find(a => a.id === Number(archiveId));
+            if (!entry) return;
+            const item = entry.item;
+            document.getElementById('viewModalTitle').textContent = `[Arsip] ${item.title}`;
+            document.getElementById('viewModalDate').innerHTML = formatText(item.date || item.execution || '-');
+            document.getElementById('viewModalLocation').innerHTML = formatText(item.location || '-');
+            document.getElementById('viewModalOutcome').innerHTML = formatText(item.outcome || '-');
+            document.getElementById('viewModalImpact').innerHTML = formatText(item.impact || '-');
+            document.getElementById('viewModalMethod').innerHTML = formatText(item.method || item.execution || '-');
+            document.getElementById('viewModal').style.display = 'flex';
+        }
+
+        function formatDateTime(iso) {
+            if (!iso) return '-';
+            return new Date(iso).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        }
+
+        function renderArchive() {
+            const container = document.getElementById('archiveList');
+            if (!container) return;
+
+            // Isi dropdown kelompok arsip, pertahankan pilihan saat ini
+            const labelSelect = document.getElementById('archiveLabelFilter');
+            const currentLabel = labelSelect.value || 'all';
+            const labels = [...new Set(archiveData.map(a => a.label))];
+            labelSelect.innerHTML = '<option value="all">Semua Kelompok Arsip</option>' +
+                labels.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+            labelSelect.value = labels.includes(currentLabel) ? currentLabel : 'all';
+
+            const search = document.getElementById('archiveSearch').value.trim().toLowerCase();
+            const typeFilter = document.getElementById('archiveTypeFilter').value;
+            const labelFilter = labelSelect.value;
+
+            const filtered = archiveData.filter(a =>
+                (typeFilter === 'all' || a.type === typeFilter) &&
+                (labelFilter === 'all' || a.label === labelFilter) &&
+                (!search || (a.item.title || '').toLowerCase().includes(search))
+            );
+
+            if (archiveData.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-box-open"></i>
+                        Arsip masih kosong.<br>
+                        <small>Gunakan tombol <strong>Arsip</strong> pada kartu kegiatan, atau <strong>Arsipkan Data Aktif</strong> di atas.</small>
+                    </div>`;
+                return;
+            }
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="empty-state"><i class="fas fa-search"></i>Tidak ada arsip yang cocok dengan filter.</div>`;
+                return;
+            }
+
+            // Kelompokkan per label, urutkan dari yang terbaru
+            const groups = {};
+            filtered.forEach(a => {
+                if (!groups[a.label]) groups[a.label] = [];
+                groups[a.label].push(a);
+            });
+            const sortedLabels = Object.keys(groups).sort((x, y) => {
+                const lx = Math.max(...groups[x].map(a => new Date(a.archivedAt).getTime()));
+                const ly = Math.max(...groups[y].map(a => new Date(a.archivedAt).getTime()));
+                return ly - lx;
+            });
+
+            const isSuper = currentUserRole === 'admin';
+            const typeOrder = { program: 0, finance: 1, meeting: 2 };
+
+            container.innerHTML = sortedLabels.map(label => {
+                const items = groups[label].sort((a, b) => typeOrder[a.type] - typeOrder[b.type]);
+                const counts = Object.keys(TYPE_LABEL)
+                    .map(t => ({ t, n: items.filter(i => i.type === t).length }))
+                    .filter(c => c.n > 0)
+                    .map(c => `${c.n} ${TYPE_LABEL[c.t]}`).join(' • ');
+                const latest = items.reduce((m, a) => a.archivedAt > m ? a.archivedAt : m, '');
+                const labelArg = escapeHtml(JSON.stringify(label));
+
+                return `
+                    <div class="archive-group">
+                        <div class="archive-group-header">
+                            <div>
+                                <h3><i class="fas fa-folder"></i> ${escapeHtml(label)}</h3>
+                                <small>${counts} • diarsipkan ${formatDateTime(latest)}</small>
+                            </div>
+                            <div class="archive-group-actions">
+                                <button class="btn btn-success" onclick="restoreArchiveGroup(${labelArg})"><i class="fas fa-undo"></i> Pulihkan Semua</button>
+                                ${isSuper ? `<button class="btn btn-danger" onclick="deleteArchiveGroup(${labelArg})"><i class="fas fa-trash"></i> Hapus Kelompok</button>` : ''}
+                            </div>
+                        </div>
+                        ${items.map(a => `
+                            <div class="archive-item">
+                                <div class="archive-item-info">
+                                    <h4><span class="type-badge ${a.type}">${TYPE_LABEL[a.type]}${a.type === 'program' && a.item.category ? ' ' + escapeHtml(a.item.category) : ''}</span>${escapeHtml(a.item.title)}</h4>
+                                    <p><i class="fas fa-calendar-alt"></i> ${formatText(a.item.date || a.item.execution || '-')}</p>
+                                    <p><i class="fas fa-user"></i> ${escapeHtml(a.archivedBy || '-')} • ${formatDateTime(a.archivedAt)}</p>
+                                </div>
+                                <div class="archive-item-actions">
+                                    <button class="btn btn-secondary" onclick="viewArchive(${a.id})"><i class="fas fa-eye"></i> Lihat</button>
+                                    <button class="btn btn-success" onclick="restoreArchive(${a.id})"><i class="fas fa-undo"></i> Pulihkan</button>
+                                    ${isSuper ? `<button class="btn btn-danger" onclick="deleteArchive(${a.id})"><i class="fas fa-trash"></i></button>` : ''}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>`;
+            }).join('');
+        }
+
+        // ----- Arsip massal -----
+        function openBulkArchiveModal() {
+            if (!isAdmin) {
+                showToast('Anda harus login sebagai admin/editor!', 'error');
+                return;
+            }
+            document.getElementById('bulkCountProgram').textContent = `${programsData.length} item`;
+            document.getElementById('bulkCountFinance').textContent = `${financeData.length} item`;
+            document.getElementById('bulkCountMeeting').textContent = `${meetingsData.length} item`;
+            document.getElementById('bulkArchiveLabel').value = lastArchiveLabel || defaultArchiveLabel();
+            document.getElementById('bulkArchiveModal').style.display = 'flex';
+        }
+
+        function closeBulkArchiveModal() {
+            const modal = document.getElementById('bulkArchiveModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        document.getElementById('bulkArchiveForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!isAdmin) return;
+
+            const types = Array.from(document.querySelectorAll('input[name="bulkArchiveType"]:checked')).map(el => el.value);
+            const label = document.getElementById('bulkArchiveLabel').value.trim();
+            if (!types.length) {
+                showToast('Pilih minimal satu jenis data!', 'error');
+                return;
+            }
+            if (!label) {
+                showToast('Nama kelompok arsip wajib diisi!', 'error');
+                return;
+            }
+            const total = types.reduce((s, t) => s + getCollection(t).length, 0);
+            if (total === 0) {
+                showToast('Tidak ada data aktif untuk diarsipkan.', 'info');
+                return;
+            }
+            if (!confirm(`Pindahkan ${total} item (${types.map(t => TYPE_LABEL[t]).join(', ')}) ke arsip "${label}"?`)) return;
+
+            const count = archiveCollections(types, label);
+            lastArchiveLabel = label;
+            saveData();
+            renderUI();
+            closeBulkArchiveModal();
+            showToast(`${count} item dipindahkan ke Arsip "${label}"`, 'success');
+        });
+
+        // ==================== IMPORT ====================
+        let importBuffer = null;     // { name, ext, data }
+        let pendingImport = null;    // { program:[], finance:[], meeting:[], skipped, warnings:[] }
+
+        // Urutan field penting: header dicocokkan ke field pertama yang alias-nya cocok
+        const IMPORT_FIELDS = {
+            program: [
+                ['category', ['kategori', 'category']],
+                ['outcome', ['outcome', 'keluaran']],
+                ['impact', ['impact', 'manfaat', 'dampak']],
+                ['location', ['lokasi', 'tempat', 'location']],
+                ['date', ['tanggal', 'waktu', 'date', 'jadwal']],
+                ['method', ['metode', 'pelaksana', 'method']],
+                ['title', ['judul', 'namaprogram', 'program', 'kegiatan', 'title', 'nama']]
+            ],
+            finance: [
+                ['outcome', ['outcome', 'keluaran']],
+                ['impact', ['impact', 'manfaat', 'dampak']],
+                ['execution', ['pelaksanaan', 'jadwal', 'waktu', 'tanggal', 'execution', 'pelaksana']],
+                ['title', ['judul', 'program', 'kegiatan', 'keuangan', 'title', 'nama']]
+            ],
+            meeting: [
+                ['outcome', ['outcome', 'keluaran']],
+                ['impact', ['impact', 'manfaat', 'dampak']],
+                ['execution', ['pelaksanaan', 'jadwal', 'waktu', 'tanggal', 'execution', 'pelaksana']],
+                ['title', ['judul', 'rapat', 'kegiatan', 'title', 'nama']]
+            ]
+        };
+
+        const TEMPLATE_HEADERS = {
+            program: ['Kategori', 'Judul Program', 'Tanggal/Waktu Pelaksanaan', 'Lokasi', 'Keluaran (Outcome)', 'Manfaat (Impact)', 'Metode/Pelaksana'],
+            finance: ['Judul Program', 'Keluaran (Outcome)', 'Manfaat (Impact)', 'Pelaksanaan'],
+            meeting: ['Judul Rapat', 'Keluaran (Outcome)', 'Manfaat (Impact)', 'Jadwal Pelaksanaan']
+        };
+
+        const SHEET_NAMES = { program: 'Program', finance: 'Keuangan', meeting: 'Rapat' };
+
+        function normKey(k) {
+            return String(k || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        }
+
+        function detectSheetType(name) {
+            const n = normKey(name);
+            if (/program|kegiatan/.test(n)) return 'program';
+            if (/keuangan|finance|dana/.test(n)) return 'finance';
+            if (/rapat|meeting/.test(n)) return 'meeting';
+            return null;
+        }
+
+        function parseCategory(value) {
+            const s = String(value || '').trim().replace(/^kategori\s*/i, '');
+            if (!s) return null;
+            const letter = s.match(/^([A-Fa-f])(?:[\s.\-)]|$)/);
+            if (letter) return letter[1].toUpperCase();
+            const n = normKey(s);
+            const found = Object.entries(CAT_NAMES).find(([, name]) => n.includes(normKey(name)));
+            return found ? found[0] : null;
+        }
+
+        function mapRow(type, row) {
+            const out = {};
+            Object.keys(row).forEach(header => {
+                const nk = normKey(header);
+                if (!nk) return;
+                for (const [field, aliases] of IMPORT_FIELDS[type]) {
+                    if (aliases.some(a => nk.includes(a))) {
+                        if (out[field] === undefined) out[field] = row[header];
+                        break;
+                    }
+                }
+            });
+            return out;
+        }
+
+        function cleanText(v) {
+            if (v === null || v === undefined) return '';
+            return String(v).replace(/\r\n/g, '\n').trim();
+        }
+
+        function buildImportItem(type, row, rowLabel, result) {
+            const m = mapRow(type, row);
+            const title = cleanText(m.title);
+            const allEmpty = Object.values(row).every(v => cleanText(typeof v === 'object' ? '' : v) === '');
+            if (allEmpty) return null;
+            if (!title) {
+                result.skipped++;
+                result.warnings.push(`${rowLabel}: dilewati karena kolom Judul kosong.`);
+                return null;
+            }
+
+            if (type === 'program') {
+                let cat = parseCategory(m.category);
+                if (!cat) {
+                    if (cleanText(m.category)) result.warnings.push(`${rowLabel}: kategori "${cleanText(m.category)}" tidak dikenali, diset ke A.`);
+                    else result.warnings.push(`${rowLabel}: kategori kosong, diset ke A.`);
+                    cat = 'A';
+                }
+                const kpi = (row.kpi && typeof row.kpi === 'object')
+                    ? {
+                        status: row.kpi.status || 'not-started',
+                        progress: Number(row.kpi.progress) || 0,
+                        participants: Number(row.kpi.participants) || 0,
+                        quality: Number(row.kpi.quality) || 0,
+                        notes: row.kpi.notes || ''
+                    }
+                    : { status: 'not-started', progress: 0, participants: 0, quality: 0, notes: '' };
+                return {
+                    category: cat,
+                    catName: CAT_NAMES[cat] || 'Lainnya',
+                    title,
+                    date: cleanText(m.date),
+                    location: cleanText(m.location),
+                    outcome: cleanText(m.outcome),
+                    impact: cleanText(m.impact),
+                    method: cleanText(m.method),
+                    kpi
+                };
+            }
+            return {
+                title,
+                outcome: cleanText(m.outcome),
+                impact: cleanText(m.impact),
+                execution: cleanText(m.execution)
+            };
+        }
+
+        function parseImportBuffer() {
+            const defaultType = document.getElementById('importDefaultType').value;
+            const result = { program: [], finance: [], meeting: [], skipped: 0, warnings: [] };
+
+            const addRows = (type, rows, sourceName) => {
+                rows.forEach((row, i) => {
+                    if (!row || typeof row !== 'object') return;
+                    const item = buildImportItem(type, row, `${sourceName} baris ${i + 2}`, result);
+                    if (item) result[type].push(item);
+                });
+            };
+
+            if (importBuffer.ext === 'json') {
+                const text = new TextDecoder('utf-8').decode(importBuffer.data);
+                const json = JSON.parse(text);
+                if (Array.isArray(json)) {
+                    addRows(defaultType, json, 'JSON');
+                } else {
+                    if (json.programs) addRows('program', normalizeArray(json.programs), 'programs');
+                    if (json.finance) addRows('finance', normalizeArray(json.finance), 'finance');
+                    if (json.meetings) addRows('meeting', normalizeArray(json.meetings), 'meetings');
+                    if (!json.programs && !json.finance && !json.meetings) {
+                        throw new Error('JSON tidak berisi "programs", "finance", atau "meetings".');
+                    }
+                }
+            } else {
+                // CSV dibaca sebagai teks apa adanya (tanpa konversi otomatis ke tanggal/angka)
+                const wb = importBuffer.ext === 'csv'
+                    ? XLSX.read(new TextDecoder('utf-8').decode(importBuffer.data).replace(/^﻿/, ''), { type: 'string', raw: true })
+                    : XLSX.read(importBuffer.data, { type: 'array', cellNF: true });
+                const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                wb.SheetNames.forEach(sheetName => {
+                    const sheetType = detectSheetType(sheetName);
+                    // Sheet "Petunjuk" dari template diabaikan
+                    if (!sheetType && /petunjuk|panduan|readme/.test(normKey(sheetName))) return;
+                    const type = sheetType || defaultType;
+                    const ws = wb.Sheets[sheetName];
+                    // Sel bertipe tanggal di Excel ditampilkan dalam format Indonesia, mis. "24 Mei 2026"
+                    Object.keys(ws).forEach(addr => {
+                        const cell = ws[addr];
+                        if (addr[0] === '!' || !cell || cell.t !== 'n' || !cell.z || !XLSX.SSF.is_date(cell.z)) return;
+                        const d = XLSX.SSF.parse_date_code(cell.v);
+                        if (d && d.y) cell.w = `${d.d} ${BULAN[d.m - 1]} ${d.y}`;
+                    });
+                    const rows = XLSX.utils.sheet_to_json(ws, { defval: '', raw: false });
+                    addRows(type, rows, `Sheet "${sheetName}"`);
+                });
+            }
+            return result;
+        }
+
+        function openImportModal() {
+            if (!isAdmin) {
+                showToast('Anda harus login sebagai admin/editor!', 'error');
+                return;
+            }
+            importBuffer = null;
+            pendingImport = null;
+            document.getElementById('importFile').value = '';
+            document.getElementById('importFileName').textContent = '';
+            document.getElementById('importPreview').innerHTML = '';
+            document.getElementById('importSubmitBtn').disabled = true;
+            document.querySelector('input[name="importMode"][value="add"]').checked = true;
+            document.getElementById('importArchiveLabel').value = defaultArchiveLabel();
+            toggleImportMode();
+            document.getElementById('importModal').style.display = 'flex';
+        }
+
+        function closeImportModal() {
+            const modal = document.getElementById('importModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function toggleImportMode() {
+            const mode = document.querySelector('input[name="importMode"]:checked').value;
+            document.getElementById('importArchiveLabelGroup').style.display = mode === 'replace' ? 'block' : 'none';
+            renderImportPreview();
+        }
+
+        function handleImportFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('Ukuran file maksimal 5MB!', 'error');
+                event.target.value = '';
+                return;
+            }
+            const ext = file.name.split('.').pop().toLowerCase();
+            if (!['xlsx', 'xls', 'csv', 'json'].includes(ext)) {
+                showToast('Format file tidak didukung!', 'error');
+                event.target.value = '';
+                return;
+            }
+            document.getElementById('importFileName').textContent = `📄 ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                importBuffer = { name: file.name, ext, data: new Uint8Array(reader.result) };
+                reparseImport();
+            };
+            reader.onerror = () => showToast('Gagal membaca file!', 'error');
+            reader.readAsArrayBuffer(file);
+        }
+
+        function reparseImport() {
+            if (!importBuffer) return;
+            try {
+                pendingImport = parseImportBuffer();
+            } catch (err) {
+                console.error('Import parse error:', err);
+                pendingImport = null;
+                document.getElementById('importPreview').innerHTML =
+                    `<div class="import-warnings"><strong>File tidak bisa dibaca:</strong> ${escapeHtml(err.message)}</div>`;
+                document.getElementById('importSubmitBtn').disabled = true;
+                return;
+            }
+            renderImportPreview();
+        }
+
+        function renderImportPreview() {
+            const box = document.getElementById('importPreview');
+            const btn = document.getElementById('importSubmitBtn');
+            if (!box || !pendingImport) return;
+
+            const types = Object.keys(TYPE_LABEL).filter(t => pendingImport[t].length > 0);
+            const total = types.reduce((s, t) => s + pendingImport[t].length, 0);
+            const mode = document.querySelector('input[name="importMode"]:checked').value;
+
+            let html = `<h4 style="color: var(--primary); margin-bottom: 10px;"><i class="fas fa-eye"></i> Pratinjau</h4>`;
+            html += `<div class="import-summary">` +
+                Object.keys(TYPE_LABEL).map(t => `<span class="import-chip">${TYPE_LABEL[t]}: ${pendingImport[t].length}</span>`).join('') +
+                (pendingImport.skipped ? `<span class="import-chip" style="color: var(--warning);">Dilewati: ${pendingImport.skipped}</span>` : '') +
+                `</div>`;
+
+            if (mode === 'replace' && types.length) {
+                html += `<div class="import-warnings"><i class="fas fa-box-archive"></i> Mode ganti: ` +
+                    types.map(t => `${getCollection(t).length} ${TYPE_LABEL[t]} aktif`).join(', ') +
+                    ` akan dipindah ke Arsip sebelum data baru dimasukkan. Jenis data yang tidak ada di file ini tidak disentuh.</div>`;
+            }
+
+            types.forEach(t => {
+                const rows = pendingImport[t].slice(0, 5);
+                html += `<table class="import-preview-table"><thead><tr>` +
+                    (t === 'program' ? '<th>Kat.</th>' : '') +
+                    `<th>${TYPE_LABEL[t]}</th><th>${t === 'program' ? 'Tanggal' : 'Pelaksanaan'}</th></tr></thead><tbody>` +
+                    rows.map(r => `<tr>` +
+                        (t === 'program' ? `<td>${escapeHtml(r.category)}</td>` : '') +
+                        `<td>${escapeHtml(r.title)}</td><td>${formatText(t === 'program' ? r.date : r.execution)}</td></tr>`).join('') +
+                    (pendingImport[t].length > 5 ? `<tr><td colspan="3" style="color: var(--text-light);">… dan ${pendingImport[t].length - 5} lainnya</td></tr>` : '') +
+                    `</tbody></table>`;
+            });
+
+            if (pendingImport.warnings.length) {
+                const shown = pendingImport.warnings.slice(0, 10);
+                html += `<div class="import-warnings"><strong><i class="fas fa-exclamation-triangle"></i> Catatan:</strong><ul>` +
+                    shown.map(w => `<li>${escapeHtml(w)}</li>`).join('') +
+                    (pendingImport.warnings.length > 10 ? `<li>… dan ${pendingImport.warnings.length - 10} catatan lain</li>` : '') +
+                    `</ul></div>`;
+            }
+
+            if (total === 0) {
+                html += `<div class="import-warnings">Tidak ada data yang bisa diimport. Pastikan kolom header sesuai template.</div>`;
+            }
+
+            box.innerHTML = html;
+            btn.disabled = total === 0;
+        }
+
+        function commitImport() {
+            if (!isAdmin || !pendingImport) return;
+
+            const types = Object.keys(TYPE_LABEL).filter(t => pendingImport[t].length > 0);
+            const total = types.reduce((s, t) => s + pendingImport[t].length, 0);
+            if (!total) return;
+
+            const mode = document.querySelector('input[name="importMode"]:checked').value;
+            let archivedCount = 0;
+
+            if (mode === 'replace') {
+                const label = document.getElementById('importArchiveLabel').value.trim();
+                if (!label) {
+                    showToast('Nama kelompok arsip wajib diisi!', 'error');
+                    return;
+                }
+                const toArchive = types.reduce((s, t) => s + getCollection(t).length, 0);
+                if (!confirm(`${toArchive} data aktif (${types.map(t => TYPE_LABEL[t]).join(', ')}) akan dipindah ke arsip "${label}", lalu ${total} data baru dimasukkan.\n\nLanjutkan?`)) return;
+                archivedCount = archiveCollections(types, label);
+                lastArchiveLabel = label;
+            } else {
+                if (!confirm(`Tambahkan ${total} data baru?`)) return;
+            }
+
+            types.forEach(t => {
+                const list = getCollection(t);
+                pendingImport[t].forEach(item => list.push({ id: newUniqueId(), ...item }));
+            });
+
+            saveData();
+            renderUI();
+            closeImportModal();
+            showToast(`${total} data berhasil diimport` + (archivedCount ? `, ${archivedCount} data lama diarsipkan` : '') + '!', 'success');
+            pendingImport = null;
+            importBuffer = null;
+        }
+
+        function downloadImportTemplate(withCurrentData) {
+            const wb = XLSX.utils.book_new();
+
+            const rowsFor = {
+                program: withCurrentData
+                    ? programsData.map(p => [p.category, p.title, p.date, p.location, p.outcome, p.impact, p.method])
+                    : [['A', 'Contoh: Kebaktian Sekolah Minggu', 'Setiap Hari Minggu', 'Tiap Jemaat', 'Terlaksananya kebaktian rutin', 'Pertumbuhan iman anak', 'Dilaksanakan oleh GSM jemaat']],
+                finance: withCurrentData
+                    ? financeData.map(f => [f.title, f.outcome, f.impact, f.execution])
+                    : [['Contoh: Pesta Sekolah Minggu', 'Terlaksana penggalangan dana', 'Mendukung program pelayanan', '24 Mei 2026']],
+                meeting: withCurrentData
+                    ? meetingsData.map(m => [m.title, m.outcome, m.impact, m.execution])
+                    : [['Contoh: Rapat Pengurus SM Resort', 'Terselenggaranya rapat koordinasi', 'Program berjalan terukur', 'Sesuai jadwal']]
+            };
+
+            Object.keys(TEMPLATE_HEADERS).forEach(type => {
+                const ws = XLSX.utils.aoa_to_sheet([TEMPLATE_HEADERS[type], ...rowsFor[type]]);
+                ws['!cols'] = TEMPLATE_HEADERS[type].map((h, i) => ({ wch: type === 'program' && i === 0 ? 10 : 35 }));
+                XLSX.utils.book_append_sheet(wb, ws, SHEET_NAMES[type]);
+            });
+
+            const guide = XLSX.utils.aoa_to_sheet([
+                ['PETUNJUK IMPORT DATA - GSM PLANNER'],
+                [],
+                ['1. Isi data di sheet Program, Keuangan, dan/atau Rapat. Sheet yang tidak dipakai boleh dihapus atau dikosongkan.'],
+                ['2. Jangan ubah nama kolom di baris pertama.'],
+                ['3. Kolom wajib: Judul. Baris tanpa judul akan dilewati.'],
+                ['4. Kategori Program: A (Persekutuan), B (Kesaksian), C (Pelayanan), D (Distrik), E (Keuangan), F (Rapat).'],
+                ['5. Untuk teks beberapa baris dalam satu sel, tekan Alt+Enter.'],
+                ['6. Hapus baris contoh sebelum import.'],
+                ['7. Pilih mode "Arsipkan lama & ganti" bila ingin data periode sebelumnya disimpan di Arsip.']
+            ]);
+            guide['!cols'] = [{ wch: 110 }];
+            XLSX.utils.book_append_sheet(wb, guide, 'Petunjuk');
+
+            const stamp = new Date().toISOString().split('T')[0];
+            XLSX.writeFile(wb, withCurrentData ? `Data_Aktif_GSM_${stamp}.xlsx` : 'Template_Import_GSM.xlsx');
+            showToast(withCurrentData ? 'Data aktif berhasil diexport!' : 'Template berhasil diunduh!', 'success');
+        }
+
+        function downloadBackupJson() {
+            if (!isAdmin) return;
+            const backup = {
+                exportedAt: new Date().toISOString(),
+                programs: programsData,
+                finance: financeData,
+                meetings: meetingsData,
+                notulen: notulenData,
+                kpiSettings: kpiSettings,
+                archive: archiveData
+            };
+            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Backup_GSM_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('Backup berhasil diunduh!', 'success');
+        }
+
         // ==================== LOGIN FUNCTIONS ====================
         function openLoginModal() {
             const modal = document.getElementById('loginModal');
@@ -4265,6 +5382,8 @@
                 closeKpiSettingsModal();
                 closeKpiProgramModal();
                 closeUserModal();
+                closeImportModal();
+                closeBulkArchiveModal();
                 closeLoginModal();
             }
         });
