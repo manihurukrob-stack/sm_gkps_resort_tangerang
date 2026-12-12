@@ -2105,22 +2105,22 @@
             <div class="stats-grid">
                 <div class="stat-card">
                     <i class="fas fa-clipboard-list"></i>
-                    <h3 id="totalPrograms">0</h3>
+                    <h3 id="totalPrograms">–</h3>
                     <p>Total Program</p>
                 </div>
                 <div class="stat-card">
                     <i class="fas fa-layer-group"></i>
-                    <h3 id="totalCategories">6</h3>
+                    <h3 id="totalCategories">–</h3>
                     <p>Kategori</p>
                 </div>
                 <div class="stat-card">
                     <i class="fas fa-file-alt"></i>
-                    <h3 id="totalNotulen">0</h3>
+                    <h3 id="totalNotulen">–</h3>
                     <p>Notulen Tersedia</p>
                 </div>
                 <div class="stat-card kpi admin-only" id="kpiStatCard">
                     <i class="fas fa-tachometer-alt"></i>
-                    <h3 id="avgKpiScore">0%</h3>
+                    <h3 id="avgKpiScore">–</h3>
                     <p>Rata-rata KPI</p>
                 </div>
             </div>
@@ -3077,6 +3077,8 @@
         let usersData = [];
         let archiveData = [];
         let periodYear = null;   // Tahun periode data aktif, mis. "2027" (disimpan di Firebase)
+        let dataLoaded = false;  // true setelah data pertama dari Firebase diterima
+        let loadError = null;    // pesan bila koneksi ke Firebase gagal
 
         let currentUserRole = null;
         let isAdmin = false;
@@ -3118,7 +3120,34 @@
         // ==========================================================
         // FUNGSI renderUI UNTUK MENGGAMBAR LAYAR
         // ==========================================================
+        // Tampilan sementara sampai data asli dari Firebase diterima.
+        // Sengaja TIDAK menampilkan data contoh bawaan, agar angka tidak "berkedip" 14 → 0 saat refresh.
+        function renderLoadingState() {
+            const msg = loadError
+                ? `<i class="fas fa-exclamation-triangle" style="color: var(--danger);"></i> ${escapeHtml(loadError)}`
+                : `<i class="fas fa-spinner fa-spin"></i> Memuat data...`;
+            const box = `<p style="grid-column: 1 / -1; text-align: center; color: var(--text-light); padding: 30px;">${msg}</p>`;
+            ['totalPrograms', 'totalCategories', 'totalNotulen', 'avgKpiScore'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = '–';
+            });
+            const featured = document.getElementById('featuredPrograms');
+            if (featured) featured.innerHTML = box;
+            const all = document.getElementById('allPrograms');
+            if (all) all.innerHTML = `<div class="program-grid">${box}</div>`;
+            const finance = document.getElementById('financeTable');
+            if (finance) finance.innerHTML = `<tr><td colspan="6">${box}</td></tr>`;
+            const meetings = document.getElementById('meetingsGrid');
+            if (meetings) meetings.innerHTML = box;
+            const notulen = document.getElementById('notulenList');
+            if (notulen) notulen.innerHTML = box;
+        }
+
         function renderUI() {
+            if (!dataLoaded) {
+                renderLoadingState();
+                return;
+            }
             updatePeriodLabels();
             updateStats();
             renderFeaturedPrograms();
@@ -3150,21 +3179,39 @@
         // ==========================================================
         // FUNGSI INIT UTAMA: Memuat aplikasi dan sinkronisasi data
         // ==========================================================
+        let initDone = false;
         function init() {
+            if (initDone) return;   // cegah inisialisasi ganda
+            initDone = true;
             setupAdminTrigger();
             
-            // Render layar lebih awal menggunakan data lokal/default.
-            // Ini menjamin layar TIDAK AKAN PERNAH BLANK walau Firebase lambat/gagal.
-            loadLocalData();
+            // Mulai dengan data kosong dan tampilan "Memuat data..." sampai Firebase menjawab.
+            // (Data contoh bawaan hanya dipakai bila database benar-benar masih kosong.)
+            programsData = []; financeData = []; meetingsData = []; notulenData = []; archiveData = [];
+            kpiSettings = { ...defaultKpiSettings };
+            usersData = [...defaultUsers];
             checkUserSession();
             renderUI();
+
+            // Bila koneksi lambat, beri tahu tanpa menghentikan penantian
+            const slowTimer = setTimeout(() => {
+                if (!dataLoaded && !loadError) {
+                    loadError = 'Koneksi ke database lambat, masih mencoba memuat data...';
+                    renderLoadingState();
+                }
+            }, 10000);
 
             // Dengarkan pembaruan dari Firebase Realtime Database secara realtime
             db.ref('gsm_data_2026').on('value', (snapshot) => {
                 const data = snapshot.val();
-                
-                // MENGEMBALIKAN KODE SINKRONISASI YANG HILANG
-                if (data) {
+                clearTimeout(slowTimer);
+                dataLoaded = true;
+                loadError = null;
+
+                if (!data) {
+                    // Database benar-benar kosong (pemakaian pertama): pakai data contoh bawaan
+                    loadLocalData();
+                } else {
                     // Gunakan normalizeArray untuk membaca semua data secara aman
                     // Firebase menghapus key berisi array kosong. Setelah database pernah disimpan
                     // oleh versi ini (initialized = true), key yang hilang berarti "kosong",
@@ -3185,7 +3232,10 @@
                 renderUI(); // Perbarui tabel dengan data asli dari Firebase
             }, (error) => {
                 console.warn("Koneksi Firebase diblokir atau gagal:", error);
-                showToast('Koneksi ke database gagal. Menggunakan data lokal.', 'warning');
+                clearTimeout(slowTimer);
+                loadError = 'Gagal terhubung ke database. Periksa koneksi internet lalu muat ulang halaman.';
+                renderLoadingState();
+                showToast('Koneksi ke database gagal.', 'error');
             });
         }
 
@@ -3203,6 +3253,12 @@
 
         // FUNGSI INI TELAH DIMODIFIKASI UNTUK MENANGKAP ERROR FIREBASE
         function saveData() {
+            // Pengaman: jangan pernah menyimpan sebelum data asli termuat,
+            // agar data kosong/contoh tidak menimpa database.
+            if (!dataLoaded) {
+                showToast('Data belum selesai dimuat. Tunggu sebentar lalu coba lagi.', 'error');
+                return false;
+            }
             // Push to Firebase Realtime Database secara asinkron
             db.ref('gsm_data_2026').set({
                 programs: programsData,
@@ -3615,6 +3671,7 @@
 
         // ==================== RENDER FUNCTIONS ====================
         function updateStats() {
+            if (!dataLoaded) return;
             document.getElementById('totalPrograms').textContent = programsData.length;
             const categories = [...new Set(programsData.map(p => p.category))];
             document.getElementById('totalCategories').textContent = categories.length;
@@ -3633,9 +3690,12 @@
         }
 
         function renderFeaturedPrograms() {
+            if (!dataLoaded) return;
             const container = document.getElementById('featuredPrograms');
             const featured = programsData.slice(0, 4);
-            container.innerHTML = featured.map(p => createProgramCard(p)).join('');
+            container.innerHTML = featured.length
+                ? featured.map(p => createProgramCard(p)).join('')
+                : `<p style="grid-column: 1 / -1; text-align: center; color: var(--text-light); padding: 30px;"><i class="fas fa-inbox"></i> Belum ada program aktif.</p>`;
         }
 
         function createProgramCard(program) {
@@ -3669,6 +3729,7 @@
         }
 
         function renderAllPrograms(category) {
+            if (!dataLoaded) return;
             const container = document.getElementById('allPrograms');
             const filtered = category === 'all' ? programsData : programsData.filter(p => p.category === category);
             
@@ -3699,6 +3760,7 @@
         }
 
         function renderFinanceTable() {
+            if (!dataLoaded) return;
             const tbody = document.getElementById('financeTable');
             tbody.innerHTML = financeData.map((f, index) => `
                 <tr>
@@ -3717,6 +3779,7 @@
         }
 
         function renderMeetings() {
+            if (!dataLoaded) return;
             const container = document.getElementById('meetingsGrid');
             container.innerHTML = meetingsData.map(m => {
                 const hasNotulen = notulenData.some(n => n.meetingId == m.id && n.status === 'published');
@@ -3748,6 +3811,7 @@
         }
 
         function renderNotulenList() {
+            if (!dataLoaded) return;
             const container = document.getElementById('notulenList');
             const publishedNotulen = notulenData.filter(n => n.status === 'published' || (isAdmin && n.status !== 'draft'));
 
