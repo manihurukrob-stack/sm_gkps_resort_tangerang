@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GSM Planner 2026 - GKPS Resort Tangerang</title>
+    <title>GSM Planner - GKPS Resort Tangerang</title>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
@@ -1998,7 +1998,7 @@
         <div class="header-top-wrapper">
             <img src="LOGO-GKPS-ASLI-1.png" alt="Logo GKPS" class="logo-gkps" onerror="this.src='https://via.placeholder.com/110?text=GKPS'">
             <div class="header-text">
-                <h1>GSM Planner 2026</h1>
+                <h1>GSM Planner</h1>
                 <p>GKPS Resort Tangerang</p>
             </div>
             <img src="logo-tema-gkps.jpg" alt="Logo Tema GKPS" class="logo-tema" onerror="this.src='https://via.placeholder.com/110?text=TEMA'">
@@ -2059,7 +2059,7 @@
                 </div>
             </div>
 
-            <h2 class="section-title">Program Unggulan 2026</h2>
+            <h2 class="section-title" id="featuredTitle">Program Unggulan</h2>
             <div class="program-grid" id="featuredPrograms"></div>
         </div>
 
@@ -2165,7 +2165,7 @@
 
             <div class="kpi-report-section">
                 <div class="kpi-report-header">
-                    <h3><i class="fas fa-file-alt"></i> Ringkasan Kinerja 2026</h3>
+                    <h3><i class="fas fa-file-alt"></i> <span id="kpiSummaryTitle">Ringkasan Kinerja</span></h3>
                     <div class="kpi-report-actions">
                         <button class="btn btn-secondary" onclick="refreshKpiData()">
                             <i class="fas fa-sync"></i> Refresh
@@ -3010,6 +3010,7 @@
         let kpiSettings = {};
         let usersData = [];
         let archiveData = [];
+        let periodYear = null;   // Tahun periode data aktif, mis. "2027" (disimpan di Firebase)
 
         let currentUserRole = null;
         let isAdmin = false;
@@ -3052,6 +3053,7 @@
         // FUNGSI renderUI UNTUK MENGGAMBAR LAYAR
         // ==========================================================
         function renderUI() {
+            updatePeriodLabels();
             updateStats();
             renderFeaturedPrograms();
             
@@ -3110,6 +3112,7 @@
                     usersData = data.users ? normalizeArray(data.users) : [...defaultUsers];
                     kpiSettings = data.kpiSettings || {...defaultKpiSettings};
                     archiveData = data.archive ? normalizeArray(data.archive) : [];
+                    periodYear = data.periodYear ? String(data.periodYear) : null;
                 }
                 
                 checkUserSession();
@@ -3129,6 +3132,7 @@
             kpiSettings = {...defaultKpiSettings};
             usersData = [...defaultUsers];
             archiveData = [];
+            periodYear = null;
         }
 
         // FUNGSI INI TELAH DIMODIFIKASI UNTUK MENANGKAP ERROR FIREBASE
@@ -3142,6 +3146,7 @@
                 kpiSettings: kpiSettings,
                 users: usersData,
                 archive: archiveData,
+                periodYear: periodYear || null,
                 initialized: true
             }).catch((error) => {
                 // MENGANGKAP ERROR ASINKRON DARI FIREBASE (Misal: Permission Denied, Kuota Habis, dll)
@@ -4013,7 +4018,7 @@
 
             // 1. DATA RINGKASAN
             const summaryData = [
-                ["LAPORAN KPI GURU SEKOLAH MINGGU 2026"],
+                [withYear("LAPORAN KPI GURU SEKOLAH MINGGU").toUpperCase()],
                 ["Tanggal Export:", new Date().toLocaleString('id-ID')],
                 [],
                 ["KINERJA KESELURUHAN", "NILAI"],
@@ -4656,6 +4661,46 @@
             if (kpiElement && kpiElement.classList.contains('active')) renderKpiDashboard();
         });
 
+        // ==================== TAHUN PERIODE (judul dinamis) ====================
+        // Tahun 4 digit 20xx; pembatas boleh huruf/garis bawah, mis. "GSM_2027_fiks.xlsx"
+        function extractYear(text) {
+            const m = String(text || '').match(/(?:^|[^0-9])(20\d{2})(?![0-9])/);
+            return m ? m[1] : null;
+        }
+
+        // Tahun yang paling sering muncul di tanggal & judul program (seri → tahun terbaru)
+        function inferYearFromItems(items) {
+            const counts = {};
+            (items || []).forEach(it => {
+                [it.date, it.execution, it.title].forEach(text => {
+                    (String(text || '').match(/(?:^|[^0-9])(20\d{2})(?![0-9])/g) || []).forEach(hit => {
+                        const y = hit.replace(/[^0-9]/g, '');
+                        counts[y] = (counts[y] || 0) + 1;
+                    });
+                });
+            });
+            const years = Object.keys(counts);
+            if (!years.length) return null;
+            return years.sort((a, b) => counts[b] - counts[a] || b.localeCompare(a))[0];
+        }
+
+        // Tahun yang dipakai di judul: tersimpan di database, atau ditebak dari data program aktif
+        function getDisplayYear() {
+            return periodYear || inferYearFromItems(programsData) || '';
+        }
+
+        function withYear(text) {
+            const y = getDisplayYear();
+            return y ? `${text} ${y}` : text;
+        }
+
+        function updatePeriodLabels() {
+            const featured = document.getElementById('featuredTitle');
+            if (featured) featured.textContent = withYear('Program Unggulan');
+            const kpiTitle = document.getElementById('kpiSummaryTitle');
+            if (kpiTitle) kpiTitle.textContent = withYear('Ringkasan Kinerja');
+        }
+
         // ==================== ARSIP ====================
         const TYPE_LABEL = { program: 'Program', finance: 'Keuangan', meeting: 'Rapat' };
         const CAT_NAMES = { 'A': 'Persekutuan', 'B': 'Kesaksian', 'C': 'Pelayanan', 'D': 'Distrik', 'E': 'Keuangan', 'F': 'Rapat' };
@@ -4688,13 +4733,14 @@
             return Date.now() * 1000 + archiveSeq;
         }
 
-        function makeArchiveEntry(type, item, label) {
+        function makeArchiveEntry(type, item, label, year) {
             return {
                 id: newUniqueId(),
                 type: type,
                 label: label,
                 archivedAt: new Date().toISOString(),
                 archivedBy: currentUserName(),
+                periodYear: (year !== undefined ? year : getDisplayYear()) || null,   // tahun periode saat diarsipkan
                 item: JSON.parse(JSON.stringify(item))
             };
         }
@@ -4723,9 +4769,10 @@
 
         function archiveCollections(types, label) {
             let count = 0;
+            const year = getDisplayYear();   // dicatat sebelum program dipindah, agar semua jenis data dapat tahun yang sama
             types.forEach(type => {
                 getCollection(type).forEach(item => {
-                    archiveData.push(makeArchiveEntry(type, item, label));
+                    archiveData.push(makeArchiveEntry(type, item, label, year));
                     count++;
                 });
                 setCollection(type, []);
@@ -4761,10 +4808,21 @@
 
         function restoreArchiveGroup(label) {
             if (!isAdmin) return;
-            const ids = archiveData.filter(a => a.label === label).map(a => a.id);
+            const entries = archiveData.filter(a => a.label === label);
+            const ids = entries.map(a => a.id);
             if (!ids.length) return;
-            if (!confirm(`Pulihkan semua ${ids.length} item dari arsip "${label}" ke data aktif?`)) return;
+
+            // Tahun periode kelompok ini: dari catatan saat diarsipkan, lalu dari isi program, lalu dari nama arsip
+            const yearCounts = {};
+            entries.forEach(a => { if (a.periodYear) yearCounts[a.periodYear] = (yearCounts[a.periodYear] || 0) + 1; });
+            const groupYear = Object.keys(yearCounts).sort((a, b) => yearCounts[b] - yearCounts[a])[0]
+                || inferYearFromItems(entries.filter(a => a.type === 'program').map(a => a.item))
+                || extractYear(label);
+
+            const yearNote = groupYear && groupYear !== getDisplayYear() ? `\n\nJudul aplikasi akan berubah menjadi periode ${groupYear}.` : '';
+            if (!confirm(`Pulihkan semua ${ids.length} item dari arsip "${label}" ke data aktif?${yearNote}`)) return;
             ids.forEach(id => restoreArchiveEntry(id));
+            if (groupYear) periodYear = String(groupYear);
             saveData();
             renderUI();
             showToast(`${ids.length} item berhasil dipulihkan!`, 'success');
@@ -5212,6 +5270,12 @@
                 (pendingImport.skipped ? `<span class="import-chip" style="color: var(--warning);">Dilewati: ${pendingImport.skipped}</span>` : '') +
                 `</div>`;
 
+            const fileYear = importPeriodYear();
+            const willReplacePrograms = pendingImport.program.length > 0 && (mode === 'replace' || programsData.length === 0);
+            if (fileYear && willReplacePrograms && fileYear !== getDisplayYear()) {
+                html += `<div class="info-box" style="margin-bottom: 15px;"><i class="fas fa-calendar-check"></i> Judul aplikasi akan berubah menjadi periode <strong>${escapeHtml(fileYear)}</strong> (contoh: "Program Unggulan ${escapeHtml(fileYear)}").</div>`;
+            }
+
             if (mode === 'replace' && types.length) {
                 html += `<div class="import-warnings"><i class="fas fa-box-archive"></i> Mode ganti: ` +
                     types.map(t => `${getCollection(t).length} ${TYPE_LABEL[t]} aktif`).join(', ') +
@@ -5246,6 +5310,12 @@
             btn.disabled = total === 0;
         }
 
+        // Tahun periode file import: dari nama file (mis. "..._2027_fiks.xlsx"), atau dari tanggal program di dalamnya
+        function importPeriodYear() {
+            if (!pendingImport) return null;
+            return (importBuffer && extractYear(importBuffer.name)) || inferYearFromItems(pendingImport.program);
+        }
+
         function commitImport() {
             if (!isAdmin || !pendingImport) return;
 
@@ -5270,10 +5340,16 @@
                 if (!confirm(`Tambahkan ${total} data baru?`)) return;
             }
 
+            // Daftar program diganti total (mode ganti, atau sebelumnya kosong) → periode ikut file baru
+            const programsReplaced = pendingImport.program.length > 0 && programsData.length === 0;
+
             types.forEach(t => {
                 const list = getCollection(t);
                 pendingImport[t].forEach(item => list.push({ id: newUniqueId(), ...item }));
             });
+
+            const newYear = importPeriodYear();
+            if (newYear && programsReplaced) periodYear = newYear;
 
             saveData();
             renderUI();
