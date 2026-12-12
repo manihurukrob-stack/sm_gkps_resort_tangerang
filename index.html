@@ -1921,6 +1921,120 @@
             background: var(--warning);
         }
 
+        /* ==================== ANIMASI PEMUATAN ==================== */
+        /* Garis progres tipis di atas layar */
+        #topLoader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            z-index: 5000;
+            overflow: hidden;
+            background: rgba(212, 175, 55, 0.2);
+            transition: opacity 0.4s ease;
+        }
+
+        #topLoader::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -40%;
+            width: 40%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--accent), #F6E27A, var(--accent), transparent);
+            animation: topLoaderSlide 1.1s ease-in-out infinite;
+        }
+
+        #topLoader.done {
+            opacity: 0;
+        }
+
+        #topLoader.done::before {
+            left: 0;
+            width: 100%;
+            animation: none;
+            transition: width 0.3s ease;
+        }
+
+        @keyframes topLoaderSlide {
+            0% { left: -40%; }
+            100% { left: 100%; }
+        }
+
+        /* Skeleton berkilau (shimmer) */
+        .skeleton {
+            display: block;
+            border-radius: 6px;
+            background: linear-gradient(90deg, #E9EDF2 0%, #F7F9FB 40%, #E9EDF2 80%);
+            background-size: 300% 100%;
+            animation: shimmer 1.3s ease-in-out infinite;
+        }
+
+        .skeleton.static {
+            animation: none;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 100% 0; }
+            100% { background-position: -100% 0; }
+        }
+
+        .skeleton-num {
+            display: inline-block;
+            width: 64px;
+            height: 2.2rem;
+            vertical-align: middle;
+            border-radius: 8px;
+        }
+
+        .skeleton-line {
+            height: 12px;
+            margin-bottom: 10px;
+        }
+
+        .skeleton-line.title { height: 18px; width: 70%; margin-bottom: 16px; }
+        .skeleton-line.short { width: 45%; }
+        .skeleton-line.medium { width: 65%; }
+        .skeleton-block { height: 60px; margin-top: 14px; border-radius: 8px; }
+
+        .skeleton-card {
+            background: var(--bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            border-left: 4px solid #E2E8F0;
+        }
+
+        .skeleton-row td {
+            padding: 18px 15px;
+        }
+
+        .load-error {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: var(--danger);
+            padding: 30px;
+        }
+
+        /* Kemunculan konten pertama kali setelah data datang */
+        body.first-reveal .program-card,
+        body.first-reveal .notulen-item,
+        body.first-reveal #financeTable tr {
+            animation: revealUp 0.45s ease both;
+        }
+
+        @keyframes revealUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #topLoader::before, .skeleton { animation: none; }
+            body.first-reveal .program-card,
+            body.first-reveal .notulen-item,
+            body.first-reveal #financeTable tr { animation: none; }
+        }
+
         /* Notulen periode sebelumnya (bisa dibuka-tutup) */
         .notulen-previous {
             margin-top: 20px;
@@ -2056,6 +2170,8 @@
 </head>
 <body>
 
+    <div id="topLoader" role="progressbar" aria-label="Memuat data"></div>
+
     <div class="admin-badge" id="adminBadge">
         <i class="fas fa-user-shield"></i> <span id="adminBadgeText">Mode Admin</span>
     </div>
@@ -2104,22 +2220,22 @@
             <div class="stats-grid">
                 <div class="stat-card">
                     <i class="fas fa-clipboard-list"></i>
-                    <h3 id="totalPrograms">–</h3>
+                    <h3 id="totalPrograms"><span class="skeleton skeleton-num"></span></h3>
                     <p>Total Program</p>
                 </div>
                 <div class="stat-card">
                     <i class="fas fa-layer-group"></i>
-                    <h3 id="totalCategories">–</h3>
+                    <h3 id="totalCategories"><span class="skeleton skeleton-num"></span></h3>
                     <p>Kategori</p>
                 </div>
                 <div class="stat-card">
                     <i class="fas fa-file-alt"></i>
-                    <h3 id="totalNotulen">–</h3>
+                    <h3 id="totalNotulen"><span class="skeleton skeleton-num"></span></h3>
                     <p>Notulen Tersedia</p>
                 </div>
                 <div class="stat-card kpi admin-only" id="kpiStatCard">
                     <i class="fas fa-tachometer-alt"></i>
-                    <h3 id="avgKpiScore">–</h3>
+                    <h3 id="avgKpiScore"><span class="skeleton skeleton-num"></span></h3>
                     <p>Rata-rata KPI</p>
                 </div>
             </div>
@@ -3122,24 +3238,73 @@
         // Tampilan sementara sampai data asli dari Firebase diterima.
         // Sengaja TIDAK menampilkan data contoh bawaan, agar angka tidak "berkedip" 14 → 0 saat refresh.
         function renderLoadingState() {
-            const msg = loadError
-                ? `<i class="fas fa-exclamation-triangle" style="color: var(--danger);"></i> ${escapeHtml(loadError)}`
-                : `<i class="fas fa-spinner fa-spin"></i> Memuat data...`;
-            const box = `<p style="grid-column: 1 / -1; text-align: center; color: var(--text-light); padding: 30px;">${msg}</p>`;
+            // Saat gagal, kerangka berhenti berkilau dan pesan ditampilkan; saat memuat, kerangka berkilau.
+            const stat = loadError ? 'skeleton skeleton-num static' : 'skeleton skeleton-num';
             ['totalPrograms', 'totalCategories', 'totalNotulen', 'avgKpiScore'].forEach(id => {
                 const el = document.getElementById(id);
-                if (el) el.textContent = '–';
+                if (el) el.innerHTML = `<span class="${stat}"></span>`;
             });
+
+            const sk = loadError ? 'skeleton static' : 'skeleton';
+            const card = `
+                <div class="skeleton-card" aria-hidden="true">
+                    <span class="${sk} skeleton-line title"></span>
+                    <span class="${sk} skeleton-line medium"></span>
+                    <span class="${sk} skeleton-line short"></span>
+                    <span class="${sk} skeleton-block"></span>
+                </div>`;
+            const cards = n => card.repeat(n);
+            const errorBox = loadError
+                ? `<p class="load-error"><i class="fas fa-exclamation-triangle"></i> ${escapeHtml(loadError)}</p>`
+                : '';
+
             const featured = document.getElementById('featuredPrograms');
-            if (featured) featured.innerHTML = box;
+            if (featured) featured.innerHTML = errorBox + cards(4);
             const all = document.getElementById('allPrograms');
-            if (all) all.innerHTML = `<div class="program-grid">${box}</div>`;
+            if (all) all.innerHTML = `<div class="program-grid">${errorBox}${cards(4)}</div>`;
             const finance = document.getElementById('financeTable');
-            if (finance) finance.innerHTML = `<tr><td colspan="6">${box}</td></tr>`;
+            if (finance) finance.innerHTML = (loadError ? `<tr><td colspan="6">${errorBox}</td></tr>` : '') +
+                `<tr class="skeleton-row"><td colspan="6"><span class="${sk} skeleton-line"></span><span class="${sk} skeleton-line medium"></span></td></tr>`.repeat(3);
             const meetings = document.getElementById('meetingsGrid');
-            if (meetings) meetings.innerHTML = box;
+            if (meetings) meetings.innerHTML = errorBox + cards(3);
             const notulen = document.getElementById('notulenList');
-            if (notulen) notulen.innerHTML = box;
+            if (notulen) notulen.innerHTML = errorBox +
+                `<div class="skeleton-card" aria-hidden="true"><span class="${sk} skeleton-line medium"></span><span class="${sk} skeleton-line short"></span></div>`.repeat(3);
+        }
+
+        // Angka menghitung naik dari 0 (hanya saat data pertama kali tampil)
+        function animateNumber(el, target, suffix = '') {
+            const end = Number(target) || 0;
+            const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduce || end === 0 || typeof requestAnimationFrame !== 'function') {
+                el.textContent = end + suffix;
+                return;
+            }
+            const duration = 700, start = performance.now();
+            const token = (el.__animToken = (el.__animToken || 0) + 1);
+            const step = now => {
+                if (el.__animToken !== token) return;   // ada pembaruan angka yang lebih baru
+                const t = Math.min((now - start) / duration, 1);
+                const eased = 1 - Math.pow(1 - t, 3);
+                el.textContent = Math.round(end * eased) + suffix;
+                if (t < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        }
+
+        // Dipanggil sekali saat data pertama tiba: garis progres selesai, konten muncul perlahan
+        let firstRevealDone = false;
+        function finishLoadingAnimation() {
+            const loader = document.getElementById('topLoader');
+            if (loader) {
+                loader.classList.add('done');
+                setTimeout(() => loader.remove(), 500);
+            }
+            if (!firstRevealDone) {
+                firstRevealDone = true;
+                document.body.classList.add('first-reveal');
+                setTimeout(() => document.body.classList.remove('first-reveal'), 900);
+            }
         }
 
         function renderUI() {
@@ -3229,12 +3394,15 @@
                 
                 checkUserSession();
                 renderUI(); // Perbarui tabel dengan data asli dari Firebase
+                finishLoadingAnimation();
             }, (error) => {
                 console.warn("Koneksi Firebase diblokir atau gagal:", error);
                 clearTimeout(slowTimer);
                 loadError = 'Gagal terhubung ke database. Periksa koneksi internet lalu muat ulang halaman.';
                 renderLoadingState();
                 showToast('Koneksi ke database gagal.', 'error');
+                const loader = document.getElementById('topLoader');
+                if (loader) loader.classList.add('done');
             });
         }
 
@@ -3669,15 +3837,24 @@
         }
 
         // ==================== RENDER FUNCTIONS ====================
+        let statsAnimated = false;
         function updateStats() {
             if (!dataLoaded) return;
-            document.getElementById('totalPrograms').textContent = programsData.length;
             const categories = [...new Set(programsData.map(p => p.category))];
-            document.getElementById('totalCategories').textContent = categories.length;
-            document.getElementById('totalNotulen').textContent = notulenData.filter(n => n.status === 'published' || isAdmin).length;
-            
-            const avgScore = calculateAverageKpi();
-            document.getElementById('avgKpiScore').textContent = avgScore + '%';
+            const values = [
+                ['totalPrograms', programsData.length, ''],
+                ['totalCategories', categories.length, ''],
+                ['totalNotulen', notulenData.filter(n => n.status === 'published' || isAdmin).length, ''],
+                ['avgKpiScore', calculateAverageKpi(), '%']
+            ];
+            values.forEach(([id, value, suffix]) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                // Pertama kali: hitung naik dari 0; pembaruan berikutnya langsung
+                if (!statsAnimated) animateNumber(el, value, suffix);
+                else { el.__animToken = (el.__animToken || 0) + 1; el.textContent = value + suffix; }
+            });
+            statsAnimated = true;
         }
 
         function calculateAverageKpi() {
