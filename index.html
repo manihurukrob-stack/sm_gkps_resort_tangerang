@@ -2144,6 +2144,44 @@
             body.theme-animated .header { animation: none; }
         }
 
+        /* Label jenis di jendela detail */
+        .modal-type-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--white);
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            letter-spacing: 0.3px;
+        }
+
+        .related-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            text-align: left;
+            background: var(--bg);
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            color: var(--text);
+        }
+
+        .related-link:hover {
+            border-color: var(--primary);
+        }
+
+        .related-link .type-badge {
+            flex-shrink: 0;
+        }
+
         /* ==================== PENCARIAN ==================== */
         .search-bar {
             position: relative;
@@ -2302,6 +2340,36 @@
             .search-bar input { padding: 10px 40px 10px 42px; font-size: 0.9rem; }
             .search-item { padding: 12px 14px; gap: 12px; }
             .search-item .notulen-btn { padding: 6px 10px; }
+        }
+
+        .search-item-body .info {
+            font-size: 0.85rem;
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .search-item-body .info .label {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .search-item-body .found-in {
+            margin-top: 6px;
+            font-size: 0.82rem;
+            color: var(--text);
+            line-height: 1.5;
+            background: color-mix(in srgb, var(--accent) 10%, transparent);
+            border-radius: 6px;
+            padding: 6px 10px;
+        }
+
+        .search-item-body .found-in span {
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .search-item-body h4 .type-badge {
+            margin-right: 8px;
         }
 
         .search-item-body .snippet {
@@ -2839,14 +2907,15 @@
         <div class="modal-content">
             <div class="modal-header">
                 <span class="modal-close" onclick="closeViewModalDirect()">&times;</span>
+                <span id="viewModalType" class="modal-type-badge">Program</span>
                 <h2 id="viewModalTitle">Judul Program</h2>
             </div>
             <div class="modal-body">
-                <div class="modal-row">
-                    <h4><i class="fas fa-calendar"></i> Waktu Pelaksanaan</h4>
+                <div class="modal-row" id="viewRowDate">
+                    <h4><i class="fas fa-calendar"></i> <span id="viewModalDateLabel">Waktu Pelaksanaan</span></h4>
                     <p id="viewModalDate">-</p>
                 </div>
-                <div class="modal-row">
+                <div class="modal-row" id="viewRowLocation">
                     <h4><i class="fas fa-map-marker-alt"></i> Lokasi</h4>
                     <p id="viewModalLocation">-</p>
                 </div>
@@ -2858,9 +2927,13 @@
                     <h4><i class="fas fa-heart"></i> Manfaat (Impact)</h4>
                     <p id="viewModalImpact">-</p>
                 </div>
-                <div class="modal-row">
+                <div class="modal-row" id="viewRowMethod">
                     <h4><i class="fas fa-cogs"></i> Metode/Pelaksana</h4>
                     <p id="viewModalMethod">-</p>
+                </div>
+                <div class="modal-row" id="viewRowRelated" style="display: none;">
+                    <h4><i class="fas fa-link"></i> <span id="viewModalRelatedLabel">Terkait</span></h4>
+                    <div id="viewModalRelated"></div>
                 </div>
             </div>
         </div>
@@ -5324,35 +5397,63 @@
         }
 
         // ==================== MODAL FUNCTIONS ====================
+        // Tampilan detail yang sama untuk kartu, hasil pencarian, dan Arsip.
+        // Kolom mengikuti jenis data: Program (tanggal, lokasi, metode), Keuangan (pelaksanaan), Rapat (jadwal).
+        function fillViewModal(item, type, archived) {
+            const typeName = { program: 'Program', finance: 'Keuangan', meeting: 'Rapat' }[type] || 'Program';
+            const isProgram = type === 'program';
+            const typeLabel = isProgram && item.category
+                ? `${typeName} · ${item.category}. ${CAT_NAMES[item.category] || item.catName || ''}`
+                : typeName;
+            document.getElementById('viewModalType').textContent = (archived ? 'Arsip · ' : '') + typeLabel;
+            document.getElementById('viewModalTitle').textContent = item.title || '-';
+
+            document.getElementById('viewModalDateLabel').textContent = isProgram ? 'Waktu Pelaksanaan' : type === 'finance' ? 'Pelaksanaan' : 'Jadwal';
+            document.getElementById('viewModalDate').innerHTML = formatText((isProgram ? item.date : item.execution) || '-');
+
+            // Keuangan & Rapat tidak punya kolom Lokasi/Metode: barisnya disembunyikan, bukan diisi "-"
+            document.getElementById('viewRowLocation').style.display = isProgram ? '' : 'none';
+            document.getElementById('viewRowMethod').style.display = isProgram ? '' : 'none';
+            document.getElementById('viewModalLocation').innerHTML = formatText(item.location || '-');
+            document.getElementById('viewModalMethod').innerHTML = formatText(item.method || '-');
+            document.getElementById('viewModalOutcome').innerHTML = formatText(item.outcome || '-');
+            document.getElementById('viewModalImpact').innerHTML = formatText(item.impact || '-');
+
+            // Item lain dengan judul yang sama (mis. Program "Pesta Sekolah Minggu" & Keuangan "Pesta Sekolah Minggu")
+            const relatedRow = document.getElementById('viewRowRelated');
+            const relatedBox = document.getElementById('viewModalRelated');
+            const sameTitle = x => x && x !== item && String(x.title || '').trim().toLowerCase() === String(item.title || '').trim().toLowerCase();
+            const related = archived ? [] : [
+                ...programsData.filter(sameTitle).map(x => ({ type: 'program', x })),
+                ...financeData.filter(sameTitle).map(x => ({ type: 'finance', x })),
+                ...meetingsData.filter(sameTitle).map(x => ({ type: 'meeting', x }))
+            ].filter(r => !(r.type === type && r.x.id === item.id));
+            if (related.length) {
+                document.getElementById('viewModalRelatedLabel').textContent = 'Judul sama di bagian lain';
+                relatedBox.innerHTML = related.map(r => {
+                    const name = { program: 'Program', finance: 'Keuangan', meeting: 'Rapat' }[r.type];
+                    const info = r.type === 'program'
+                        ? [r.x.date, r.x.location].filter(Boolean).join(' • ')
+                        : (r.x.execution || '');
+                    return `<button type="button" class="related-link" onclick="openViewModal(${Number(r.x.id)}, '${r.type}')">
+                        <span class="type-badge ${r.type}">${name}</span>
+                        <span><strong>${escapeHtml(r.x.title)}</strong>${info ? `<br><small style="color: var(--text-light);">${formatText(info)}</small>` : ''}</span>
+                    </button>`;
+                }).join('');
+                relatedRow.style.display = '';
+            } else {
+                relatedRow.style.display = 'none';
+                relatedBox.innerHTML = '';
+            }
+            document.getElementById('viewModal').style.display = 'flex';
+        }
+
         function openViewModal(id, type) {
             const parsedId = Number(id);
-            let item;
-            if (type === 'program') {
-                item = programsData.find(p => p.id === parsedId);
-            } else if (type === 'finance') {
-                item = financeData.find(f => f.id === parsedId);
-            } else {
-                item = meetingsData.find(m => m.id === parsedId);
-            }
-
+            const list = type === 'program' ? programsData : type === 'finance' ? financeData : meetingsData;
+            const item = list.find(x => x.id === parsedId);
             if (!item) return;
-
-            const titleEl = document.getElementById('viewModalTitle');
-            const dateEl = document.getElementById('viewModalDate');
-            const locEl = document.getElementById('viewModalLocation');
-            const outcomeEl = document.getElementById('viewModalOutcome');
-            const impactEl = document.getElementById('viewModalImpact');
-            const methodEl = document.getElementById('viewModalMethod');
-            const modalEl = document.getElementById('viewModal');
-
-            if(titleEl) titleEl.textContent = item.title;
-            if(dateEl) dateEl.innerHTML = formatText(item.date || item.execution || '-');
-            if(locEl) locEl.innerHTML = formatText(item.location || '-');
-            if(outcomeEl) outcomeEl.innerHTML = formatText(item.outcome);
-            if(impactEl) impactEl.innerHTML = formatText(item.impact);
-            if(methodEl) methodEl.innerHTML = formatText(item.method || item.execution || '-');
-            
-            if(modalEl) modalEl.style.display = 'flex';
+            fillViewModal(item, type, false);
         }
 
         function closeViewModal(event) {
@@ -5874,14 +5975,7 @@
         function viewArchive(archiveId) {
             const entry = archiveData.find(a => a.id === Number(archiveId));
             if (!entry) return;
-            const item = entry.item;
-            document.getElementById('viewModalTitle').textContent = `[Arsip] ${item.title}`;
-            document.getElementById('viewModalDate').innerHTML = formatText(item.date || item.execution || '-');
-            document.getElementById('viewModalLocation').innerHTML = formatText(item.location || '-');
-            document.getElementById('viewModalOutcome').innerHTML = formatText(item.outcome || '-');
-            document.getElementById('viewModalImpact').innerHTML = formatText(item.impact || '-');
-            document.getElementById('viewModalMethod').innerHTML = formatText(item.method || item.execution || '-');
-            document.getElementById('viewModal').style.display = 'flex';
+            fillViewModal(entry.item, entry.type, true);
         }
 
         function formatDateTime(iso) {
@@ -6743,37 +6837,49 @@
                     <div class="search-group-header"><i class="fas ${icon}"></i> ${title}<span class="count">${items.length}</span></div>
                     ${items.join('')}
                 </div>` : '';
-            const item = (onclick, iconHtml, titleHtml, meta, snippet, extra = '') => `
+
+            // Baris info sama seperti di kartu aslinya ("Tanggal: …", "Lokasi: …")
+            const info = (label, value) => `<div class="info"><span class="label">${label}:</span> ${value ? highlight(value, terms) : '<span style="color: var(--text-light);">-</span>'}</div>`;
+            // Bagian lain yang memuat kata yang dicari, beserta nama kolomnya
+            const foundIn = fields => {
+                for (const [label, value] of fields) {
+                    const snip = makeSnippet([value], terms);
+                    if (snip) return `<div class="found-in"><span>Ditemukan di ${label}:</span> ${snip}</div>`;
+                }
+                return '';
+            };
+            const typeBadge = (t, text) => `<span class="type-badge ${t}">${text}</span>`;
+            const item = (onclick, iconHtml, badge, titleHtml, lines, found, extra = '') => `
                 <div class="search-item" tabindex="0" onclick="${onclick}" onkeydown="if(event.key==='Enter'){${onclick}}">
                     <div class="search-item-icon">${iconHtml}</div>
                     <div class="search-item-body">
-                        <h4>${titleHtml}</h4>
-                        ${meta ? `<div class="meta">${meta}</div>` : ''}
-                        ${snippet ? `<div class="snippet">${snippet}</div>` : ''}
+                        <h4>${badge}${titleHtml}</h4>
+                        ${lines}
+                        ${found}
                     </div>
                     ${extra}
                 </div>`;
 
             list.innerHTML =
                 group('fa-layer-group', 'Kategori', categories.map(c => item(
-                    `openCategoryFromSearch('${c}')`, escapeHtml(c), highlight(catLabel(c), terms),
-                    `${catCounts[c]} program aktif`, ''))) +
+                    `openCategoryFromSearch('${c}')`, escapeHtml(c), typeBadge('program', 'Kategori'), highlight(catLabel(c), terms),
+                    `<div class="info">${catCounts[c]} program aktif</div>`, ''))) +
                 group('fa-calendar-alt', 'Program', programs.map(p => item(
-                    `openViewModal(${p.id}, 'program')`, escapeHtml(p.category), highlight(p.title, terms),
-                    `${highlight(catLabel(p.category), terms)}${p.date ? ' • ' + highlight(p.date, terms) : ''}`,
-                    makeSnippet([p.location, p.outcome, p.impact, p.method, p.kpi && p.kpi.notes], terms)))) +
+                    `openViewModal(${p.id}, 'program')`, escapeHtml(p.category), typeBadge('program', 'Program ' + escapeHtml(p.category)), highlight(p.title, terms),
+                    info('Tanggal', p.date) + info('Lokasi', p.location),
+                    foundIn([['Outcome', p.outcome], ['Impact', p.impact], ['Metode', p.method], ['Catatan KPI', p.kpi && p.kpi.notes]])))) +
                 group('fa-coins', 'Keuangan', finance.map(f => item(
-                    `openViewModal(${f.id}, 'finance')`, '<i class="fas fa-coins"></i>', highlight(f.title, terms),
-                    f.execution ? highlight(f.execution, terms) : '',
-                    makeSnippet([f.outcome, f.impact], terms)))) +
+                    `openViewModal(${f.id}, 'finance')`, '<i class="fas fa-coins"></i>', typeBadge('finance', 'Keuangan'), highlight(f.title, terms),
+                    info('Pelaksanaan', f.execution),
+                    foundIn([['Outcome', f.outcome], ['Impact', f.impact]])))) +
                 group('fa-users', 'Rapat', meetings.map(m => item(
-                    `openViewModal(${m.id}, 'meeting')`, '<i class="fas fa-users"></i>', highlight(m.title, terms),
-                    m.execution ? highlight(m.execution, terms) : '',
-                    makeSnippet([m.outcome, m.impact], terms)))) +
+                    `openViewModal(${m.id}, 'meeting')`, '<i class="fas fa-users"></i>', typeBadge('meeting', 'Rapat'), highlight(m.title, terms),
+                    info('Jadwal', m.execution),
+                    foundIn([['Outcome', m.outcome], ['Impact', m.impact]])))) +
                 group('fa-file-alt', 'Notulen', notulen.map(n => item(
-                    `openNotulenFromSearch(${n.id})`, '<i class="fas fa-file-alt"></i>', highlight(n.title, terms),
-                    `${n.date ? highlight(formatDate(n.date), terms) : ''}${n.fileName ? ' • ' + highlight(n.fileName, terms) : ''}`,
-                    makeSnippet([n.description], terms),
+                    `openNotulenFromSearch(${n.id})`, '<i class="fas fa-file-alt"></i>', typeBadge('meeting', 'Notulen'), highlight(n.title, terms),
+                    info('Tanggal', n.date ? formatDate(n.date) : '') + info('File', n.fileName),
+                    foundIn([['Deskripsi', n.description]]),
                     `<button class="notulen-btn download" onclick="event.stopPropagation(); downloadNotulen(${n.id})"><i class="fas fa-download"></i> Download</button>`)));
         }
 
