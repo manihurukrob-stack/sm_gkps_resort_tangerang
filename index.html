@@ -2703,6 +2703,7 @@
             <button class="admin-btn" onclick="openUploadNotulenModal()"><i class="fas fa-upload"></i> Upload Notulen</button>
             <button class="admin-btn super-admin-only" onclick="openKpiSettingsModal()"><i class="fas fa-cog"></i> Atur KPI</button>
             <button class="admin-btn super-admin-only" onclick="openThemeModal()"><i class="fas fa-palette"></i> Atur Tema</button>
+            <button class="admin-btn super-admin-only" onclick="openFooterModal()"><i class="fas fa-signature"></i> Atur Footer</button>
             <button class="admin-btn logout" onclick="logoutAdmin()"><i class="fas fa-sign-out-alt"></i> Logout</button>
         </div>
 
@@ -3386,6 +3387,33 @@
         </div>
     </div>
 
+    <div class="modal" id="footerModal">
+        <div class="modal-content" style="max-width: 520px;">
+            <div class="modal-header">
+                <span class="modal-close" onclick="closeFooterModal()">&times;</span>
+                <h2><i class="fas fa-signature"></i> Atur Footer</h2>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 15px;">Teks di bagian bawah halaman, di atas tanda tangan pengurus. Biasanya disesuaikan dengan tanggal penetapan Program Kerja.</p>
+                <form id="footerForm" onsubmit="saveFooter(event)">
+                    <div class="form-group">
+                        <label for="footerPeriodeInput">Periode Kepengurusan</label>
+                        <input type="text" id="footerPeriodeInput" maxlength="80" placeholder="Periode 2025-2030" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="footerTanggalInput">Tempat &amp; Tanggal</label>
+                        <input type="text" id="footerTanggalInput" maxlength="80" placeholder="Tangerang, 29 November 2026" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="resetFooterInputs()">Kembalikan Bawaan</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeFooterModal()">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan Footer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <div class="modal" id="themeModal">
         <div class="modal-content" style="max-width: 760px;">
             <div class="modal-header">
@@ -3467,8 +3495,8 @@
 
     <footer class="footer">
         <p><strong>Pengurus Seksi Sekolah Minggu GKPS Resort Tangerang</strong></p>
-        <p>Periode 2025-2030</p>
-        <p>Tangerang, 11 Januari 2026</p>
+        <p id="footerPeriode">Periode 2025-2030</p>
+        <p id="footerTanggal">Tangerang, 29 November 2026</p>
         
         <div class="footer-signature">
             <div class="signature-box" onclick="handleSignatureClick()">
@@ -3751,6 +3779,8 @@
         let kpiSettings = {};
         let rolesData = {};       // daftar akun & hak akses (gsm_roles), hanya dimuat untuk Super Admin
         let archiveData = [];
+        const DEFAULT_FOOTER = { periode: 'Periode 2025-2030', tanggal: 'Tangerang, 29 November 2026' };
+        let footerSettings = null; // { periode, tanggal } — disimpan di Firebase; null = pakai bawaan
         let periodYear = null;   // Tahun periode data aktif, mis. "2027" (disimpan di Firebase)
         let dataLoaded = false;  // true setelah data pertama dari Firebase diterima
         let loadError = null;    // pesan bila koneksi ke Firebase gagal
@@ -3865,6 +3895,7 @@
         }
 
         function renderUI() {
+            renderFooter();
             if (!dataLoaded) {
                 renderLoadingState();
                 return;
@@ -3954,6 +3985,7 @@
                     archiveData = data.archive ? normalizeArray(data.archive) : [];
                     periodYear = data.periodYear ? String(data.periodYear) : null;
                     themeSettings = sanitizeTheme(data.theme);
+                    footerSettings = sanitizeFooter(data.footer);
                 }
                 
                 checkUserSession();
@@ -3982,6 +4014,7 @@
             archiveData = [];
             periodYear = null;
             themeSettings = null;
+            footerSettings = null;
         }
 
         // FUNGSI INI TELAH DIMODIFIKASI UNTUK MENANGKAP ERROR FIREBASE
@@ -4002,6 +4035,7 @@
                 archive: archiveData,
                 periodYear: periodYear || null,
                 theme: themeSettings || null,
+                footer: footerSettings || null,
                 initialized: true
             }).catch((error) => {
                 // MENGANGKAP ERROR ASINKRON DARI FIREBASE (Misal: Permission Denied, Kuota Habis, dll)
@@ -6525,7 +6559,8 @@
                 notulen: notulenData,
                 kpiSettings: kpiSettings,
                 archive: archiveData,
-                theme: themeSettings
+                theme: themeSettings,
+                footer: footerSettings
             };
             const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -6705,6 +6740,63 @@
             const name = THEME_PRESETS[themeSettings.preset] ? THEME_PRESETS[themeSettings.preset].name : 'Kustom';
             closeThemeModal();
             showToast(`Tema "${name}" disimpan dan berlaku untuk semua pengunjung`, 'success');
+        }
+
+        // ==================== FOOTER ====================
+        function sanitizeFooter(f) {
+            if (!f || typeof f !== 'object') return null;
+            const clean = v => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, 80) : '');
+            const periode = clean(f.periode), tanggal = clean(f.tanggal);
+            if (!periode && !tanggal) return null;
+            return { periode: periode || DEFAULT_FOOTER.periode, tanggal: tanggal || DEFAULT_FOOTER.tanggal };
+        }
+
+        function currentFooter() {
+            return footerSettings || DEFAULT_FOOTER;
+        }
+
+        function renderFooter() {
+            const f = currentFooter();
+            const p = document.getElementById('footerPeriode');
+            const t = document.getElementById('footerTanggal');
+            if (p) p.textContent = f.periode;
+            if (t) t.textContent = f.tanggal;
+        }
+
+        function openFooterModal() {
+            if (currentUserRole !== 'admin') {
+                showToast('Hanya Super Admin yang dapat mengatur footer!', 'error');
+                return;
+            }
+            const f = currentFooter();
+            document.getElementById('footerPeriodeInput').value = f.periode;
+            document.getElementById('footerTanggalInput').value = f.tanggal;
+            document.getElementById('footerModal').style.display = 'flex';
+        }
+
+        function closeFooterModal() {
+            document.getElementById('footerModal').style.display = 'none';
+        }
+
+        function resetFooterInputs() {
+            document.getElementById('footerPeriodeInput').value = DEFAULT_FOOTER.periode;
+            document.getElementById('footerTanggalInput').value = DEFAULT_FOOTER.tanggal;
+        }
+
+        function saveFooter(e) {
+            if (e) e.preventDefault();
+            if (currentUserRole !== 'admin') return;
+            const next = sanitizeFooter({
+                periode: document.getElementById('footerPeriodeInput').value,
+                tanggal: document.getElementById('footerTanggalInput').value
+            });
+            if (!next) { showToast('Isi periode dan tanggal terlebih dahulu.', 'error'); return; }
+            const previous = footerSettings;
+            footerSettings = next;
+            if (!saveData()) { footerSettings = previous; return; }
+            renderFooter();
+            closeFooterModal();
+            showToast('Footer disimpan dan berlaku untuk semua pengunjung', 'success');
         }
 
         // ==================== PENCARIAN ====================
