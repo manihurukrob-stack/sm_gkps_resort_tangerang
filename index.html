@@ -1947,6 +1947,40 @@
             cursor: not-allowed;
         }
 
+        .history-filter {
+            padding: 9px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background: white;
+            min-width: 170px;
+        }
+        .history-note { font-size: 0.85rem; color: var(--text-light); margin-bottom: 15px; }
+        .history-list { display: flex; flex-direction: column; gap: 8px; }
+        .history-day { font-weight: 600; color: var(--primary); margin: 14px 0 4px; font-size: 0.9rem; }
+        .history-row {
+            display: grid;
+            grid-template-columns: 62px 1fr;
+            gap: 12px;
+            align-items: start;
+            background: white;
+            border-radius: 10px;
+            padding: 10px 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            border-left: 4px solid #cbd5e1;
+        }
+        .history-row.add { border-left-color: #10B981; }
+        .history-row.edit { border-left-color: #3B82F6; }
+        .history-row.remove { border-left-color: #EF4444; }
+        .history-row.archive { border-left-color: #F59E0B; }
+        .history-time { font-size: 0.85rem; color: var(--text-light); padding-top: 2px; }
+        .history-main { font-size: 0.92rem; line-height: 1.45; }
+        .history-main .who { font-weight: 600; }
+        .history-main .what { color: var(--text); }
+        .history-main .fields { display: block; font-size: 0.8rem; color: var(--text-light); margin-top: 2px; }
+        .history-tag { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 1px 8px; border-radius: 10px; background: #eef2ff; color: #3730a3; margin-right: 6px; }
+        .history-empty { text-align: center; color: var(--text-light); padding: 40px 10px; }
+
         .toast.warning {
             background: var(--warning);
         }
@@ -2685,6 +2719,7 @@
             <li><button class="nav-btn" onclick="showView('meetings', event)"><i class="fas fa-users"></i> Rapat & Notulen</button></li>
             <li><button class="nav-btn admin-only" id="kpiNavBtn" onclick="showView('kpi', event)"><i class="fas fa-chart-line"></i> KPI</button></li>
             <li><button class="nav-btn admin-only" id="archiveNavBtn" onclick="showView('archive', event)"><i class="fas fa-box-archive"></i> Arsip</button></li>
+            <li><button class="nav-btn admin-only" id="historyNavBtn" onclick="showView('history', event)"><i class="fas fa-clock-rotate-left"></i> Riwayat</button></li>
             <li><button class="nav-btn super-admin-only" id="usersNavBtn" onclick="showView('users', event)"><i class="fas fa-users-cog"></i> Users</button></li>
         </ul>
         <div class="search-bar" role="search">
@@ -2878,6 +2913,27 @@
             <h2 class="section-title"><i class="fas fa-search"></i> Hasil Pencarian</h2>
             <p id="searchSummary" class="search-summary"></p>
             <div id="searchResultsList"></div>
+        </div>
+
+        <div id="history" class="view-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+                <h2 class="section-title" style="margin-bottom: 0;"><i class="fas fa-clock-rotate-left"></i> Riwayat Perubahan</h2>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <select id="historyTypeFilter" onchange="renderHistory()" class="history-filter" aria-label="Saring jenis data">
+                        <option value="">Semua jenis</option>
+                        <option value="Program">Program</option>
+                        <option value="Keuangan">Keuangan</option>
+                        <option value="Rapat">Rapat</option>
+                        <option value="Notulen">Notulen</option>
+                        <option value="Arsip">Arsip</option>
+                        <option value="Pengaturan">Pengaturan</option>
+                        <option value="Akun">Akun</option>
+                    </select>
+                    <input type="search" id="historySearch" oninput="renderHistory()" class="history-filter" placeholder="Cari judul atau nama pengurus…" aria-label="Cari di riwayat">
+                </div>
+            </div>
+            <p class="history-note">Mencatat siapa menambah, mengubah, mengarsipkan, atau menghapus data, beserta waktunya. Menampilkan 300 catatan terakhir.</p>
+            <div id="historyList" class="history-list"></div>
         </div>
 
         <div id="users" class="view-section">
@@ -4131,15 +4187,18 @@
         function savePerItem(local, base) {
             const notes = { conflicts: [] };
             const writes = [];
+            const diffs = {};   // untuk riwayat perubahan
             ITEM_COLLECTIONS.forEach(key => {
                 const baseList = base[key] ? normalizeArray(base[key]) : [];
                 const localList = local[key] || [];
                 if (canon(baseList) === canon(localList)) return;
                 if (!hasUsableIds(baseList) || !hasUsableIds(localList)) {
+                    diffs[key] = { whole: true };
                     writes.push(db.ref('gsm_data_2026/' + key).set(localList));
                     return;
                 }
                 const diff = diffItems(baseList, localList);
+                diffs[key] = { diff, baseList };
                 if (diff.empty) {
                     // hanya urutan yang berubah
                     writes.push(db.ref('gsm_data_2026/' + key).set(localList));
@@ -4167,11 +4226,225 @@
             });
             if (Object.keys(plain).length) writes.push(db.ref('gsm_data_2026').update(plain));
             if (!writes.length) return;
+            const logEntries = logOverride ? [logOverride] : buildLogEntries(diffs, plain);
+            logOverride = null;
             Promise.all(writes).then(() => {
+                writeLog(logEntries);
                 if (notes.conflicts.length) {
                     showToast('Perhatian: "' + notes.conflicts.slice(0, 2).join('", "') + '" baru saja juga diubah pengurus lain. Versi Anda yang tersimpan.', 'warning');
                 }
             }).catch(reportSaveError);
+        }
+
+        // ==================== RIWAYAT PERUBAHAN ====================
+        const LOG_TYPE = { programs: 'Program', finance: 'Keuangan', meetings: 'Rapat', notulen: 'Notulen', archive: 'Arsip' };
+        const ARCHIVE_TYPE_TO_KEY = { program: 'programs', finance: 'finance', meeting: 'meetings' };
+        const FIELD_LABEL = {
+            title: 'judul', category: 'kategori', date: 'tanggal', location: 'lokasi', method: 'metode',
+            execution: 'pelaksanaan', outcome: 'outcome', impact: 'dampak', kpi: 'KPI', description: 'keterangan',
+            status: 'status', fileName: 'file', fileSize: 'file', fileType: 'file', fileStored: 'file', fileData: 'file',
+            meetingId: 'rapat terkait', label: 'kelompok', item: 'isi'
+        };
+        const PLAIN_LABEL = { kpiSettings: 'Target KPI diubah', periodYear: 'Tahun periode diubah', theme: 'Tema tampilan diubah', footer: 'Footer diubah' };
+        const LOG_MAX_DETAIL = 15;   // lebih dari ini dalam sekali simpan → diringkas
+        let historyRef = null;
+        let historyData = [];
+        let historyLoading = false;
+
+        function itemLabel(it) {
+            if (!it) return '(tanpa judul)';
+            const t = it.title || it.fileName || (it.item && (it.item.title || it.item.fileName));
+            return String(t || '(tanpa judul)').slice(0, 120);
+        }
+
+        function changedFields(before, after) {
+            const keys = new Set([...Object.keys(before || {}), ...Object.keys(after || {})]);
+            const out = [];
+            keys.forEach(k => {
+                if (k === 'updatedAt' || k === 'createdAt' || k === 'id') return;
+                if (canon(before ? before[k] : null) === canon(after ? after[k] : null)) return;
+                const lbl = FIELD_LABEL[k] || k;
+                if (!out.includes(lbl)) out.push(lbl);
+            });
+            return out;
+        }
+
+        function buildLogEntries(diffs, plain) {
+            const entries = [];
+            const add = (type, action, title, fields) => entries.push({ type, action, title, fields: fields && fields.length ? fields.join(', ') : null });
+            const arch = diffs.archive && diffs.archive.diff;
+            const archAdded = new Map(), archRemoved = new Map();
+            if (arch) {
+                arch.added.forEach(e => { if (e && e.item) archAdded.set(ARCHIVE_TYPE_TO_KEY[e.type] + ':' + itemKey(e.item), e); });
+                const baseArch = new Map(diffs.archive.baseList.map(e => [itemKey(e), e]));
+                arch.removed.forEach(k => { const e = baseArch.get(k); if (e && e.item) archRemoved.set(ARCHIVE_TYPE_TO_KEY[e.type] + ':' + itemKey(e.item), e); });
+            }
+            const usedArchAdd = new Set(), usedArchRemove = new Set();
+            ['programs', 'finance', 'meetings', 'notulen'].forEach(key => {
+                const d = diffs[key];
+                if (!d) return;
+                const type = LOG_TYPE[key];
+                if (d.whole) { add(type, 'ubah', 'Daftar ' + type.toLowerCase() + ' disimpan ulang'); return; }
+                const baseMap = new Map(d.baseList.map(it => [itemKey(it), it]));
+                d.diff.removed.forEach(k => {
+                    const tag = key + ':' + k;
+                    if (archAdded.has(tag)) { usedArchAdd.add(tag); add(type, 'arsip', itemLabel(baseMap.get(k))); }
+                    else add(type, 'hapus', itemLabel(baseMap.get(k)));
+                });
+                d.diff.added.forEach(it => {
+                    const tag = key + ':' + itemKey(it);
+                    const restored = archRemoved.has(tag) || [...archRemoved.values()].some(e => ARCHIVE_TYPE_TO_KEY[e.type] === key && itemLabel(e.item) === itemLabel(it) && !usedArchRemove.has(e.id));
+                    if (restored) {
+                        const e = archRemoved.get(tag) || [...archRemoved.values()].find(x => ARCHIVE_TYPE_TO_KEY[x.type] === key && itemLabel(x.item) === itemLabel(it) && !usedArchRemove.has(x.id));
+                        if (e) usedArchRemove.add(e.id);
+                        add(type, 'pulihkan', itemLabel(it));
+                    } else add(type, 'tambah', itemLabel(it));
+                });
+                d.diff.changed.forEach(({ before, after }) => add(type, 'ubah', itemLabel(after), changedFields(before, after)));
+            });
+            if (arch) {
+                archAdded.forEach((e, tag) => { if (!usedArchAdd.has(tag)) add('Arsip', 'tambah', itemLabel(e.item)); });
+                const baseArch = new Map(diffs.archive.baseList.map(e => [itemKey(e), e]));
+                arch.removed.forEach(k => { const e = baseArch.get(k); if (e && !usedArchRemove.has(e.id)) add('Arsip', 'hapus', itemLabel(e.item)); });
+                arch.changed.forEach(({ before, after }) => add('Arsip', 'ubah', itemLabel(after), changedFields(before, after)));
+            } else if (diffs.archive && diffs.archive.whole) add('Arsip', 'ubah', 'Daftar arsip disimpan ulang');
+            Object.keys(plain).forEach(k => { if (PLAIN_LABEL[k]) add('Pengaturan', 'ubah', PLAIN_LABEL[k] + (k === 'periodYear' && plain[k] ? ' ke ' + plain[k] : '')); });
+
+            // Banyak perubahan sekaligus (import, arsip massal) → satu baris ringkasan per jenis & aksi
+            if (entries.length <= LOG_MAX_DETAIL) return entries;
+            const groups = new Map();
+            entries.forEach(e => {
+                const k = e.type + '|' + e.action;
+                if (!groups.has(k)) groups.set(k, { type: e.type, action: e.action, titles: [] });
+                groups.get(k).titles.push(e.title);
+            });
+            return [...groups.values()].map(g => ({
+                type: g.type, action: g.action, count: g.titles.length,
+                title: g.titles.length === 1 ? g.titles[0] : `${g.titles.length} item: ${g.titles.slice(0, 3).join(', ')}${g.titles.length > 3 ? ', …' : ''}`,
+                fields: null
+            }));
+        }
+
+        let logSeq = 0;
+        let logOverride = null;   // satu catatan pengganti untuk penyimpanan berikutnya (mis. pemindahan file)
+        function writeLog(entries) {
+            try {
+                if (!entries || !entries.length || !authUser) return;
+                const who = currentUserName();
+                const sv = firebase.database && firebase.database.ServerValue;
+                const updates = {};
+                entries.forEach(e => {
+                    logSeq = (logSeq + 1) % 1000;
+                    const key = 'l' + Date.now() + String(logSeq).padStart(3, '0') + Math.random().toString(36).slice(2, 6);
+                    const rec = { at: sv ? sv.TIMESTAMP : Date.now(), uid: authUser.uid, by: who, type: e.type, action: e.action, title: e.title };
+                    if (e.fields) rec.fields = e.fields;
+                    if (e.count) rec.count = e.count;
+                    updates[key] = rec;
+                });
+                Promise.resolve(db.ref('gsm_log').update(updates)).catch(err => console.warn('Riwayat tidak tersimpan:', err && err.message));
+            } catch (err) {
+                console.warn('Riwayat tidak tersimpan:', err && err.message);
+            }
+        }
+
+        function logEvent(type, action, title, fields) {
+            writeLog([{ type, action, title, fields: fields || null }]);
+        }
+
+        function startHistoryListener() {
+            if (historyRef || !isAdmin) { renderHistory(); return; }
+            historyLoading = true;
+            renderHistory();
+            historyRef = db.ref('gsm_log').orderByChild('at').limitToLast(300);
+            historyRef.on('value', snap => {
+                const val = snap.val() || {};
+                historyData = Object.keys(val).map(k => ({ key: k, ...val[k] })).sort((a, b) => (b.at || 0) - (a.at || 0));
+                historyLoading = false;
+                renderHistory();
+            }, err => {
+                historyLoading = false;
+                historyRef = null;
+                const box = document.getElementById('historyList');
+                if (box) box.innerHTML = `<div class="history-empty">Riwayat belum bisa dibuka (${escapeHtml(err && err.message || 'akses ditolak')}).</div>`;
+            });
+        }
+
+        function stopHistoryListener() {
+            if (historyRef) { historyRef.off(); historyRef = null; }
+            historyData = [];
+        }
+
+        const ACTION_TEXT = { tambah: 'menambah', ubah: 'mengubah', hapus: 'menghapus', arsip: 'mengarsipkan', pulihkan: 'memulihkan', buat: 'membuat', cabut: 'mencabut' };
+        const ACTION_CLASS = { tambah: 'add', buat: 'add', pulihkan: 'add', ubah: 'edit', hapus: 'remove', cabut: 'remove', arsip: 'archive' };
+
+        function renderHistory() {
+            const box = document.getElementById('historyList');
+            if (!box) return;
+            if (historyLoading) { box.innerHTML = '<div class="history-empty">Memuat riwayat…</div>'; return; }
+            const type = (document.getElementById('historyTypeFilter') || {}).value || '';
+            const q = ((document.getElementById('historySearch') || {}).value || '').trim().toLowerCase();
+            const rows = historyData.filter(h => (!type || h.type === type) && (!q || [h.title, h.by, h.fields].join(' ').toLowerCase().includes(q)));
+            if (!rows.length) {
+                box.innerHTML = `<div class="history-empty">${historyData.length ? 'Tidak ada catatan yang cocok.' : 'Belum ada catatan. Perubahan yang disimpan mulai sekarang akan tercatat di sini.'}</div>`;
+                return;
+            }
+            let lastDay = '';
+            box.innerHTML = rows.map(h => {
+                const d = h.at ? new Date(h.at) : null;
+                const day = d ? d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Waktu tidak diketahui';
+                const time = d ? d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '';
+                const head = day !== lastDay ? `<div class="history-day">${escapeHtml(day)}</div>` : '';
+                lastDay = day;
+                const what = h.type === 'Pengaturan'
+                    ? escapeHtml(h.title || '')
+                    : `${ACTION_TEXT[h.action] || escapeHtml(h.action || '')} ${h.count ? '' : (h.type || '').toLowerCase() + ' '}<strong>${escapeHtml(h.title || '')}</strong>`;
+                return `${head}<div class="history-row ${ACTION_CLASS[h.action] || ''}">
+                    <div class="history-time">${escapeHtml(time)}</div>
+                    <div class="history-main"><span class="history-tag">${escapeHtml(h.type || '')}</span><span class="who">${escapeHtml(h.by || '?')}</span> <span class="what">${what}</span>${h.fields ? `<span class="fields">Bagian yang diubah: ${escapeHtml(h.fields)}</span>` : ''}</div>
+                </div>`;
+            }).join('');
+        }
+
+        // ==================== FILE NOTULEN (disimpan terpisah, diunduh saat dibutuhkan) ====================
+        // PDF tidak lagi ikut dimuat setiap halaman dibuka. Isinya ada di gsm_files/<id notulen>.
+        function fileRef(id) { return db.ref('gsm_files/' + id); }
+
+        async function storeNotulenFile(id, dataUrl, meta) {
+            await fileRef(id).set({ data: dataUrl, name: meta.name || '', type: meta.type || '', size: meta.size || 0, savedAt: new Date().toISOString() });
+        }
+
+        async function loadNotulenFile(n) {
+            if (n.fileData) return n.fileData;   // data lama yang belum dipindah
+            const snap = await fileRef(n.id).once('value');
+            const v = snap.val();
+            return v && v.data ? v.data : null;
+        }
+
+        let fileMigrationRunning = false;
+        // Sekali jalan saat Super Admin login: pindahkan PDF lama dari data utama ke gsm_files
+        async function migrateNotulenFiles() {
+            if (fileMigrationRunning || currentUserRole !== 'admin' || !dataLoaded) return;
+            const pending = notulenData.filter(n => n && n.fileData);
+            if (!pending.length) return;
+            fileMigrationRunning = true;
+            let moved = 0;
+            try {
+                for (const n of pending) {
+                    await storeNotulenFile(n.id, n.fileData, { name: n.fileName, type: n.fileType, size: n.fileSize });
+                    const check = (await fileRef(n.id).once('value')).val();
+                    if (!check || check.data !== n.fileData) throw new Error('verifikasi file ' + (n.fileName || n.id) + ' gagal');
+                    const cur = notulenData.find(x => x.id === n.id);
+                    if (cur && cur.fileData === n.fileData) { delete cur.fileData; cur.fileStored = 'files'; moved++; }
+                }
+            } catch (err) {
+                console.warn('Pemindahan file notulen tertunda:', err && err.message);
+            } finally {
+                if (moved) {
+                    logOverride = { type: 'Pengaturan', action: 'ubah', title: `${moved} file PDF notulen dipindah ke penyimpanan terpisah (halaman lebih ringan)` };
+                    saveData();
+                }
+                fileMigrationRunning = false;
+            }
         }
 
         function resetData() {
@@ -4182,6 +4455,7 @@
             if (confirm('Apakah Anda yakin ingin mereset semua data ke default? Semua perubahan, notulen, dan user akan hilang!')) {
                 // Reset Firebase
                 db.ref('gsm_data_2026').remove().then(() => {
+                    db.ref('gsm_files').remove().catch(() => {});
                     loadLocalData();
                     saveData(); // Push defaults to Firebase
                     showToast('Data berhasil direset!', 'success');
@@ -4370,6 +4644,7 @@
         function applyRole(role, username) {
             currentUserRole = role;
             isAdmin = (role === 'admin' || role === 'editor');
+            if (role === 'admin' && dataLoaded) setTimeout(migrateNotulenFiles, 1500);
             
             const badge = document.getElementById('adminBadge');
             if(badge) badge.className = `admin-badge show ${role}`;
@@ -4449,6 +4724,7 @@
         function hideAdminMode() {
             currentUserRole = null;
             isAdmin = false;
+            stopHistoryListener();
             
             const badge = document.getElementById('adminBadge');
             if(badge) badge.className = 'admin-badge';
@@ -4475,7 +4751,7 @@
 
             // Jika logout saat di tab KPI / Users, paksa kembali ke Dashboard
             const activeView = document.querySelector('.view-section.active');
-            if (activeView && ['kpi', 'users', 'archive'].includes(activeView.id)) {
+            if (activeView && ['kpi', 'users', 'archive', 'history'].includes(activeView.id)) {
                 showView('dashboard');
             }
             
@@ -4514,6 +4790,11 @@
                 showToast('Akses ditolak! Fitur Arsip hanya untuk admin/editor.', 'error');
                 return;
             }
+            if (viewId === 'history' && !isAdmin) {
+                showToast('Akses ditolak! Riwayat hanya untuk admin/editor.', 'error');
+                return;
+            }
+            if (viewId === 'history') startHistoryListener();
             if (viewId === 'users' && currentUserRole !== 'admin') {
                 showToast('Akses ditolak! Fitur Users hanya untuk Super Admin.', 'error');
                 return;
@@ -4657,6 +4938,7 @@
                 }
                 try {
                     await db.ref('gsm_roles/' + uid).update({ name, role, updatedAt: new Date().toISOString() });
+                    logEvent('Akun', 'ubah', `${name || current.email} (${role})`, current.role !== role ? ['peran'] : ['nama']);
                     showToast('Data akun berhasil diperbarui!', 'success');
                     closeUserModal();
                 } catch (err) {
@@ -4682,6 +4964,7 @@
                     createdAt: new Date().toISOString(),
                     createdBy: currentUserName()
                 });
+                logEvent('Akun', 'buat', `${name} (${role})`);
                 showToast(`Akun ${name} berhasil dibuat. Sampaikan email & password awal secara pribadi.`, 'success');
                 closeUserModal();
             } catch (err) {
@@ -4714,6 +4997,7 @@
             }
             const isMe = authUser && authUser.uid === uid;
             if (!confirm(`Cabut hak akses ${user.name || user.email}?${isMe ? '\n\nIni akun Anda sendiri; Anda akan langsung keluar.' : ''}\n\nAkun tidak bisa login ke aplikasi lagi. Untuk menghapus akunnya sepenuhnya, gunakan Firebase Console → Authentication.`)) return;
+            if (!isMe) logEvent('Akun', 'cabut', user.name || user.email);
             db.ref('gsm_roles/' + uid).remove()
                 .then(() => showToast('Hak akses berhasil dicabut.', 'success'))
                 .catch(err => showToast('Gagal: ' + err.message, 'error'));
@@ -5403,9 +5687,11 @@
 
             try {
                 const base64File = await fileToBase64(selectedFile);
-                
+                const newId = Date.now();
+                await storeNotulenFile(newId, base64File, { name: selectedFile.name, type: selectedFile.type, size: selectedFile.size });
+
                 const newNotulen = {
-                    id: Date.now(),
+                    id: newId,
                     title: document.getElementById('notulenTitle').value,
                     date: document.getElementById('notulenDate').value,
                     meetingId: document.getElementById('notulenMeetingId').value,
@@ -5413,7 +5699,7 @@
                     fileName: selectedFile.name,
                     fileType: selectedFile.type,
                     fileSize: selectedFile.size,
-                    fileData: base64File,
+                    fileStored: 'files',
                     status: document.getElementById('notulenStatus').value,
                     createdAt: new Date().toISOString(),
                     updatedAt: new Date().toISOString()
@@ -5473,13 +5759,15 @@
             if (index === -1) return;
 
             try {
-                let fileData = notulenData[index].fileData;
                 let fileName = notulenData[index].fileName;
                 let fileType = notulenData[index].fileType;
                 let fileSize = notulenData[index].fileSize;
 
+                let newFile = false;
                 if (editSelectedFile) {
-                    fileData = await fileToBase64(editSelectedFile);
+                    const dataUrl = await fileToBase64(editSelectedFile);
+                    await storeNotulenFile(id, dataUrl, { name: editSelectedFile.name, type: editSelectedFile.type, size: editSelectedFile.size });
+                    newFile = true;
                     fileName = editSelectedFile.name;
                     fileType = editSelectedFile.type;
                     fileSize = editSelectedFile.size;
@@ -5493,10 +5781,10 @@
                     fileName: fileName,
                     fileType: fileType,
                     fileSize: fileSize,
-                    fileData: fileData,
                     status: document.getElementById('editNotulenStatus').value,
                     updatedAt: new Date().toISOString()
                 };
+                if (newFile) { delete notulenData[index].fileData; notulenData[index].fileStored = 'files'; }
 
                 if (saveData()) {
                     closeEditNotulenModal();
@@ -5510,7 +5798,7 @@
             }
         });
 
-        function downloadNotulen(id) {
+        async function downloadNotulen(id) {
             const parsedId = Number(id);
             const notulen = notulenData.find(n => n.id === parsedId);
             if (!notulen) return;
@@ -5521,7 +5809,9 @@
             }
 
             try {
-                const linkSource = notulen.fileData;
+                if (!notulen.fileData) showToast('Menyiapkan file…', 'info');
+                const linkSource = notulen.fileData || await loadNotulenFile(notulen);
+                if (!linkSource) { showToast('File notulen tidak ditemukan.', 'error'); return; }
                 const downloadLink = document.createElement('a');
                 const fileName = notulen.fileName || 'notulen.pdf';
                 
@@ -5548,7 +5838,7 @@
             const index = notulenData.findIndex(n => n.id === parsedId);
             if (index !== -1) {
                 notulenData.splice(index, 1);
-                saveData();
+                if (saveData()) fileRef(parsedId).remove().catch(err => console.warn('File notulen belum terhapus:', err && err.message));
                 showToast('Notulen berhasil dihapus!', 'success');
                 renderNotulenList();
                 renderMeetings();
@@ -6674,14 +6964,23 @@
             showToast(withCurrentData ? 'Data aktif berhasil diexport!' : 'Template berhasil diunduh!', 'success');
         }
 
-        function downloadBackupJson() {
+        async function downloadBackupJson() {
             if (!isAdmin) return;
+            // File PDF disimpan terpisah; untuk backup digabungkan kembali agar satu file lengkap
+            let notulenFull = notulenData;
+            try {
+                showToast('Menyiapkan backup…', 'info');
+                const files = (await db.ref('gsm_files').once('value')).val() || {};
+                notulenFull = notulenData.map(n => (n.fileData || !files[n.id] ? n : { ...n, fileData: files[n.id].data }));
+            } catch (err) {
+                showToast('File PDF notulen tidak ikut dalam backup: ' + (err && err.message || err), 'error');
+            }
             const backup = {
                 exportedAt: new Date().toISOString(),
                 programs: programsData,
                 finance: financeData,
                 meetings: meetingsData,
-                notulen: notulenData,
+                notulen: notulenFull,
                 kpiSettings: kpiSettings,
                 archive: archiveData,
                 theme: themeSettings,
