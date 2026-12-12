@@ -3963,6 +3963,7 @@
             // Dengarkan pembaruan dari Firebase Realtime Database secara realtime
             db.ref('gsm_data_2026').on('value', (snapshot) => {
                 const data = snapshot.val();
+                serverBase = data ? JSON.parse(JSON.stringify(data)) : null;   // patokan untuk simpan per item
                 clearTimeout(slowTimer);
                 dataLoaded = true;
                 loadError = null;
@@ -4025,8 +4026,30 @@
                 showToast('Data belum selesai dimuat. Tunggu sebentar lalu coba lagi.', 'error');
                 return false;
             }
-            // Push to Firebase Realtime Database secara asinkron
-            db.ref('gsm_data_2026').set({
+            const local = currentDataSnapshot();
+            if (!serverBase || !serverBase.initialized) {
+                // Database masih kosong/versi lama: tulis utuh sekali, sesudahnya per item
+                db.ref('gsm_data_2026').set(local).catch(reportSaveError);
+            } else {
+                savePerItem(local, serverBase);
+            }
+
+            // Optimistic UI update (memperbarui tampilan seolah-olah sudah tersimpan sukses)
+            updateStats();
+            updateStorageWarning();
+            return true;
+        }
+
+        // ==================== SIMPAN PER ITEM ====================
+        // Yang dikirim ke server hanya item yang benar-benar berubah, digabung dengan data
+        // terbaru di server (transaksi). Dua pengurus yang menyimpan hampir bersamaan
+        // tidak saling menimpa; notulen (PDF) juga tidak diunggah ulang setiap kali menyimpan.
+        let serverBase = null;
+        const ITEM_COLLECTIONS = ['programs', 'finance', 'meetings', 'notulen', 'archive'];
+        const PLAIN_KEYS = ['kpiSettings', 'periodYear', 'theme', 'footer'];
+
+        function currentDataSnapshot() {
+            return JSON.parse(JSON.stringify({
                 programs: programsData,
                 finance: financeData,
                 meetings: meetingsData,
@@ -4037,16 +4060,118 @@
                 theme: themeSettings || null,
                 footer: footerSettings || null,
                 initialized: true
-            }).catch((error) => {
-                // MENGANGKAP ERROR ASINKRON DARI FIREBASE (Misal: Permission Denied, Kuota Habis, dll)
-                console.error("Save failed", error);
-                showToast('Gagal menyimpan data ke server: ' + error.message, 'error');
-            });
+            }));
+        }
 
-            // Optimistic UI update (memperbarui tampilan seolah-olah sudah tersimpan sukses)
-            updateStats();
-            updateStorageWarning();
+        // Bandingkan isi tanpa peduli urutan kunci (server mengurutkan kunci secara abjad)
+        function canon(v) {
+            if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+            if (v && typeof v === 'object') return '{' + Object.keys(v).sort().filter(k => v[k] !== undefined && v[k] !== null).map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}';
+            return JSON.stringify(v === undefined ? null : v);
+        }
+
+        function reportSaveError(error) {
+            console.error('Save failed', error);
+            showToast('Gagal menyimpan data ke server: ' + (error && error.message ? error.message : error), 'error');
+        }
+
+        function itemKey(item) {
+            return item && item.id !== undefined && item.id !== null ? String(item.id) : null;
+        }
+
+        // Daftar dengan id lengkap dan unik bisa disimpan per item; selain itu disimpan utuh
+        function hasUsableIds(list) {
+            const seen = new Set();
+            for (const it of list) {
+                const k = itemKey(it);
+                if (k === null || seen.has(k)) return false;
+                seen.add(k);
+            }
             return true;
+        }
+
+        function diffItems(baseList, localList) {
+            const baseMap = new Map(baseList.map(it => [itemKey(it), it]));
+            const localMap = new Map(localList.map(it => [itemKey(it), it]));
+            const added = [], changed = [], removed = [];
+            localList.forEach(it => {
+                const k = itemKey(it);
+                if (!baseMap.has(k)) added.push(it);
+                else if (canon(baseMap.get(k)) !== canon(it)) changed.push({ before: baseMap.get(k), after: it });
+            });
+            baseList.forEach(it => { if (!localMap.has(itemKey(it))) removed.push(itemKey(it)); });
+            return { added, changed, removed, empty: !added.length && !changed.length && !removed.length };
+        }
+
+        // Terapkan perubahan kita di atas data terbaru server (dipanggil ulang oleh Firebase bila server berubah)
+        function applyItemDiff(serverList, diff, localOrder, notes) {
+            const list = serverList.slice();
+            const pos = k => list.findIndex(x => itemKey(x) === k);
+            diff.removed.forEach(k => { const i = pos(k); if (i !== -1) list.splice(i, 1); });
+            diff.changed.forEach(({ before, after }) => {
+                const k = itemKey(after), i = pos(k);
+                if (i === -1) { list.push(after); return; }   // dihapus orang lain → kita ubah, jadi dipertahankan
+                if (canon(list[i]) !== canon(before)) notes.conflicts.push(after.title || after.fileName || k);
+                list[i] = after;
+            });
+            diff.added.forEach(it => {
+                if (pos(itemKey(it)) !== -1) return;
+                // sisipkan setelah item yang mendahuluinya di layar kita, agar urutan tetap wajar
+                const li = localOrder.indexOf(itemKey(it));
+                let at = list.length;
+                for (let j = li - 1; j >= 0; j--) {
+                    const p = pos(localOrder[j]);
+                    if (p !== -1) { at = p + 1; break; }
+                }
+                list.splice(at, 0, it);
+            });
+            return list;
+        }
+
+        function savePerItem(local, base) {
+            const notes = { conflicts: [] };
+            const writes = [];
+            ITEM_COLLECTIONS.forEach(key => {
+                const baseList = base[key] ? normalizeArray(base[key]) : [];
+                const localList = local[key] || [];
+                if (canon(baseList) === canon(localList)) return;
+                if (!hasUsableIds(baseList) || !hasUsableIds(localList)) {
+                    writes.push(db.ref('gsm_data_2026/' + key).set(localList));
+                    return;
+                }
+                const diff = diffItems(baseList, localList);
+                if (diff.empty) {
+                    // hanya urutan yang berubah
+                    writes.push(db.ref('gsm_data_2026/' + key).set(localList));
+                    return;
+                }
+                const localOrder = localList.map(itemKey);
+                let attempt = { conflicts: [] };
+                writes.push(db.ref('gsm_data_2026/' + key).transaction(current => {
+                    attempt = { conflicts: [] };   // Firebase bisa memanggil ulang; catat dari percobaan terakhir saja
+                    const serverList = current ? normalizeArray(current) : [];
+                    return applyItemDiff(serverList, diff, localOrder, attempt);
+                }).then(result => {
+                    if (result && result.committed === false) throw new Error('Penyimpanan dibatalkan server');
+                    notes.conflicts.push(...attempt.conflicts);
+                }));
+            });
+            const plain = {};
+            PLAIN_KEYS.forEach(key => {
+                const b = base[key] === undefined ? null : base[key];
+                if (canon(b) !== canon(local[key])) plain[key] = local[key];
+            });
+            // Kunci lama yang tidak dipakai lagi (mis. "users" berisi password lama) ikut dibersihkan
+            Object.keys(base).forEach(key => {
+                if (!ITEM_COLLECTIONS.includes(key) && !PLAIN_KEYS.includes(key) && key !== 'initialized') plain[key] = null;
+            });
+            if (Object.keys(plain).length) writes.push(db.ref('gsm_data_2026').update(plain));
+            if (!writes.length) return;
+            Promise.all(writes).then(() => {
+                if (notes.conflicts.length) {
+                    showToast('Perhatian: "' + notes.conflicts.slice(0, 2).join('", "') + '" baru saja juga diubah pengurus lain. Versi Anda yang tersimpan.', 'warning');
+                }
+            }).catch(reportSaveError);
         }
 
         function resetData() {
