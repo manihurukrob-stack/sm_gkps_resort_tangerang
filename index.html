@@ -1947,6 +1947,64 @@
             cursor: not-allowed;
         }
 
+        /* ===== Kalender ===== */
+        .cal-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+        .cal-nav { display: flex; align-items: center; gap: 8px; }
+        .cal-title { margin: 0; min-width: 190px; text-align: center; font-size: 1.3rem; color: var(--primary); }
+        .cal-nav-btn, .cal-today-btn { border: 1px solid #d1d5db; background: white; border-radius: 8px; padding: 7px 12px; cursor: pointer; font-size: 0.9rem; }
+        .cal-nav-btn { font-size: 1.3rem; line-height: 1; padding: 4px 13px 7px; color: var(--primary); }
+        .cal-nav-btn:hover, .cal-today-btn:hover { background: #f3f4f6; }
+        .cal-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+        .cal-chip { border: 1px solid #d1d5db; background: white; border-radius: 999px; padding: 5px 12px; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+        .cal-chip .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+        .cal-chip[aria-pressed="false"] { opacity: 0.45; }
+        .cal-month-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+        .cal-month-strip:empty { display: none; }
+        .cal-approx { border: 1.5px dashed var(--ev, #64748b); color: var(--text); background: white; border-radius: 8px; padding: 5px 10px; font-size: 0.82rem; cursor: pointer; text-align: left; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: #e5e7eb; gap: 1px; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; }
+        .cal-head { background: #f8fafc; text-align: center; font-size: 0.8rem; font-weight: 600; padding: 6px 2px; color: var(--text-light); }
+        .cal-head.sun { color: #dc2626; }
+        .cal-cell { background: white; min-height: 96px; padding: 4px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+        .cal-cell.other { background: #fafafa; }
+        .cal-cell.other .cal-day { color: #cbd5e1; }
+        .cal-cell.today { box-shadow: inset 0 0 0 2px var(--accent); }
+        .cal-day { font-size: 0.8rem; font-weight: 600; color: var(--text); }
+        .cal-cell.sun .cal-day { color: #dc2626; }
+        .cal-ev { display: block; width: 100%; border: none; text-align: left; background: var(--ev, #64748b); color: white; border-radius: 5px; padding: 2px 6px; font-size: 0.74rem; line-height: 1.3; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .cal-ev:hover, .cal-approx:hover { filter: brightness(0.95); }
+        .cal-ev.cont { opacity: 0.75; }
+        .cal-ev.outline { background: white; color: var(--ev); box-shadow: inset 0 0 0 1.5px var(--ev); font-weight: 600; }
+        .cal-chip .dot.multi { background: conic-gradient(var(--cat-A) 0 25%, var(--cat-B) 0 50%, var(--cat-C) 0 75%, var(--cat-D) 0); }
+        .cal-chip .dot.ring { background: white; box-shadow: inset 0 0 0 2.5px var(--dc); }
+        .cal-more-count { font-size: 0.72rem; color: var(--text-light); border: none; background: none; text-align: left; padding: 0 4px; cursor: pointer; }
+        .cal-subtitle { margin: 22px 0 10px; font-size: 1.05rem; color: var(--primary); }
+        .cal-agenda { display: flex; flex-direction: column; gap: 8px; }
+        .cal-item { display: grid; grid-template-columns: 118px 1fr auto; gap: 12px; align-items: center; background: white; border-radius: 10px; padding: 10px 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border-left: 5px solid var(--ev, #64748b); }
+        .cal-item .when { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+        .cal-item .when small { display: block; font-weight: 400; color: var(--text-light); }
+        .cal-item .what { min-width: 0; }
+        .cal-item .what button.title { border: none; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--text); cursor: pointer; text-align: left; }
+        .cal-item .what button.title:hover { text-decoration: underline; }
+        .cal-item .meta { font-size: 0.8rem; color: var(--text-light); margin-top: 2px; }
+        .cal-type { display: inline-block; font-size: 0.7rem; font-weight: 600; padding: 1px 7px; border-radius: 8px; color: white; background: var(--ev, #64748b); margin-right: 6px; vertical-align: 1px; }
+        .cal-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+        .cal-actions a, .cal-actions button { font-size: 0.78rem; border: 1px solid #d1d5db; border-radius: 6px; padding: 4px 8px; background: white; color: var(--text); text-decoration: none; cursor: pointer; white-space: nowrap; }
+        .cal-actions .cal-set { display: none; }
+        body.can-edit .cal-actions .cal-set { display: inline-block; }
+        .cal-hint { font-size: 0.82rem; color: var(--text-light); margin: 6px 0 10px; }
+        .cal-more { margin-top: 18px; background: #f8fafc; border-radius: 10px; padding: 10px 14px; }
+        .cal-more summary { cursor: pointer; font-weight: 600; color: var(--primary); }
+        .cal-more[open] summary { margin-bottom: 10px; }
+        .cal-empty { color: var(--text-light); font-size: 0.9rem; padding: 10px 2px; }
+        @media (max-width: 768px) {
+            .cal-title { min-width: 0; font-size: 1.05rem; }
+            .cal-cell { min-height: 54px; padding: 3px 2px; }
+            .cal-ev { font-size: 0; height: 7px; padding: 0; border-radius: 4px; }
+            .cal-more-count { font-size: 0.65rem; padding: 0; }
+            .cal-item { grid-template-columns: 1fr; gap: 6px; }
+            .cal-actions { justify-content: flex-start; }
+        }
+
         .history-filter {
             padding: 9px 12px;
             border: 1px solid #d1d5db;
@@ -2715,6 +2773,7 @@
         <ul class="nav-menu">
             <li><button class="nav-btn active" onclick="showView('dashboard', event)"><i class="fas fa-home"></i> Dashboard</button></li>
             <li><button class="nav-btn" onclick="showView('programs', event)"><i class="fas fa-calendar-alt"></i> Program</button></li>
+            <li><button class="nav-btn" onclick="showView('calendar', event)"><i class="fas fa-calendar-days"></i> Kalender</button></li>
             <li><button class="nav-btn" onclick="showView('finance', event)"><i class="fas fa-coins"></i> Keuangan</button></li>
             <li><button class="nav-btn" onclick="showView('meetings', event)"><i class="fas fa-users"></i> Rapat & Notulen</button></li>
             <li><button class="nav-btn admin-only" id="kpiNavBtn" onclick="showView('kpi', event)"><i class="fas fa-chart-line"></i> KPI</button></li>
@@ -2913,6 +2972,32 @@
             <h2 class="section-title"><i class="fas fa-search"></i> Hasil Pencarian</h2>
             <p id="searchSummary" class="search-summary"></p>
             <div id="searchResultsList"></div>
+        </div>
+
+        <div id="calendar" class="view-section">
+            <h2 class="section-title"><i class="fas fa-calendar-days"></i> Kalender Kegiatan</h2>
+            <div class="cal-toolbar">
+                <div class="cal-nav">
+                    <button type="button" class="cal-nav-btn" onclick="calendarShift(-1)" aria-label="Bulan sebelumnya">&#8249;</button>
+                    <h3 id="calTitle" class="cal-title" aria-live="polite"></h3>
+                    <button type="button" class="cal-nav-btn" onclick="calendarShift(1)" aria-label="Bulan berikutnya">&#8250;</button>
+                    <button type="button" class="cal-today-btn" onclick="calendarToday()">Hari ini</button>
+                </div>
+                <div class="cal-filters" id="calFilters"></div>
+            </div>
+            <div id="calMonthStrip" class="cal-month-strip"></div>
+            <div class="cal-grid" id="calGrid" role="grid" aria-label="Kalender bulan ini"></div>
+            <h3 class="cal-subtitle" id="calAgendaTitle"></h3>
+            <div id="calAgenda" class="cal-agenda"></div>
+            <details class="cal-more" id="calRecurringBox">
+                <summary id="calRecurringTitle"></summary>
+                <div id="calRecurring" class="cal-agenda"></div>
+            </details>
+            <details class="cal-more" id="calUndatedBox">
+                <summary id="calUndatedTitle"></summary>
+                <p class="cal-hint admin-only-text">Tanggal kegiatan dibaca otomatis dari kolom tanggal/pelaksanaan. Untuk kegiatan di bawah ini belum ada tanggal yang bisa dibaca; Admin/Editor dapat mengaturnya lewat tombol <strong>Atur tanggal</strong>.</p>
+                <div id="calUndated" class="cal-agenda"></div>
+            </details>
         </div>
 
         <div id="history" class="view-section">
@@ -3443,6 +3528,36 @@
         </div>
     </div>
 
+    <div class="modal" id="calDateModal">
+        <div class="modal-content" style="max-width: 460px;">
+            <div class="modal-header">
+                <span class="modal-close" onclick="closeCalDateModal()">&times;</span>
+                <h2><i class="fas fa-calendar-check"></i> Atur Tanggal di Kalender</h2>
+            </div>
+            <div class="modal-body">
+                <p id="calDateItemTitle" style="font-weight: 600; margin-bottom: 6px;"></p>
+                <p id="calDateItemText" style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 15px;"></p>
+                <form id="calDateForm" onsubmit="saveCalDate(event)">
+                    <input type="hidden" id="calDateType">
+                    <input type="hidden" id="calDateId">
+                    <div class="form-group">
+                        <label for="calDateStart">Tanggal mulai</label>
+                        <input type="date" id="calDateStart" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="calDateEnd">Tanggal selesai (kosongkan bila hanya 1 hari)</label>
+                        <input type="date" id="calDateEnd">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="calDateClearBtn" onclick="clearCalDate()">Pakai tanggal dari teks</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeCalDateModal()">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <div class="modal" id="footerModal">
         <div class="modal-content" style="max-width: 520px;">
             <div class="modal-header">
@@ -3959,6 +4074,7 @@
             updatePeriodLabels();
             updateStats();
             renderFeaturedPrograms();
+            if (document.getElementById('calendar') && document.getElementById('calendar').classList.contains('active')) renderCalendar();
             
             const activeFilterBtn = document.querySelector('.filter-btn.active');
             let currentCat = 'all';
@@ -4243,7 +4359,8 @@
             title: 'judul', category: 'kategori', date: 'tanggal', location: 'lokasi', method: 'metode',
             execution: 'pelaksanaan', outcome: 'outcome', impact: 'dampak', kpi: 'KPI', description: 'keterangan',
             status: 'status', fileName: 'file', fileSize: 'file', fileType: 'file', fileStored: 'file', fileData: 'file',
-            meetingId: 'rapat terkait', label: 'kelompok', item: 'isi'
+            meetingId: 'rapat terkait', label: 'kelompok', item: 'isi',
+            calStart: 'tanggal kalender', calEnd: 'tanggal kalender'
         };
         const PLAIN_LABEL = { kpiSettings: 'Target KPI diubah', periodYear: 'Tahun periode diubah', theme: 'Tema tampilan diubah', footer: 'Footer diubah' };
         const LOG_MAX_DETAIL = 15;   // lebih dari ini dalam sekali simpan → diringkas
@@ -4644,6 +4761,7 @@
         function applyRole(role, username) {
             currentUserRole = role;
             isAdmin = (role === 'admin' || role === 'editor');
+            document.body.classList.toggle('can-edit', isAdmin);
             if (role === 'admin' && dataLoaded) setTimeout(migrateNotulenFiles, 1500);
             
             const badge = document.getElementById('adminBadge');
@@ -4724,6 +4842,7 @@
         function hideAdminMode() {
             currentUserRole = null;
             isAdmin = false;
+            document.body.classList.remove('can-edit');
             stopHistoryListener();
             
             const badge = document.getElementById('adminBadge');
@@ -4795,6 +4914,7 @@
                 return;
             }
             if (viewId === 'history') startHistoryListener();
+            if (viewId === 'calendar') { if (!calInitialized) calendarInitMonth(); setTimeout(renderCalendar, 0); }
             if (viewId === 'users' && currentUserRole !== 'admin') {
                 showToast('Akses ditolak! Fitur Users hanya untuk Super Admin.', 'error');
                 return;
@@ -7424,6 +7544,360 @@
             card.style.transition = 'box-shadow 0.3s ease';
             card.style.boxShadow = '0 0 0 3px var(--accent)';
             setTimeout(() => { card.style.boxShadow = ''; }, 2000);
+        }
+
+        // ==================== KALENDER ====================
+        // Tanggal dibaca dari teks yang sudah ada (mis. "23 Mei 2027", "08 – 09 Oktober 2027",
+        // "Maret – April 2027"). Bila perlu, Admin/Editor bisa menetapkan tanggal pasti per kegiatan
+        // (disimpan di calStart/calEnd item itu) tanpa mengubah teks aslinya.
+        const MONTH_NAMES = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        const MON_PATTERN = '(januari|februari|pebruari|maret|april|mei|juni|juli|agustus|september|oktober|november|nopember|desember|jan|feb|mar|apr|jun|jul|agu|agt|ags|sep|sept|okt|nov|des)\\.?';
+        const DAY_NAMES = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+        const CAL_TYPES = {
+            program: { label: 'Program', color: null },
+            finance: { label: 'Keuangan', color: '#7C3AED' },
+            meeting: { label: 'Rapat', color: '#0E7490' },
+            notulen: { label: 'Notulen', color: '#64748b' }
+        };
+        let calYear = new Date().getFullYear();
+        let calMonth = new Date().getMonth();
+        let calInitialized = false;
+        const calFilter = { program: true, finance: true, meeting: true, notulen: true };
+
+        function monthIndex(word) {
+            const w = String(word || '').toLowerCase().replace('.', '');
+            if (w === 'pebruari') return 1;
+            if (w === 'nopember') return 10;
+            if (w === 'agt' || w === 'ags') return 7;
+            const i = MONTH_NAMES.findIndex(m => m.toLowerCase().startsWith(w.slice(0, 3)));
+            return i;
+        }
+
+        function validDate(y, m, d) {
+            const dt = new Date(y, m, d);
+            return dt.getFullYear() === y && dt.getMonth() === m && dt.getDate() === d ? dt : null;
+        }
+
+        function isoDay(dt) {
+            return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        }
+
+        function parseIsoDay(str) {
+            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || '').trim());
+            return m ? validDate(+m[1], +m[2] - 1, +m[3]) : null;
+        }
+
+        // Baca tanggal dari teks bebas. Hasil: { events: [{start, end, precision}], recurring: 'teks' | null }
+        function parseSchedule(text, fallbackYear) {
+            const result = { events: [], recurring: null };
+            let t = String(text || '');
+            if (!t.trim()) return result;
+            const fy = Number(fallbackYear) || new Date().getFullYear();
+            const anyDate = new RegExp('\\d{1,2}\\s+' + MON_PATTERN + '|\\d{4}-\\d{2}-\\d{2}', 'i');
+            // Tanggal di dalam kurung hanya keterangan bila di luar kurung sudah ada tanggal
+            const outside = t.replace(/\([^)]*\)/g, ' ');
+            if (anyDate.test(outside)) t = outside;
+            const yearAfter = idx => { const m = /\b(20\d{2})\b/.exec(t.slice(idx)); return m ? +m[1] : fy; };
+            const blank = (m) => { t = t.slice(0, m.index) + ' '.repeat(m[0].length) + t.slice(m.index + m[0].length); };
+            const push = (s, e, precision) => { if (s && e && e >= s && (e - s) / 864e5 <= 120) result.events.push({ start: s, end: e, precision }); };
+            let m;
+            // 1. 28 Februari – 2 Maret 2027
+            const crossRe = new RegExp('(\\d{1,2})\\s+' + MON_PATTERN + '\\s*(?:[–—-]|s\\.?\\s?d\\.?|sampai|hingga)\\s*(\\d{1,2})\\s+' + MON_PATTERN + '(?:\\s+(\\d{4}))?', 'i');
+            while ((m = crossRe.exec(t))) {
+                const y = m[5] ? +m[5] : yearAfter(m.index);
+                const m1 = monthIndex(m[2]), m2 = monthIndex(m[4]);
+                push(validDate(m1 > m2 ? y - 1 : y, m1, +m[1]), validDate(y, m2, +m[3]), 'day');
+                blank(m);
+            }
+            // 2a. 5, 12 dan 19 Juni 2027 (beberapa tanggal dalam satu bulan)
+            const listRe = new RegExp('((?:\\d{1,2}\\s*(?:,|dan|&)\\s*)+\\d{1,2})\\s+' + MON_PATTERN + '(?:\\s+(\\d{4}))?', 'i');
+            while ((m = listRe.exec(t))) {
+                const y = m[3] ? +m[3] : yearAfter(m.index);
+                const mo = monthIndex(m[2]);
+                m[1].match(/\d{1,2}/g).forEach(dd => { const d = validDate(y, mo, +dd); push(d, d, 'day'); });
+                blank(m);
+            }
+            // 2b. 08 – 09 Oktober 2027
+            const rangeRe = new RegExp('(\\d{1,2})\\s*(?:[–—-]|s\\.?\\s?d\\.?|sampai|hingga)\\s*(\\d{1,2})\\s+' + MON_PATTERN + '(?:\\s+(\\d{4}))?', 'i');
+            while ((m = rangeRe.exec(t))) {
+                const y = m[4] ? +m[4] : yearAfter(m.index);
+                push(validDate(y, monthIndex(m[3]), +m[1]), validDate(y, monthIndex(m[3]), +m[2]), 'day');
+                blank(m);
+            }
+            // 3. 23 Mei 2027 / 9 Mei (tahun diambil dari tahun berikutnya di teks)
+            const dayRe = new RegExp('(\\d{1,2})\\s+' + MON_PATTERN + '(?:\\s+(\\d{4}))?', 'i');
+            while ((m = dayRe.exec(t))) {
+                const y = m[3] ? +m[3] : yearAfter(m.index);
+                const d = validDate(y, monthIndex(m[2]), +m[1]);
+                push(d, d, 'day');
+                blank(m);
+            }
+            // 4. 2027-01-31
+            const isoRe = /(\d{4})-(\d{2})-(\d{2})/;
+            while ((m = isoRe.exec(t))) { const d = validDate(+m[1], +m[2] - 1, +m[3]); push(d, d, 'day'); blank(m); }
+            // 5. Tanpa tanggal: bulan saja → perkiraan sepanjang bulan
+            if (!result.events.length) {
+                const monRange = new RegExp('\\b' + MON_PATTERN + '\\s*(?:[–—-]|s\\.?\\s?d\\.?|sampai|hingga)\\s*' + MON_PATTERN + '(?:\\s+(\\d{4}))?', 'i');
+                while ((m = monRange.exec(t))) {
+                    const y = m[3] ? +m[3] : yearAfter(m.index);
+                    const a = monthIndex(m[1]), b = monthIndex(m[2]);
+                    if (a >= 0 && b >= a) push(new Date(y, a, 1), new Date(y, b + 1, 0), 'month');
+                    blank(m);
+                }
+                const monOnly = new RegExp('\\b' + MON_PATTERN + '(?:\\s+(\\d{4}))?\\b', 'i');
+                while ((m = monOnly.exec(t))) {
+                    const word = m[1].toLowerCase();
+                    // "mar", "jun" dsb. hanya dihitung bila ditulis lengkap, agar kata biasa tidak terbaca sebagai bulan
+                    if (word.length >= 4 || word === 'mei') {
+                        const y = m[2] ? +m[2] : yearAfter(m.index);
+                        const a = monthIndex(word);
+                        if (a >= 0) push(new Date(y, a, 1), new Date(y, a + 1, 0), 'month');
+                    }
+                    blank(m);
+                }
+            }
+            // Kegiatan rutin
+            const src = String(text);
+            if (/setiap\s+(hari\s+)?minggu|tiap\s+minggu|minggu\s+(pertama|kedua|ketiga|keempat|terakhir|ke-?\s*\d)|\d\s*x\s*1\s*(minggu|bulan)|setiap\s+bulan|tiap\s+bulan/i.test(src)) {
+                result.recurring = src.split('\n')[0].trim().slice(0, 140);
+            }
+            // urutkan & buang duplikat
+            const seen = new Set();
+            result.events = result.events.sort((a, b) => a.start - b.start).filter(e => {
+                const k = isoDay(e.start) + isoDay(e.end) + e.precision;
+                if (seen.has(k)) return false;
+                seen.add(k); return true;
+            });
+            return result;
+        }
+
+        function calendarSources() {
+            const out = [];
+            programsData.forEach(p => out.push({ type: 'program', item: p, text: p.date, color: `var(--cat-${p.category || 'A'})` }));
+            financeData.forEach(f => out.push({ type: 'finance', item: f, text: f.execution, color: CAL_TYPES.finance.color }));
+            meetingsData.forEach(m => out.push({ type: 'meeting', item: m, text: m.execution, color: CAL_TYPES.meeting.color }));
+            notulenData.filter(n => n.status === 'published' || isAdmin).forEach(n => out.push({ type: 'notulen', item: n, text: n.date, color: CAL_TYPES.notulen.color }));
+            return out;
+        }
+
+        // Semua kegiatan untuk kalender: { dated: [...], recurring: [...], undated: [...] }
+        function buildCalendarData() {
+            const year = getDisplayYear() || new Date().getFullYear();
+            const dated = [], recurring = [], undated = [];
+            calendarSources().forEach(src => {
+                const it = src.item;
+                const base = { type: src.type, id: it.id, title: it.title || it.fileName || '(tanpa judul)', color: src.color, location: it.location || '', text: src.text || '', manual: false, cat: it.category || '' };
+                const ms = parseIsoDay(it.calStart);
+                if (ms) {
+                    const me = parseIsoDay(it.calEnd);
+                    dated.push({ ...base, start: ms, end: me && me >= ms ? me : ms, precision: 'day', manual: true });
+                    return;
+                }
+                const parsed = parseSchedule(src.text, year);
+                parsed.events.forEach((e, i) => dated.push({ ...base, start: e.start, end: e.end, precision: e.precision, part: parsed.events.length > 1 ? i + 1 : 0, partsTotal: parsed.events.length }));
+                if (parsed.recurring) recurring.push({ ...base, rule: parsed.recurring });
+                if (!parsed.events.length && !parsed.recurring) undated.push(base);
+            });
+            dated.sort((a, b) => a.start - b.start || a.end - b.end || a.title.localeCompare(b.title));
+            return { dated, recurring, undated };
+        }
+
+        function calendarInitMonth() {
+            calInitialized = true;
+            const now = new Date();
+            const { dated } = buildCalendarData();
+            const inMonth = (e, y, m) => e.start <= new Date(y, m + 1, 0) && e.end >= new Date(y, m, 1);
+            if (!dated.length || dated.some(e => inMonth(e, now.getFullYear(), now.getMonth()))) {
+                calYear = now.getFullYear(); calMonth = now.getMonth(); return;
+            }
+            // Bulan ini kosong → buka bulan kegiatan terdekat berikutnya (mis. Januari 2027)
+            const next = dated.find(e => e.end >= new Date(now.getFullYear(), now.getMonth(), 1)) || dated[dated.length - 1];
+            calYear = next.start.getFullYear(); calMonth = next.start.getMonth();
+        }
+
+        function calendarShift(delta) {
+            calMonth += delta;
+            while (calMonth < 0) { calMonth += 12; calYear--; }
+            while (calMonth > 11) { calMonth -= 12; calYear++; }
+            renderCalendar();
+        }
+
+        function calendarToday() {
+            const now = new Date();
+            calYear = now.getFullYear(); calMonth = now.getMonth();
+            renderCalendar();
+        }
+
+        function toggleCalFilter(type) {
+            calFilter[type] = !calFilter[type];
+            renderCalendar();
+        }
+
+        function formatCalRange(e) {
+            const opt = { day: 'numeric', month: 'short' };
+            if (e.precision === 'month') {
+                const a = MONTH_NAMES[e.start.getMonth()], b = MONTH_NAMES[e.end.getMonth()];
+                return a === b ? `Sepanjang ${a}` : `${a} – ${b}`;
+            }
+            const s = e.start.toLocaleDateString('id-ID', opt);
+            if (isoDay(e.start) === isoDay(e.end)) return s;
+            return `${s} – ${e.end.toLocaleDateString('id-ID', opt)}`;
+        }
+
+        function googleCalendarUrl(e) {
+            const f = d => isoDay(d).replace(/-/g, '');
+            const endPlus = new Date(e.end.getFullYear(), e.end.getMonth(), e.end.getDate() + 1);
+            const params = new URLSearchParams({ action: 'TEMPLATE', text: e.title, dates: `${f(e.start)}/${f(endPlus)}`, details: `${CAL_TYPES[e.type].label} GSM Resort GKPS Tangerang${e.text ? '\n' + e.text : ''}` });
+            if (e.location) params.set('location', e.location);
+            return 'https://calendar.google.com/calendar/render?' + params.toString();
+        }
+
+        function calOpenAttr(e) {
+            return `onclick="openCalendarItem('${e.type}', ${Number(e.id)})"`;
+        }
+
+        function calItemHtml(e, opts = {}) {
+            const label = CAL_TYPES[e.type].label + (e.type === 'program' && e.cat ? ' ' + e.cat : '');
+            const when = opts.rule ? `<div class="when">Rutin<small>${escapeHtml(e.rule)}</small></div>`
+                : opts.undated ? `<div class="when">Belum pasti<small>${escapeHtml((e.text || '–').split('\n')[0].slice(0, 60) || '–')}</small></div>`
+                : `<div class="when">${escapeHtml(formatCalRange(e))}<small>${e.start.toLocaleDateString('id-ID', { weekday: 'long' })}${e.precision === 'month' ? ' · perkiraan' : ''}${e.manual ? ' · diatur pengurus' : ''}</small></div>`;
+            const meta = [e.location ? `<i class="fas fa-map-marker-alt"></i> ${escapeHtml(e.location)}` : '', e.part ? `jadwal ${e.part} dari ${e.partsTotal}` : ''].filter(Boolean).join(' · ');
+            const gcal = !opts.rule && !opts.undated && e.precision === 'day' && e.type !== 'notulen'
+                ? `<a href="${googleCalendarUrl(e)}" target="_blank" rel="noopener" title="Tambahkan ke Google Calendar"><i class="fab fa-google"></i> Simpan ke kalender</a>` : '';
+            const setBtn = e.type !== 'notulen' ? `<button type="button" class="cal-set" onclick="openCalDateModal('${e.type}', ${Number(e.id)})"><i class="fas fa-calendar-check"></i> Atur tanggal</button>` : '';
+            return `<div class="cal-item" style="--ev: ${e.color}">
+                ${when}
+                <div class="what"><span class="cal-type">${escapeHtml(label)}</span><button type="button" class="title" ${calOpenAttr(e)}>${escapeHtml(e.title)}</button>${meta ? `<div class="meta">${meta}</div>` : ''}</div>
+                <div class="cal-actions">${gcal}${setBtn}</div>
+            </div>`;
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calGrid');
+            if (!grid) return;
+            if (!dataLoaded) { grid.innerHTML = '<div class="cal-empty" style="grid-column: 1 / -1; background: white; padding: 20px;">Memuat data…</div>'; return; }
+            const all = buildCalendarData();
+            const show = e => calFilter[e.type];
+            const monthStart = new Date(calYear, calMonth, 1), monthEnd = new Date(calYear, calMonth + 1, 0);
+            const monthName = `${MONTH_NAMES[calMonth]} ${calYear}`;
+            document.getElementById('calTitle').textContent = monthName;
+
+            // Filter
+            const counts = {};
+            all.dated.forEach(e => { counts[e.type] = (counts[e.type] || 0) + 1; });
+            document.getElementById('calFilters').innerHTML = Object.keys(CAL_TYPES).map(k =>
+                `<button type="button" class="cal-chip" aria-pressed="${calFilter[k]}" onclick="toggleCalFilter('${k}')" title="${k === 'program' ? 'Warna mengikuti kategori program' : 'Kotak bergaris tepi'}"><span class="dot ${k === 'program' ? 'multi' : 'ring'}" style="--dc: ${CAL_TYPES[k].color || ''}"></span>${CAL_TYPES[k].label}</button>`).join('');
+
+            const inMonth = all.dated.filter(e => show(e) && e.start <= monthEnd && e.end >= monthStart);
+            const dayEvents = inMonth.filter(e => e.precision === 'day');
+            const monthEvents = inMonth.filter(e => e.precision === 'month');
+
+            // Perkiraan sebulan penuh
+            document.getElementById('calMonthStrip').innerHTML = monthEvents.map(e =>
+                `<button type="button" class="cal-approx" style="--ev: ${e.color}" ${calOpenAttr(e)} title="Tanggal pasti belum ditentukan">${escapeHtml(formatCalRange(e))} (perkiraan): <strong>${escapeHtml(e.title)}</strong></button>`).join('');
+
+            // Kisi tanggal, mulai hari Minggu
+            const first = new Date(calYear, calMonth, 1 - monthStart.getDay());
+            const todayKey = isoDay(new Date());
+            let html = DAY_NAMES.map((d, i) => `<div class="cal-head${i === 0 ? ' sun' : ''}" role="columnheader">${d}</div>`).join('');
+            const weeks = Math.ceil((monthStart.getDay() + monthEnd.getDate()) / 7);
+            for (let i = 0; i < weeks * 7; i++) {
+                const day = new Date(first.getFullYear(), first.getMonth(), first.getDate() + i);
+                const key = isoDay(day);
+                const evs = dayEvents.filter(e => e.start <= day && e.end >= day);
+                const other = day.getMonth() !== calMonth;
+                const max = 3;
+                const pills = evs.slice(0, max).map(e => {
+                    const cont = isoDay(e.start) !== key;
+                    return `<button type="button" class="cal-ev${cont ? ' cont' : ''}${e.type !== 'program' ? ' outline' : ''}" style="--ev: ${e.color}" ${calOpenAttr(e)} title="${escapeHtml(e.title)}">${escapeHtml(e.title)}</button>`;
+                }).join('');
+                const more = evs.length > max ? `<button type="button" class="cal-more-count" onclick="document.getElementById('calAgenda').scrollIntoView({behavior: 'smooth'})">+${evs.length - max} lagi</button>` : '';
+                html += `<div class="cal-cell${other ? ' other' : ''}${key === todayKey ? ' today' : ''}${day.getDay() === 0 ? ' sun' : ''}" role="gridcell" aria-label="${day.getDate()} ${MONTH_NAMES[day.getMonth()]}${evs.length ? ', ' + evs.length + ' kegiatan' : ''}"><span class="cal-day">${day.getDate()}</span>${pills}${more}</div>`;
+            }
+            grid.innerHTML = html;
+
+            // Agenda bulan ini
+            document.getElementById('calAgendaTitle').textContent = `Agenda ${monthName}`;
+            document.getElementById('calAgenda').innerHTML = inMonth.length
+                ? inMonth.map(e => calItemHtml(e)).join('')
+                : `<div class="cal-empty">Tidak ada kegiatan bertanggal di ${escapeHtml(monthName)}${Object.values(calFilter).some(v => !v) ? ' (dengan saringan saat ini)' : ''}.</div>`;
+
+            const rec = all.recurring.filter(show);
+            document.getElementById('calRecurringTitle').textContent = `Kegiatan rutin (${rec.length})`;
+            document.getElementById('calRecurring').innerHTML = rec.length ? rec.map(e => calItemHtml(e, { rule: true })).join('') : '<div class="cal-empty">Tidak ada.</div>';
+            document.getElementById('calRecurringBox').style.display = rec.length ? '' : 'none';
+
+            const und = all.undated.filter(show);
+            document.getElementById('calUndatedTitle').textContent = `Belum ada tanggal pasti (${und.length})`;
+            document.getElementById('calUndated').innerHTML = und.length ? und.map(e => calItemHtml(e, { undated: true })).join('') : '<div class="cal-empty">Semua kegiatan sudah bertanggal.</div>';
+            document.getElementById('calUndatedBox').style.display = und.length ? '' : 'none';
+        }
+
+        function openCalendarItem(type, id) {
+            if (type === 'notulen') { openNotulenFromSearch(id); return; }
+            openViewModal(id, type);
+        }
+
+        function calList(type) {
+            return type === 'program' ? programsData : type === 'finance' ? financeData : type === 'meeting' ? meetingsData : [];
+        }
+
+        function openCalDateModal(type, id) {
+            if (!isAdmin) { showToast('Hanya Admin/Editor yang dapat mengatur tanggal.', 'error'); return; }
+            const item = calList(type).find(x => x.id === Number(id));
+            if (!item) return;
+            document.getElementById('calDateType').value = type;
+            document.getElementById('calDateId').value = item.id;
+            document.getElementById('calDateItemTitle').textContent = item.title || '';
+            const txt = type === 'program' ? item.date : item.execution;
+            document.getElementById('calDateItemText').textContent = txt ? 'Teks tanggal saat ini: ' + txt : 'Belum ada teks tanggal.';
+            let start = item.calStart || '', end = item.calEnd || '';
+            if (!start) {
+                const p = parseSchedule(txt, getDisplayYear()).events.find(e => e.precision === 'day');
+                if (p) { start = isoDay(p.start); end = isoDay(p.end) !== start ? isoDay(p.end) : ''; }
+            }
+            document.getElementById('calDateStart').value = start;
+            document.getElementById('calDateEnd').value = end;
+            document.getElementById('calDateClearBtn').style.display = item.calStart ? '' : 'none';
+            document.getElementById('calDateModal').style.display = 'flex';
+        }
+
+        function closeCalDateModal() {
+            document.getElementById('calDateModal').style.display = 'none';
+        }
+
+        function saveCalDate(e) {
+            if (e) e.preventDefault();
+            if (!isAdmin) return;
+            const type = document.getElementById('calDateType').value;
+            const item = calList(type).find(x => x.id === Number(document.getElementById('calDateId').value));
+            if (!item) return;
+            const s = document.getElementById('calDateStart').value, en = document.getElementById('calDateEnd').value;
+            if (!parseIsoDay(s)) { showToast('Pilih tanggal mulai.', 'error'); return; }
+            if (en && en < s) { showToast('Tanggal selesai tidak boleh sebelum tanggal mulai.', 'error'); return; }
+            const before = { calStart: item.calStart, calEnd: item.calEnd };
+            item.calStart = s;
+            if (en && en !== s) item.calEnd = en; else delete item.calEnd;
+            item.updatedAt = new Date().toISOString();
+            if (!saveData()) { Object.assign(item, before); return; }
+            const d = parseIsoDay(s);
+            calYear = d.getFullYear(); calMonth = d.getMonth();
+            closeCalDateModal();
+            renderCalendar();
+            showToast('Tanggal kalender disimpan', 'success');
+        }
+
+        function clearCalDate() {
+            if (!isAdmin) return;
+            const type = document.getElementById('calDateType').value;
+            const item = calList(type).find(x => x.id === Number(document.getElementById('calDateId').value));
+            if (!item) return;
+            delete item.calStart; delete item.calEnd;
+            item.updatedAt = new Date().toISOString();
+            if (!saveData()) return;
+            closeCalDateModal();
+            renderCalendar();
+            showToast('Kembali memakai tanggal dari teks', 'success');
         }
 
         // ==================== LOGIN FUNCTIONS ====================
