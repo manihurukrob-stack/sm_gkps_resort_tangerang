@@ -1921,6 +1921,72 @@
             background: var(--warning);
         }
 
+        /* Notulen periode sebelumnya (bisa dibuka-tutup) */
+        .notulen-previous {
+            margin-top: 20px;
+            border: 1px solid #E2E8F0;
+            border-radius: var(--radius);
+            background: var(--white);
+        }
+
+        .notulen-previous > summary {
+            cursor: pointer;
+            padding: 15px 20px;
+            font-weight: 600;
+            color: var(--primary);
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            user-select: none;
+        }
+
+        .notulen-previous > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .notulen-previous > summary .chevron {
+            transition: transform 0.2s ease;
+            color: var(--accent);
+        }
+
+        .notulen-previous[open] > summary .chevron {
+            transform: rotate(90deg);
+        }
+
+        .notulen-previous > summary .count {
+            margin-left: auto;
+            background: var(--bg);
+            color: var(--text-light);
+            font-size: 0.8rem;
+            padding: 2px 10px;
+            border-radius: 10px;
+        }
+
+        .notulen-previous-body {
+            padding: 0 20px 20px;
+            display: grid;
+            gap: 15px;
+        }
+
+        .notulen-year-heading {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 5px;
+            padding-bottom: 5px;
+            border-bottom: 1px dashed #E2E8F0;
+        }
+
+        .notulen-empty-period {
+            text-align: center;
+            color: var(--text-light);
+            padding: 20px;
+            font-size: 0.9rem;
+        }
+
         /* Responsive Fixes */
         @media (max-width: 768px) {
             .header-top-wrapper {
@@ -2113,7 +2179,7 @@
 
             <div class="notulen-section">
                 <div class="notulen-header">
-                    <h3><i class="fas fa-file-alt"></i> Notulen Rapat Tersedia</h3>
+                    <h3><i class="fas fa-file-alt"></i> <span id="notulenSectionTitle">Notulen Rapat</span></h3>
                     <button class="admin-btn" id="uploadNotulenBtn" onclick="openUploadNotulenModal()" style="display: none;">
                         <i class="fas fa-upload"></i> Upload Notulen Baru
                     </button>
@@ -3685,6 +3751,10 @@
             const container = document.getElementById('notulenList');
             const publishedNotulen = notulenData.filter(n => n.status === 'published' || (isAdmin && n.status !== 'draft'));
 
+            const sectionTitle = document.getElementById('notulenSectionTitle');
+            const activeYear = getDisplayYear();
+            if (sectionTitle) sectionTitle.textContent = activeYear ? `Notulen Rapat Periode ${activeYear}` : 'Notulen Rapat';
+
             if (publishedNotulen.length === 0) {
                 container.innerHTML = `
                     <p style="text-align: center; color: var(--text-light); padding: 20px;">
@@ -3695,7 +3765,45 @@
                 return;
             }
 
-            container.innerHTML = publishedNotulen.map(n => {
+            // Pisahkan per periode: tahun aktif (atau tanpa tanggal / tahun sesudahnya) tampil langsung,
+            // tahun sebelumnya dikumpulkan di bagian yang bisa dibuka-tutup. Tanpa tahun aktif: tampil semua.
+            const yearOf = n => extractYear(n.date) || extractYear(n.createdAt);
+            const byDateDesc = (a, b) => String(b.date || '').localeCompare(String(a.date || ''));
+            const current = [], previous = {};
+            publishedNotulen.forEach(n => {
+                const y = yearOf(n);
+                if (!activeYear || !y || y >= activeYear) current.push(n);
+                else (previous[y] = previous[y] || []).push(n);
+            });
+            const prevDetails = container.querySelector('.notulen-previous');
+            const wasOpen = !!(prevDetails && prevDetails.open);
+            const prevYears = Object.keys(previous).sort((a, b) => b.localeCompare(a));
+            const prevCount = prevYears.reduce((s, y) => s + previous[y].length, 0);
+
+            let html = current.length
+                ? current.sort(byDateDesc).map(renderNotulenItem).join('')
+                : `<p class="notulen-empty-period"><i class="fas fa-inbox"></i> Belum ada notulen untuk periode ${escapeHtml(activeYear)}.</p>`;
+
+            if (prevCount) {
+                html += `
+                    <details class="notulen-previous"${wasOpen ? ' open' : ''}>
+                        <summary>
+                            <i class="fas fa-chevron-right chevron"></i>
+                            <i class="fas fa-folder-open"></i> Notulen Periode Sebelumnya
+                            <span class="count">${prevCount} notulen</span>
+                        </summary>
+                        <div class="notulen-previous-body">
+                            ${prevYears.map(y => `
+                                <div class="notulen-year-heading">Periode ${escapeHtml(y)}</div>
+                                ${previous[y].sort(byDateDesc).map(renderNotulenItem).join('')}
+                            `).join('')}
+                        </div>
+                    </details>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function renderNotulenItem(n) {
                 const statusClass = n.status === 'published' ? 'published' : n.status === 'review' ? 'review' : 'draft';
                 const statusText = n.status === 'published' ? 'Publik' : n.status === 'review' ? 'Review' : 'Draft';
                 const fileSize = n.fileSize ? (n.fileSize / 1024).toFixed(1) + ' KB' : 'N/A';
@@ -3728,7 +3836,6 @@
                         </div>
                     </div>
                 `;
-            }).join('');
         }
 
         // ==================== KPI FUNCTIONS ====================
