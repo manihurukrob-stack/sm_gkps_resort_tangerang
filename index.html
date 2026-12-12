@@ -2753,7 +2753,7 @@
                         <label>Nama Kelompok Arsip *</label>
                         <input type="text" id="bulkArchiveLabel" required placeholder="Contoh: Program Kerja 2026">
                     </div>
-                    <p style="font-size: 0.85rem; color: var(--text-light);">Data tidak dihapus. Semua bisa dipulihkan lagi dari menu Arsip kapan saja.</p>
+                    <p style="font-size: 0.85rem; color: var(--text-light);">Selalu membentuk kelompok arsip baru; kelompok yang sudah ada tidak berubah. Data tidak dihapus dan bisa dipulihkan lagi dari menu Arsip kapan saja.</p>
                     <div class="form-actions">
                         <button type="button" class="btn btn-secondary" onclick="closeBulkArchiveModal()">Batal</button>
                         <button type="submit" class="btn btn-primary"><i class="fas fa-box-archive"></i> Arsipkan</button>
@@ -4925,7 +4925,11 @@
             const item = list.find(x => x.id === parsedId);
             if (!item) return;
 
-            const label = prompt(`Arsipkan "${item.title}"?\n\nMasukkan nama kelompok arsip:`, lastArchiveLabel || defaultArchiveLabel());
+            const existingLabels = [...new Set(archiveData.map(a => a.label))];
+            const hint = existingLabels.length
+                ? `\n\nKetik nama baru untuk membuat kelompok sendiri, atau salah satu nama berikut untuk bergabung:\n• ${existingLabels.slice(-5).join('\n• ')}`
+                : '';
+            const label = prompt(`Arsipkan "${item.title}"?\n\nNama kelompok arsip:${hint}`, lastArchiveLabel || defaultArchiveLabel());
             if (label === null) return;
             const finalLabel = label.trim() || defaultArchiveLabel();
             lastArchiveLabel = finalLabel;
@@ -4935,6 +4939,20 @@
             saveData();
             renderUI();
             showToast(`"${item.title}" dipindahkan ke Arsip`, 'success');
+        }
+
+        // Nama kelompok arsip yang belum dipakai: "Nama", lalu "Nama (2)", "Nama (3)", ...
+        // Dipakai untuk arsip massal & import, agar setiap tindakan membentuk kelompok sendiri.
+        function uniqueArchiveLabel(label) {
+            const existing = new Set(archiveData.map(a => a.label));
+            if (!existing.has(label)) return label;
+            let i = 2;
+            while (existing.has(`${label} (${i})`)) i++;
+            return `${label} (${i})`;
+        }
+
+        function describeCounts(types) {
+            return types.map(t => `${getCollection(t).length} ${TYPE_LABEL[t]}`).join(', ');
         }
 
         function archiveCollections(types, label) {
@@ -5170,14 +5188,19 @@
                 showToast('Tidak ada data aktif untuk diarsipkan.', 'info');
                 return;
             }
-            if (!confirm(`Pindahkan ${total} item (${types.map(t => TYPE_LABEL[t]).join(', ')}) ke arsip "${label}"?`)) return;
+            // Selalu kelompok baru: bila nama sudah dipakai, diberi nomor
+            const finalLabel = uniqueArchiveLabel(label);
+            const renamedNote = finalLabel !== label
+                ? `\n\nNama "${label}" sudah dipakai kelompok lain, jadi kelompok baru ini diberi nama "${finalLabel}".`
+                : '';
+            if (!confirm(`Buat kelompok arsip BARU "${finalLabel}" berisi ${total} item:\n${describeCounts(types)}?${renamedNote}\n\nKelompok arsip yang sudah ada tidak berubah.`)) return;
 
-            const count = archiveCollections(types, label);
-            lastArchiveLabel = label;
+            const count = archiveCollections(types, finalLabel);
+            lastArchiveLabel = finalLabel;
             saveData();
             renderUI();
             closeBulkArchiveModal();
-            showToast(`${count} item dipindahkan ke Arsip "${label}"`, 'success');
+            showToast(`${count} item dipindahkan ke kelompok arsip baru "${finalLabel}"`, 'success');
         });
 
         // ==================== IMPORT ====================
@@ -5502,10 +5525,11 @@
                     showToast('Nama kelompok arsip wajib diisi!', 'error');
                     return;
                 }
-                const toArchive = types.reduce((s, t) => s + getCollection(t).length, 0);
-                if (!confirm(`${toArchive} data aktif (${types.map(t => TYPE_LABEL[t]).join(', ')}) akan dipindah ke arsip "${label}", lalu ${total} data baru dimasukkan.\n\nLanjutkan?`)) return;
-                archivedCount = archiveCollections(types, label);
-                lastArchiveLabel = label;
+                const finalLabel = uniqueArchiveLabel(label);
+                const renamedNote = finalLabel !== label ? ` (nama "${label}" sudah dipakai, jadi diberi nomor)` : '';
+                if (!confirm(`Data aktif (${describeCounts(types)}) akan dipindah ke kelompok arsip BARU "${finalLabel}"${renamedNote}, lalu ${total} data baru dimasukkan.\n\nLanjutkan?`)) return;
+                archivedCount = archiveCollections(types, finalLabel);
+                lastArchiveLabel = finalLabel;
             } else {
                 if (!confirm(`Tambahkan ${total} data baru?`)) return;
             }
