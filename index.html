@@ -3,12 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4F46E5">
+    <script>
+        // Terapkan tema terakhir yang tersimpan di perangkat sebelum halaman digambar (mencegah warna berkedip)
+        try {
+            var cachedTheme = JSON.parse(localStorage.getItem('gsm_theme_cache') || 'null');
+            if (cachedTheme && cachedTheme.vars) {
+                for (var k in cachedTheme.vars) {
+                    if (/^--[a-z0-9-]+$/.test(k) && /^#[0-9a-fA-F]{6}$/.test(cachedTheme.vars[k])) {
+                        document.documentElement.style.setProperty(k, cachedTheme.vars[k]);
+                    }
+                }
+            }
+        } catch (e) {}
+    </script>
     <title>GSM Planner - GKPS Resort Tangerang</title>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -22,10 +37,24 @@
         }
 
         :root {
-            --primary: #003366;
-            --primary-light: #00509E;
-            --accent: #D4AF37;
-            --bg: #F5F7FA;
+            /* Nilai bawaan = tema "Warna-warni". Admin dapat mengubahnya lewat menu Atur Tema. */
+            --primary: #3730A3;
+            --primary-light: #7C3AED;
+            --accent: #F59E0B;
+            --bg: #F5F3FF;
+            --header-c1: #4F46E5;
+            --header-c2: #9333EA;
+            --header-c3: #EC4899;
+            --cat-A: #EC4899;
+            --cat-B: #F59E0B;
+            --cat-C: #10B981;
+            --cat-D: #3B82F6;
+            --cat-E: #8B5CF6;
+            --cat-F: #06B6D4;
+            --stat-1: #6366F1;
+            --stat-2: #EC4899;
+            --stat-3: #10B981;
+            --stat-4: #F59E0B;
             --white: #FFFFFF;
             --text: #2D3748;
             --text-light: #718096;
@@ -72,7 +101,8 @@
 
         /* Header */
         .header {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            background: linear-gradient(135deg, var(--header-c1) 0%, var(--header-c2) 50%, var(--header-c3) 100%);
+            background-size: 200% 200%;
             color: var(--white);
             padding: 30px 20px;
             text-align: center;
@@ -1921,6 +1951,392 @@
             background: var(--warning);
         }
 
+        /* ==================== TEMA ==================== */
+        /* Header bergradasi yang bergerak perlahan (bisa dimatikan admin) */
+        body.theme-animated .header {
+            animation: headerShift 14s ease infinite;
+        }
+
+        @keyframes headerShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Warna per kategori */
+        [data-cat] { --cat-color: var(--primary); }
+        [data-cat="A"] { --cat-color: var(--cat-A); }
+        [data-cat="B"] { --cat-color: var(--cat-B); }
+        [data-cat="C"] { --cat-color: var(--cat-C); }
+        [data-cat="D"] { --cat-color: var(--cat-D); }
+        [data-cat="E"] { --cat-color: var(--cat-E); }
+        [data-cat="F"] { --cat-color: var(--cat-F); }
+
+        .category-section[data-cat] .category-header {
+            background: var(--cat-color);
+            background: linear-gradient(135deg, var(--cat-color) 0%, color-mix(in srgb, var(--cat-color) 55%, var(--primary)) 100%);
+        }
+
+        .category-section[data-cat] .cat-badge {
+            background: var(--white);
+            color: var(--cat-color);
+        }
+
+        .program-card[data-cat] {
+            border-left-color: var(--cat-color);
+        }
+
+        .program-card[data-cat] .outcome {
+            background: color-mix(in srgb, var(--cat-color) 8%, transparent);
+        }
+
+        .filter-btn[data-cat] {
+            border-color: var(--cat-color);
+            color: var(--cat-color);
+        }
+
+        .filter-btn[data-cat]:hover,
+        .filter-btn[data-cat].active {
+            background: var(--cat-color);
+            color: var(--white);
+        }
+
+        /* Kartu statistik berwarna-warni */
+        .stat-card:nth-child(1) { --stat-color: var(--stat-1); }
+        .stat-card:nth-child(2) { --stat-color: var(--stat-2); }
+        .stat-card:nth-child(3) { --stat-color: var(--stat-3); }
+        .stat-card:nth-child(4) { --stat-color: var(--stat-4); }
+
+        .stat-card {
+            border-bottom-color: var(--stat-color, var(--primary));
+            background: linear-gradient(180deg, var(--white) 60%, color-mix(in srgb, var(--stat-color, var(--primary)) 7%, var(--white)) 100%);
+        }
+
+        .stat-card i,
+        .stat-card h3,
+        .stat-card.kpi i,
+        .stat-card.kpi h3 {
+            color: var(--stat-color, var(--primary));
+        }
+
+        .stat-card.kpi {
+            border-bottom-color: var(--stat-color, var(--purple));
+            /* Perbaikan bug lama: saat login kartu ini diberi display:flex sehingga isinya menyamping */
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-card:hover {
+            box-shadow: 0 10px 30px color-mix(in srgb, var(--stat-color, var(--primary)) 25%, transparent);
+        }
+
+        /* Sentuhan gradasi pada elemen utama */
+        .section-title {
+            border-image: linear-gradient(90deg, var(--header-c1), var(--header-c3)) 1;
+        }
+
+        .nav-btn.active,
+        .nav-btn:hover {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        }
+
+        .admin-btn:not(.logout) {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        }
+
+        .footer {
+            background: linear-gradient(135deg, var(--header-c1), var(--primary));
+        }
+
+        /* Jendela Atur Tema */
+        .theme-presets {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .theme-preset {
+            border: 2px solid #E2E8F0;
+            border-radius: var(--radius);
+            padding: 0;
+            overflow: hidden;
+            cursor: pointer;
+            background: var(--white);
+            text-align: left;
+            font-family: 'Poppins', sans-serif;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+
+        .theme-preset:hover {
+            transform: translateY(-2px);
+        }
+
+        .theme-preset.selected {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent);
+        }
+
+        .theme-preset .swatch-header {
+            height: 42px;
+        }
+
+        .theme-preset .swatch-dots {
+            display: flex;
+            gap: 5px;
+            padding: 8px 10px 4px;
+        }
+
+        .theme-preset .swatch-dots span {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+        }
+
+        .theme-preset .name {
+            display: block;
+            padding: 2px 10px 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .theme-colors {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 10px 15px;
+        }
+
+        .theme-color-field {
+            display: flex !important;
+            align-items: center;
+            gap: 10px;
+            font-weight: 400 !important;
+            color: var(--text) !important;
+            font-size: 0.85rem;
+            margin-bottom: 0 !important;
+            cursor: pointer;
+        }
+
+        .theme-color-field input[type="color"] {
+            width: 42px !important;
+            height: 34px;
+            padding: 2px !important;
+            border-radius: 8px !important;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .theme-toggles label {
+            display: flex !important;
+            align-items: center;
+            gap: 10px;
+            font-weight: 400 !important;
+            color: var(--text) !important;
+            margin-bottom: 8px !important;
+            cursor: pointer;
+        }
+
+        .theme-toggles input {
+            width: auto !important;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body.theme-animated .header { animation: none; }
+        }
+
+        /* ==================== PENCARIAN ==================== */
+        .search-bar {
+            position: relative;
+            max-width: 640px;
+            margin: 12px auto 0;
+        }
+
+        .search-bar .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            pointer-events: none;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 12px 44px 12px 46px;
+            border: 2px solid #E2E8F0;
+            border-radius: 25px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95rem;
+            background: var(--bg);
+            transition: all 0.2s ease;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .search-bar input::-webkit-search-cancel-button {
+            display: none;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--white);
+            box-shadow: 0 0 0 3px rgba(0, 51, 102, 0.1);
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 30px;
+            height: 30px;
+            border: none;
+            border-radius: 50%;
+            background: transparent;
+            color: var(--text-light);
+            font-size: 1.4rem;
+            line-height: 1;
+            cursor: pointer;
+            display: none;
+        }
+
+        .search-clear.show {
+            display: block;
+        }
+
+        .search-clear:hover {
+            background: #E2E8F0;
+            color: var(--text);
+        }
+
+        .search-summary {
+            color: var(--text-light);
+            margin: -10px 0 20px;
+            font-size: 0.9rem;
+        }
+
+        .search-group {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .search-group-header {
+            padding: 12px 20px;
+            background: var(--bg);
+            color: var(--primary);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .search-group-header .count {
+            margin-left: auto;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .search-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 14px 20px;
+            border-bottom: 1px solid #EDF2F7;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .search-item:last-child {
+            border-bottom: none;
+        }
+
+        .search-item:hover,
+        .search-item:focus {
+            background: rgba(0, 51, 102, 0.04);
+            outline: none;
+        }
+
+        .search-item-icon {
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: rgba(0, 51, 102, 0.08);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .search-item-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .search-item-body h4 {
+            color: var(--primary);
+            font-size: 0.98rem;
+            margin-bottom: 3px;
+        }
+
+        .search-item-body .meta {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-bottom: 4px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        @media (max-width: 768px) {
+            .search-bar { margin-top: 8px; }
+            .search-bar input { padding: 10px 40px 10px 42px; font-size: 0.9rem; }
+            .search-item { padding: 12px 14px; gap: 12px; }
+            .search-item .notulen-btn { padding: 6px 10px; }
+        }
+
+        .search-item-body .snippet {
+            font-size: 0.85rem;
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .search-item .notulen-btn {
+            flex-shrink: 0;
+            align-self: center;
+        }
+
+        mark {
+            background: rgba(212, 175, 55, 0.35);
+            color: inherit;
+            padding: 0 2px;
+            border-radius: 3px;
+        }
+
+        .search-empty {
+            text-align: center;
+            color: var(--text-light);
+            padding: 40px 20px;
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .search-empty i {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 10px;
+        }
+
         /* ==================== ANIMASI PEMUATAN ==================== */
         /* Garis progres tipis di atas layar */
         #topLoader {
@@ -2203,6 +2619,11 @@
             <li><button class="nav-btn admin-only" id="archiveNavBtn" onclick="showView('archive', event)"><i class="fas fa-box-archive"></i> Arsip</button></li>
             <li><button class="nav-btn super-admin-only" id="usersNavBtn" onclick="showView('users', event)"><i class="fas fa-users-cog"></i> Users</button></li>
         </ul>
+        <div class="search-bar" role="search">
+            <i class="fas fa-search search-icon"></i>
+            <input type="search" id="globalSearch" placeholder="Cari program, kategori, keuangan, rapat, notulen..." autocomplete="off" aria-label="Cari di semua data" oninput="onSearchInput()">
+            <button type="button" class="search-clear" id="searchClear" onclick="clearSearch(true)" aria-label="Hapus pencarian">&times;</button>
+        </div>
     </nav>
 
     <div class="container">
@@ -2213,6 +2634,7 @@
             <button class="admin-btn" onclick="openAddModal('meeting')"><i class="fas fa-plus"></i> Tambah Rapat</button>
             <button class="admin-btn" onclick="openUploadNotulenModal()"><i class="fas fa-upload"></i> Upload Notulen</button>
             <button class="admin-btn super-admin-only" onclick="openKpiSettingsModal()"><i class="fas fa-cog"></i> Atur KPI</button>
+            <button class="admin-btn super-admin-only" onclick="openThemeModal()"><i class="fas fa-palette"></i> Atur Tema</button>
             <button class="admin-btn logout" onclick="logoutAdmin()"><i class="fas fa-sign-out-alt"></i> Logout</button>
         </div>
 
@@ -2249,10 +2671,10 @@
             
             <div class="filter-container">
                 <button class="filter-btn active" onclick="filterCategory('all', event)">Semua</button>
-                <button class="filter-btn" onclick="filterCategory('A', event)">A. Persekutuan</button>
-                <button class="filter-btn" onclick="filterCategory('B', event)">B. Kesaksian</button>
-                <button class="filter-btn" onclick="filterCategory('C', event)">C. Pelayanan</button>
-                <button class="filter-btn" onclick="filterCategory('D', event)">D. Distrik</button>
+                <button class="filter-btn" data-cat="A" onclick="filterCategory('A', event)">A. Persekutuan</button>
+                <button class="filter-btn" data-cat="B" onclick="filterCategory('B', event)">B. Kesaksian</button>
+                <button class="filter-btn" data-cat="C" onclick="filterCategory('C', event)">C. Pelayanan</button>
+                <button class="filter-btn" data-cat="D" onclick="filterCategory('D', event)">D. Distrik</button>
             </div>
 
             <div id="allPrograms"></div>
@@ -2383,6 +2805,12 @@
             <div id="archiveList"></div>
         </div>
 
+        <div id="searchResults" class="view-section">
+            <h2 class="section-title"><i class="fas fa-search"></i> Hasil Pencarian</h2>
+            <p id="searchSummary" class="search-summary"></p>
+            <div id="searchResultsList"></div>
+        </div>
+
         <div id="users" class="view-section">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;">
                 <h2 class="section-title" style="margin-bottom: 0;"><i class="fas fa-users-cog"></i> Manajemen User</h2>
@@ -2393,9 +2821,9 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>Username</th>
+                            <th>Nama</th>
+                            <th>Email</th>
                             <th>Role</th>
-                            <th>Status Akses</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
@@ -2752,15 +3180,21 @@
             <div class="modal-body">
                 <form id="userForm">
                     <input type="hidden" id="userId">
-                    
+
                     <div class="form-group">
-                        <label>Username *</label>
-                        <input type="text" id="userName" required placeholder="Masukkan username">
+                        <label>Nama *</label>
+                        <input type="text" id="userName" required placeholder="Contoh: Oki">
                     </div>
 
                     <div class="form-group">
-                        <label>Password *</label>
-                        <input type="text" id="userPassword" required placeholder="Masukkan password">
+                        <label>Email *</label>
+                        <input type="email" id="userEmail" required placeholder="nama@email.com" autocomplete="off">
+                    </div>
+
+                    <div class="form-group" id="userPasswordGroup">
+                        <label>Password Awal * <small style="font-weight: 400; color: var(--text-light);">(minimal 6 karakter)</small></label>
+                        <input type="password" id="userPassword" minlength="6" placeholder="Password sementara untuk pengurus ini" autocomplete="new-password">
+                        <p style="font-size: 0.8rem; color: var(--text-light); margin-top: 5px;">Sampaikan secara pribadi. Pengurus bisa menggantinya lewat "Lupa password?" di halaman login.</p>
                     </div>
 
                     <div class="form-group">
@@ -2879,24 +3313,80 @@
         </div>
     </div>
 
+    <div class="modal" id="themeModal">
+        <div class="modal-content" style="max-width: 760px;">
+            <div class="modal-header">
+                <span class="modal-close" onclick="cancelTheme()">&times;</span>
+                <h2><i class="fas fa-palette"></i> Atur Tema</h2>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 15px;">Perubahan langsung terlihat sebagai pratinjau. Klik <strong>Simpan Tema</strong> agar berlaku untuk semua pengunjung.</p>
+
+                <div class="form-group">
+                    <label>Pilih Tema Siap Pakai</label>
+                    <div class="theme-presets" id="themePresets"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Sesuaikan Warna</label>
+                    <div class="theme-colors">
+                        <label class="theme-color-field"><input type="color" id="themePrimary" oninput="onThemeColorInput()"> Warna utama</label>
+                        <label class="theme-color-field"><input type="color" id="themePrimaryLight" oninput="onThemeColorInput()"> Warna kedua</label>
+                        <label class="theme-color-field"><input type="color" id="themeAccent" oninput="onThemeColorInput()"> Warna aksen</label>
+                        <label class="theme-color-field"><input type="color" id="themeBg" oninput="onThemeColorInput()"> Latar halaman</label>
+                        <label class="theme-color-field"><input type="color" id="themeHeader1" oninput="onThemeColorInput()"> Header kiri</label>
+                        <label class="theme-color-field"><input type="color" id="themeHeader2" oninput="onThemeColorInput()"> Header tengah</label>
+                        <label class="theme-color-field"><input type="color" id="themeHeader3" oninput="onThemeColorInput()"> Header kanan</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Warna Kategori</label>
+                    <div class="theme-colors">
+                        <label class="theme-color-field"><input type="color" id="themeCatA" oninput="onThemeColorInput()"> A. Persekutuan</label>
+                        <label class="theme-color-field"><input type="color" id="themeCatB" oninput="onThemeColorInput()"> B. Kesaksian</label>
+                        <label class="theme-color-field"><input type="color" id="themeCatC" oninput="onThemeColorInput()"> C. Pelayanan</label>
+                        <label class="theme-color-field"><input type="color" id="themeCatD" oninput="onThemeColorInput()"> D. Distrik</label>
+                    </div>
+                </div>
+
+                <div class="form-group theme-toggles">
+                    <label><input type="checkbox" id="themeCatColors" onchange="onThemeColorInput()"> Warna berbeda untuk tiap kategori dan kartu statistik</label>
+                    <label><input type="checkbox" id="themeAnimated" onchange="onThemeColorInput()"> Header bergradasi bergerak perlahan</label>
+                </div>
+
+                <div class="form-actions" style="justify-content: space-between; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-secondary" onclick="resetThemeToDefault()"><i class="fas fa-undo"></i> Kembalikan Default</button>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="btn btn-secondary" onclick="cancelTheme()">Batal</button>
+                        <button type="button" class="btn btn-primary" onclick="saveTheme()"><i class="fas fa-save"></i> Simpan Tema</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="login-modal" id="loginModal">
         <div class="login-box">
             <div class="logo">
                 <i class="fas fa-user-shield"></i>
             </div>
-            <h2>Admin Login</h2>
+            <h2>Login Pengurus</h2>
             <form id="loginForm">
                 <div class="form-group">
-                    <label>Username</label>
-                    <input type="text" id="adminUsername" required placeholder="Masukkan username">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" required placeholder="nama@email.com" autocomplete="username">
                 </div>
                 <div class="form-group">
                     <label>Password</label>
-                    <input type="password" id="adminPassword" required placeholder="Masukkan password">
+                    <input type="password" id="loginPassword" required placeholder="Masukkan password" autocomplete="current-password">
                 </div>
+                <p style="text-align: right; margin: -10px 0 10px;">
+                    <a href="#" onclick="forgotPassword(event)" style="font-size: 0.85rem; color: var(--primary);">Lupa password?</a>
+                </p>
                 <div class="form-actions" style="justify-content: center;">
                     <button type="button" class="btn btn-secondary" onclick="closeLoginModal()">Batal</button>
-                    <button type="submit" class="btn btn-primary">Login</button>
+                    <button type="submit" class="btn btn-primary" id="loginSubmitBtn">Login</button>
                 </div>
             </form>
         </div>
@@ -2954,9 +3444,6 @@
         const db = firebase.database();
 
         // ==================== DEFAULT DATA (FULL) ====================
-        const defaultUsers = [
-            { id: 1, username: 'admin', password: 'gsm2026', role: 'admin' }
-        ];
 
         const defaultPrograms = [
             {
@@ -3189,7 +3676,7 @@
         let meetingsData = [];
         let notulenData = [];
         let kpiSettings = {};
-        let usersData = [];
+        let rolesData = {};       // daftar akun & hak akses (gsm_roles), hanya dimuat untuk Super Admin
         let archiveData = [];
         let periodYear = null;   // Tahun periode data aktif, mis. "2027" (disimpan di Firebase)
         let dataLoaded = false;  // true setelah data pertama dari Firebase diterima
@@ -3203,9 +3690,6 @@
         let selectedFile = null;
         let editSelectedFile = null;
 
-        // Admin Credentials (Fallback if db empty)
-        const ADMIN_USERNAME = 'admin';
-        const ADMIN_PASSWORD = 'gsm2026';
 
         const STORAGE_LIMIT = 5 * 1024 * 1024;
 
@@ -3338,6 +3822,7 @@
             if (document.getElementById('archive').classList.contains('active') && isAdmin) {
                 renderArchive();
             }
+            if (currentSearchQuery()) runSearch();
         }
 
         // ==========================================================
@@ -3347,13 +3832,19 @@
         function init() {
             if (initDone) return;   // cegah inisialisasi ganda
             initDone = true;
+            try {
+                const cachedTheme = JSON.parse(localStorage.getItem('gsm_theme_cache') || 'null');
+                document.body.classList.toggle('theme-animated', cachedTheme ? !!cachedTheme.animated : THEME_PRESETS[DEFAULT_THEME_KEY].animated);
+            } catch (e) {
+                document.body.classList.add('theme-animated');
+            }
             setupAdminTrigger();
             
             // Mulai dengan data kosong dan tampilan "Memuat data..." sampai Firebase menjawab.
             // (Data contoh bawaan hanya dipakai bila database benar-benar masih kosong.)
             programsData = []; financeData = []; meetingsData = []; notulenData = []; archiveData = [];
             kpiSettings = { ...defaultKpiSettings };
-            usersData = [...defaultUsers];
+            setupAuth();
             checkUserSession();
             renderUI();
 
@@ -3386,13 +3877,15 @@
                     financeData = data.finance ? normalizeArray(data.finance) : (initialized ? [] : [...defaultFinance]);
                     meetingsData = data.meetings ? normalizeArray(data.meetings) : (initialized ? [] : [...defaultMeetings]);
                     notulenData = data.notulen ? normalizeArray(data.notulen) : [];
-                    usersData = data.users ? normalizeArray(data.users) : [...defaultUsers];
                     kpiSettings = data.kpiSettings || {...defaultKpiSettings};
                     archiveData = data.archive ? normalizeArray(data.archive) : [];
                     periodYear = data.periodYear ? String(data.periodYear) : null;
+                    themeSettings = sanitizeTheme(data.theme);
                 }
                 
                 checkUserSession();
+                const themeModalOpen = document.getElementById('themeModal').style.display === 'flex';
+                if (!themeModalOpen) applyTheme(currentTheme());
                 renderUI(); // Perbarui tabel dengan data asli dari Firebase
                 finishLoadingAnimation();
             }, (error) => {
@@ -3413,9 +3906,9 @@
             meetingsData = [...defaultMeetings];
             notulenData = [];
             kpiSettings = {...defaultKpiSettings};
-            usersData = [...defaultUsers];
             archiveData = [];
             periodYear = null;
+            themeSettings = null;
         }
 
         // FUNGSI INI TELAH DIMODIFIKASI UNTUK MENANGKAP ERROR FIREBASE
@@ -3433,9 +3926,9 @@
                 meetings: meetingsData,
                 notulen: notulenData,
                 kpiSettings: kpiSettings,
-                users: usersData,
                 archive: archiveData,
                 periodYear: periodYear || null,
+                theme: themeSettings || null,
                 initialized: true
             }).catch((error) => {
                 // MENGANGKAP ERROR ASINKRON DARI FIREBASE (Misal: Permission Denied, Kuota Habis, dll)
@@ -3478,14 +3971,112 @@
         }
 
         // ==================== ADMIN & ROLE MANAGEMENT ====================
+        // ==================== LOGIN (FIREBASE AUTHENTICATION) ====================
+        const auth = firebase.auth();
+        const VALID_ROLES = ['admin', 'editor', 'viewer'];
+        let authUser = null;        // akun Firebase yang sedang login
+        let authProfile = null;     // { name, email, role } dari gsm_roles/<uid>
+        let ownRoleRef = null;      // pemantau hak akses akun sendiri (perubahan langsung berlaku)
+        let rolesRef = null;        // pemantau daftar akun (khusus Super Admin)
+        let loginPending = false;   // true selama login dari jendela login sedang diproses
+
         function checkUserSession() {
-            const role = sessionStorage.getItem('gsm_user_role');
-            const username = sessionStorage.getItem('gsm_user_name');
-            if (role && username) {
-                applyRole(role, username);
+            if (authUser && authProfile && VALID_ROLES.includes(authProfile.role)) {
+                applyRole(authProfile.role, authProfile.name || authProfile.email || authUser.email);
             } else {
                 hideAdminMode();
             }
+        }
+
+        function stopRoleListeners() {
+            if (ownRoleRef) { ownRoleRef.off(); ownRoleRef = null; }
+            if (rolesRef) { rolesRef.off(); rolesRef = null; }
+            rolesData = {};
+        }
+
+        function listenAllRoles() {
+            if (rolesRef) return;
+            rolesRef = db.ref('gsm_roles');
+            rolesRef.on('value', snap => {
+                rolesData = snap.val() || {};
+                if (document.getElementById('users').classList.contains('active')) renderUsersTable();
+            }, err => console.warn('Tidak bisa memuat daftar akun:', err));
+        }
+
+        function setupAuth() {
+            auth.onAuthStateChanged(user => {
+                stopRoleListeners();
+                authUser = user;
+                authProfile = null;
+
+                if (!user) {
+                    checkUserSession();
+                    if (dataLoaded) renderUI();
+                    return;
+                }
+
+                // Hak akses dibaca dari gsm_roles/<uid> dan dipantau terus: bila Super Admin mengubah/mencabutnya, langsung berlaku
+                ownRoleRef = db.ref('gsm_roles/' + user.uid);
+                ownRoleRef.on('value', snap => {
+                    const profile = snap.val();
+                    if (!profile || !VALID_ROLES.includes(profile.role)) {
+                        authProfile = null;
+                        showToast('Akun ini belum diberi hak akses. Hubungi Super Admin.', 'error');
+                        loginPending = false;
+                        auth.signOut();
+                        return;
+                    }
+                    authProfile = profile;
+                    if (profile.role === 'admin') listenAllRoles();
+                    else if (rolesRef) { rolesRef.off(); rolesRef = null; rolesData = {}; }
+                    checkUserSession();
+                    if (dataLoaded) renderUI();
+                    if (loginPending) {
+                        loginPending = false;
+                        showToast(`Selamat datang, ${profile.name || profile.email}!`, 'success');
+                    }
+                }, err => {
+                    console.warn('Tidak bisa membaca hak akses:', err);
+                    showToast('Gagal membaca hak akses akun.', 'error');
+                });
+            });
+        }
+
+        function authErrorMessage(err) {
+            const code = (err && err.code) || '';
+            const map = {
+                'auth/invalid-email': 'Format email tidak valid.',
+                'auth/user-not-found': 'Email atau password salah.',
+                'auth/wrong-password': 'Email atau password salah.',
+                'auth/invalid-login-credentials': 'Email atau password salah.',
+                'auth/invalid-credential': 'Email atau password salah.',
+                'auth/user-disabled': 'Akun ini dinonaktifkan. Hubungi Super Admin.',
+                'auth/too-many-requests': 'Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.',
+                'auth/network-request-failed': 'Koneksi internet bermasalah. Coba lagi.',
+                'auth/email-already-in-use': 'Email ini sudah terdaftar.',
+                'auth/weak-password': 'Password minimal 6 karakter.',
+                'auth/operation-not-allowed': 'Login email/password belum diaktifkan di Firebase.'
+            };
+            return map[code] || ('Terjadi kesalahan: ' + ((err && err.message) || code));
+        }
+
+        function forgotPassword(e) {
+            if (e) e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            if (!email) {
+                showToast('Isi email Anda dulu, lalu klik "Lupa password?" lagi.', 'error');
+                document.getElementById('loginEmail').focus();
+                return;
+            }
+            auth.sendPasswordResetEmail(email)
+                .then(() => showToast('Jika email terdaftar, link untuk membuat password baru sudah dikirim. Periksa juga folder Spam.', 'success'))
+                .catch(err => {
+                    if (err && err.code === 'auth/user-not-found') {
+                        showToast('Jika email terdaftar, link untuk membuat password baru sudah dikirim. Periksa juga folder Spam.', 'success');
+                    } else {
+                        showToast(authErrorMessage(err), 'error');
+                    }
+                });
         }
 
         function setupAdminTrigger() {
@@ -3519,41 +4110,29 @@
 
         document.getElementById('loginForm').addEventListener('submit', function(e) {
             e.preventDefault();
-
-            // Sesuai kode asli, pastikan mengambil ID input yang persis sama
-            const unameInput = document.getElementById('adminUsername');
-            const passInput = document.getElementById('adminPassword');
-            
-            const uname = unameInput ? unameInput.value.trim() : '';
-            const pass = passInput ? passInput.value : '';
-
-            // Cari user di database
-            let user = usersData.find(u => u.username === uname && u.password === pass);
-            
-            // Fallback jika database belum sinkron dan butuh akses darurat
-            if (!user && uname === ADMIN_USERNAME && pass === ADMIN_PASSWORD) {
-                user = { id: 1, username: 'admin', password: 'gsm2026', role: 'admin' };
-            }
-
-            if (user) {
-                sessionStorage.setItem('gsm_user_role', user.role);
-                sessionStorage.setItem('gsm_user_name', user.username);
-                applyRole(user.role, user.username);
-                
-                showAdminMode(); // Mempertahankan pemanggilan fungsi lama
-                closeLoginModal();
-                document.getElementById('loginForm').reset();
-                showToast(`Selamat datang, ${user.username}!`, 'success');
-            } else {
-                showToast('Username atau password salah!', 'error');
-            }
+            const email = document.getElementById('loginEmail').value.trim();
+            const pass = document.getElementById('loginPassword').value;
+            const btn = document.getElementById('loginSubmitBtn');
+            btn.disabled = true;
+            btn.textContent = 'Memeriksa...';
+            loginPending = true;
+            auth.signInWithEmailAndPassword(email, pass)
+                .then(() => {
+                    closeLoginModal();
+                    document.getElementById('loginForm').reset();
+                })
+                .catch(err => {
+                    loginPending = false;
+                    showToast(authErrorMessage(err), 'error');
+                })
+                .finally(() => {
+                    btn.disabled = false;
+                    btn.textContent = 'Login';
+                });
         });
 
-        // Diperbarui agar mengakomodasi sistem Role baru
         function showAdminMode() {
-            const role = sessionStorage.getItem('gsm_user_role') || 'admin';
-            const username = sessionStorage.getItem('gsm_user_name') || 'Admin';
-            applyRole(role, username);
+            checkUserSession();
         }
 
         function applyRole(role, username) {
@@ -3668,8 +4247,6 @@
                 showView('dashboard');
             }
             
-            sessionStorage.removeItem('gsm_user_role');
-            sessionStorage.removeItem('gsm_user_name');
             
             const activeFilterBtn = document.querySelector('.filter-btn.active');
             let currentCat = 'all';
@@ -3685,7 +4262,12 @@
         }
 
         function logoutAdmin() {
+            auth.signOut().catch(() => {});
+            stopRoleListeners();
+            authUser = null;
+            authProfile = null;
             hideAdminMode();
+            if (currentSearchQuery()) runSearch();
             showToast('Logout berhasil', 'success');
         }
 
@@ -3703,6 +4285,13 @@
             if (viewId === 'users' && currentUserRole !== 'admin') {
                 showToast('Akses ditolak! Fitur Users hanya untuk Super Admin.', 'error');
                 return;
+            }
+
+            // Pindah menu → keluar dari hasil pencarian
+            const searchInput = document.getElementById('globalSearch');
+            if (searchInput && searchInput.value) {
+                searchInput.value = '';
+                document.getElementById('searchClear').classList.remove('show');
             }
 
             // Memaksa menyembunyikan semua view section
@@ -3743,41 +4332,71 @@
         }
 
         // ==================== USERS MANAGEMENT FUNCTIONS ====================
+        // Akun dibuat lewat aplikasi Firebase kedua, supaya Super Admin tetap login saat membuat akun orang lain
+        let accountCreatorApp = null;
+        function accountCreatorAuth() {
+            if (!accountCreatorApp) accountCreatorApp = firebase.initializeApp(firebaseConfig, 'pembuat-akun');
+            return accountCreatorApp.auth();
+        }
+
+        const ROLE_ORDER = { admin: 0, editor: 1, viewer: 2 };
+        function roleEntries() {
+            return Object.entries(rolesData || {})
+                .filter(([, r]) => r && VALID_ROLES.includes(r.role))
+                .sort((a, b) => (ROLE_ORDER[a[1].role] - ROLE_ORDER[b[1].role]) || String(a[1].name || '').localeCompare(String(b[1].name || '')));
+        }
+        function adminCount() {
+            return roleEntries().filter(([, r]) => r.role === 'admin').length;
+        }
+
         function renderUsersTable() {
             const tbody = document.getElementById('usersTableBody');
-            if(!tbody) return;
-            
-            tbody.innerHTML = usersData.map(u => `
+            if (!tbody) return;
+            const entries = roleEntries();
+            if (!entries.length) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-light);">Memuat daftar akun...</td></tr>`;
+                return;
+            }
+            const admins = adminCount();
+            tbody.innerHTML = entries.map(([uid, u]) => {
+                const isMe = authUser && authUser.uid === uid;
+                const canRemove = u.role !== 'admin' || admins > 1;
+                return `
                 <tr>
-                    <td><strong>${escapeHtml(u.username)}</strong></td>
-                    <td><span class="role-badge ${u.role}">${u.role.toUpperCase()}</span></td>
-                    <td>Aktif</td>
-                    <td>
-                        <button class="btn btn-warning" style="padding: 5px 10px; font-size: 0.8rem;" onclick="openEditUserModal(${u.id})"><i class="fas fa-edit"></i> Edit</button>
-                        ${u.role !== 'admin' || usersData.filter(x => x.role === 'admin').length > 1 
-                            ? `<button class="btn btn-danger" style="padding: 5px 10px; font-size: 0.8rem;" onclick="deleteUser(${u.id})"><i class="fas fa-trash"></i> Hapus</button>` 
-                            : ''}
+                    <td><strong>${escapeHtml(u.name || '-')}</strong>${isMe ? ' <small style="color: var(--text-light);">(Anda)</small>' : ''}</td>
+                    <td>${escapeHtml(u.email || '-')}</td>
+                    <td><span class="role-badge ${escapeHtml(u.role)}">${escapeHtml(u.role.toUpperCase())}</span></td>
+                    <td style="white-space: nowrap;">
+                        <button class="btn btn-warning" style="padding: 5px 10px; font-size: 0.8rem;" onclick="openEditUserModal('${escapeHtml(uid)}')"><i class="fas fa-edit"></i> Edit</button>
+                        <button class="btn btn-info" style="padding: 5px 10px; font-size: 0.8rem;" onclick="sendUserPasswordReset('${escapeHtml(uid)}')" title="Kirim email untuk membuat password baru"><i class="fas fa-key"></i> Reset</button>
+                        ${canRemove ? `<button class="btn btn-danger" style="padding: 5px 10px; font-size: 0.8rem;" onclick="deleteUser('${escapeHtml(uid)}')"><i class="fas fa-user-slash"></i> Cabut</button>` : ''}
                     </td>
-                </tr>
-            `).join('');
+                </tr>`;
+            }).join('');
         }
 
         function openUserModal() {
             document.getElementById('userForm').reset();
             document.getElementById('userId').value = '';
-            document.getElementById('userModalTitle').innerHTML = '<i class="fas fa-user-plus"></i> Tambah User';
+            document.getElementById('userEmail').readOnly = false;
+            document.getElementById('userPasswordGroup').style.display = 'block';
+            document.getElementById('userPassword').required = true;
+            document.getElementById('userModalTitle').innerHTML = '<i class="fas fa-user-plus"></i> Tambah Akun Pengurus';
             document.getElementById('userModal').style.display = 'flex';
         }
 
-        function openEditUserModal(id) {
-            const user = usersData.find(u => u.id === id);
+        function openEditUserModal(uid) {
+            const user = rolesData[uid];
             if (!user) return;
-
-            document.getElementById('userId').value = user.id;
-            document.getElementById('userName').value = user.username;
-            document.getElementById('userPassword').value = user.password;
+            document.getElementById('userForm').reset();
+            document.getElementById('userId').value = uid;
+            document.getElementById('userName').value = user.name || '';
+            document.getElementById('userEmail').value = user.email || '';
+            document.getElementById('userEmail').readOnly = true;   // email login diubah lewat Firebase Console
+            document.getElementById('userPasswordGroup').style.display = 'none';
+            document.getElementById('userPassword').required = false;
             document.getElementById('userRole').value = user.role;
-            document.getElementById('userModalTitle').innerHTML = '<i class="fas fa-user-edit"></i> Edit User';
+            document.getElementById('userModalTitle').innerHTML = '<i class="fas fa-user-edit"></i> Edit Akun Pengurus';
             document.getElementById('userModal').style.display = 'flex';
         }
 
@@ -3785,55 +4404,87 @@
             document.getElementById('userModal').style.display = 'none';
         }
 
-        document.getElementById('userForm').addEventListener('submit', function(e) {
+        document.getElementById('userForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             if (currentUserRole !== 'admin') return;
 
-            const idStr = document.getElementById('userId').value;
-            const uname = document.getElementById('userName').value.trim();
+            const uid = document.getElementById('userId').value;
+            const name = document.getElementById('userName').value.trim();
+            const email = document.getElementById('userEmail').value.trim().toLowerCase();
             const pass = document.getElementById('userPassword').value;
             const role = document.getElementById('userRole').value;
+            const submitBtn = this.querySelector('button[type="submit"]');
 
-            if (idStr) {
-                const id = Number(idStr);
-                const idx = usersData.findIndex(u => u.id === id);
-                if (idx !== -1) {
-                    if (usersData[idx].role === 'admin' && role !== 'admin' && usersData.filter(x => x.role === 'admin').length === 1) {
-                        showToast('Minimal harus ada 1 Admin tersisa!', 'error');
-                        return;
-                    }
-                    usersData[idx] = { id, username: uname, password: pass, role };
-                    showToast('Data user berhasil diperbarui!', 'success');
-                }
-            } else {
-                if(usersData.some(u => u.username === uname)) {
-                    showToast('Username sudah ada!', 'error');
+            if (uid) {
+                // Edit nama / hak akses
+                const current = rolesData[uid];
+                if (!current) return;
+                if (current.role === 'admin' && role !== 'admin' && adminCount() === 1) {
+                    showToast('Minimal harus ada 1 Super Admin tersisa!', 'error');
                     return;
                 }
-                usersData.push({ id: Date.now(), username: uname, password: pass, role });
-                showToast('User berhasil ditambahkan!', 'success');
-            }
-            saveData();
-            renderUsersTable();
-            closeUserModal();
-        });
-
-        function deleteUser(id) {
-            if (currentUserRole !== 'admin') return;
-            const user = usersData.find(u => u.id === id);
-            if (!user) return;
-            
-            if (user.role === 'admin' && usersData.filter(x => x.role === 'admin').length === 1) {
-                showToast('Tidak dapat menghapus admin terakhir!', 'error');
+                try {
+                    await db.ref('gsm_roles/' + uid).update({ name, role, updatedAt: new Date().toISOString() });
+                    showToast('Data akun berhasil diperbarui!', 'success');
+                    closeUserModal();
+                } catch (err) {
+                    showToast('Gagal menyimpan: ' + err.message, 'error');
+                }
                 return;
             }
 
-            if (confirm(`Hapus user ${user.username}?`)) {
-                usersData = usersData.filter(u => u.id !== id);
-                saveData();
-                renderUsersTable();
-                showToast('User berhasil dihapus!', 'success');
+            // Akun baru
+            if (roleEntries().some(([, r]) => (r.email || '').toLowerCase() === email)) {
+                showToast('Email ini sudah punya akun di aplikasi.', 'error');
+                return;
             }
+            submitBtn.disabled = true;
+            try {
+                const creator = accountCreatorAuth();
+                await creator.setPersistence(firebase.auth.Auth.Persistence.NONE);
+                const cred = await creator.createUserWithEmailAndPassword(email, pass);
+                const newUid = cred.user.uid;
+                await creator.signOut();
+                await db.ref('gsm_roles/' + newUid).set({
+                    name, email, role,
+                    createdAt: new Date().toISOString(),
+                    createdBy: currentUserName()
+                });
+                showToast(`Akun ${name} berhasil dibuat. Sampaikan email & password awal secara pribadi.`, 'success');
+                closeUserModal();
+            } catch (err) {
+                if (err && err.code === 'auth/email-already-in-use') {
+                    showToast('Email ini sudah terdaftar di Firebase. Hapus dulu akunnya di Firebase Console (Authentication), atau pakai email lain.', 'error');
+                } else {
+                    showToast(authErrorMessage(err), 'error');
+                }
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        function sendUserPasswordReset(uid) {
+            const user = rolesData[uid];
+            if (!user || !user.email) return;
+            if (!confirm(`Kirim email ke ${user.email} untuk membuat password baru?`)) return;
+            auth.sendPasswordResetEmail(user.email)
+                .then(() => showToast(`Email reset password dikirim ke ${user.email}.`, 'success'))
+                .catch(err => showToast(authErrorMessage(err), 'error'));
+        }
+
+        function deleteUser(uid) {
+            if (currentUserRole !== 'admin') return;
+            const user = rolesData[uid];
+            if (!user) return;
+            if (user.role === 'admin' && adminCount() === 1) {
+                showToast('Tidak dapat mencabut Super Admin terakhir!', 'error');
+                return;
+            }
+            const isMe = authUser && authUser.uid === uid;
+            if (!confirm(`Cabut hak akses ${user.name || user.email}?${isMe ? '\n\nIni akun Anda sendiri; Anda akan langsung keluar.' : ''}\n\nAkun tidak bisa login ke aplikasi lagi. Untuk menghapus akunnya sepenuhnya, gunakan Firebase Console → Authentication.`)) return;
+            db.ref('gsm_roles/' + uid).remove()
+                .then(() => showToast('Hak akses berhasil dicabut.', 'success'))
+                .catch(err => showToast('Gagal: ' + err.message, 'error'));
         }
 
         // ==================== RENDER FUNCTIONS ====================
@@ -3876,7 +4527,7 @@
 
         function createProgramCard(program) {
             return `
-                <div class="program-card" onclick="openViewModal(${program.id}, 'program')">
+                <div class="program-card" data-cat="${escapeHtml(program.category)}" onclick="openViewModal(${program.id}, 'program')">
                     <div class="card-actions ${isAdmin ? 'show' : ''}" onclick="event.stopPropagation()">
                         <button class="card-action-btn edit" onclick="openEditModal(${program.id}, 'program')"><i class="fas fa-edit"></i></button>
                         <button class="card-action-btn archive" title="Arsipkan" onclick="archiveItem(${program.id}, 'program')"><i class="fas fa-box-archive"></i></button>
@@ -3921,7 +4572,7 @@
             for (const [cat, programs] of Object.entries(categories)) {
                 const catInfo = programs[0].catName;
                 html += `
-                    <div class="category-section">
+                    <div class="category-section" data-cat="${escapeHtml(cat)}">
                         <div class="category-header">
                             <div class="cat-badge">${cat}</div>
                             <h2>${catInfo}</h2>
@@ -5067,7 +5718,7 @@
         }
 
         function currentUserName() {
-            return sessionStorage.getItem('gsm_user_name') || 'admin';
+            return (authProfile && (authProfile.name || authProfile.email)) || (authUser && authUser.email) || 'admin';
         }
 
         function defaultArchiveLabel() {
@@ -5779,7 +6430,8 @@
                 meetings: meetingsData,
                 notulen: notulenData,
                 kpiSettings: kpiSettings,
-                archive: archiveData
+                archive: archiveData,
+                theme: themeSettings
             };
             const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -5789,6 +6441,367 @@
             a.click();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
             showToast('Backup berhasil diunduh!', 'success');
+        }
+
+        // ==================== TEMA ====================
+        const THEME_PRESETS = {
+            warna: { name: 'Warna-warni', primary: '#3730A3', primaryLight: '#7C3AED', accent: '#F59E0B', bg: '#F5F3FF',
+                header: ['#4F46E5', '#9333EA', '#EC4899'], cats: { A: '#EC4899', B: '#F59E0B', C: '#10B981', D: '#3B82F6' }, catColors: true, animated: true },
+            klasik: { name: 'Klasik GKPS', primary: '#003366', primaryLight: '#00509E', accent: '#D4AF37', bg: '#F5F7FA',
+                header: ['#003366', '#00509E', '#00509E'], cats: { A: '#003366', B: '#00509E', C: '#1E6091', D: '#2A4D69' }, catColors: false, animated: false },
+            hutan: { name: 'Hijau Daun', primary: '#065F46', primaryLight: '#059669', accent: '#FBBF24', bg: '#F0FDF4',
+                header: ['#065F46', '#059669', '#84CC16'], cats: { A: '#059669', B: '#D97706', C: '#0891B2', D: '#7C3AED' }, catColors: true, animated: true },
+            senja: { name: 'Senja', primary: '#9A3412', primaryLight: '#EA580C', accent: '#FACC15', bg: '#FFF7ED',
+                header: ['#7C2D12', '#EA580C', '#F43F5E'], cats: { A: '#F43F5E', B: '#F59E0B', C: '#8B5CF6', D: '#0EA5E9' }, catColors: true, animated: true },
+            laut: { name: 'Biru Laut', primary: '#0E7490', primaryLight: '#0891B2', accent: '#F472B6', bg: '#ECFEFF',
+                header: ['#0E7490', '#06B6D4', '#3B82F6'], cats: { A: '#0EA5E9', B: '#F472B6', C: '#22C55E', D: '#A855F7' }, catColors: true, animated: true },
+            natal: { name: 'Natal', primary: '#991B1B', primaryLight: '#DC2626', accent: '#FACC15', bg: '#FEF2F2',
+                header: ['#7F1D1D', '#DC2626', '#15803D'], cats: { A: '#DC2626', B: '#15803D', C: '#CA8A04', D: '#1D4ED8' }, catColors: true, animated: true }
+        };
+        const DEFAULT_THEME_KEY = 'warna';
+        let themeSettings = null;      // tema tersimpan di database (null = default)
+        let themeDraft = null;         // tema yang sedang diubah di jendela Atur Tema
+        let themeBeforeEdit = null;
+
+        const isHexColor = c => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c);
+        const cloneTheme = t => JSON.parse(JSON.stringify(t));
+
+        // Tema dari database dibersihkan: hanya warna hex yang sah, sisanya diisi dari default
+        function sanitizeTheme(t) {
+            if (!t || typeof t !== 'object') return null;
+            const base = THEME_PRESETS[t.preset] || THEME_PRESETS[DEFAULT_THEME_KEY];
+            const pick = (v, fallback) => isHexColor(v) ? v : fallback;
+            const header = Array.isArray(t.header) ? t.header : normalizeArray(t.header);
+            const cats = t.cats || {};
+            return {
+                preset: THEME_PRESETS[t.preset] ? t.preset : 'custom',
+                primary: pick(t.primary, base.primary),
+                primaryLight: pick(t.primaryLight, base.primaryLight),
+                accent: pick(t.accent, base.accent),
+                bg: pick(t.bg, base.bg),
+                header: [0, 1, 2].map(i => pick(header[i], base.header[i])),
+                cats: { A: pick(cats.A, base.cats.A), B: pick(cats.B, base.cats.B), C: pick(cats.C, base.cats.C), D: pick(cats.D, base.cats.D) },
+                catColors: t.catColors !== false,
+                animated: t.animated !== false
+            };
+        }
+
+        function presetTheme(key) {
+            const p = THEME_PRESETS[key];
+            return { preset: key, primary: p.primary, primaryLight: p.primaryLight, accent: p.accent, bg: p.bg,
+                header: [...p.header], cats: { ...p.cats }, catColors: p.catColors, animated: p.animated };
+        }
+
+        function currentTheme() {
+            return themeSettings || presetTheme(DEFAULT_THEME_KEY);
+        }
+
+        function themeVars(t) {
+            const c = t.catColors;
+            return {
+                '--primary': t.primary, '--primary-light': t.primaryLight, '--accent': t.accent, '--bg': t.bg,
+                '--header-c1': t.header[0], '--header-c2': t.header[1], '--header-c3': t.header[2],
+                '--cat-A': c ? t.cats.A : t.primary, '--cat-B': c ? t.cats.B : t.primary,
+                '--cat-C': c ? t.cats.C : t.primary, '--cat-D': c ? t.cats.D : t.primary,
+                '--cat-E': c ? t.primaryLight : t.primary, '--cat-F': c ? t.accent : t.primary,
+                '--stat-1': c ? t.header[0] : t.primary, '--stat-2': c ? t.cats.A : t.primary,
+                '--stat-3': c ? t.cats.C : t.primary, '--stat-4': c ? t.cats.B : t.primary
+            };
+        }
+
+        function applyTheme(t, remember = true) {
+            const vars = themeVars(t);
+            const root = document.documentElement;
+            Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, v));
+            document.body.classList.toggle('theme-animated', !!t.animated);
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', t.header[0]);
+            // Simpan di perangkat agar tema langsung tampil saat halaman dibuka berikutnya (tanpa kedip)
+            if (remember) {
+                try { localStorage.setItem('gsm_theme_cache', JSON.stringify({ vars, animated: !!t.animated })); } catch (e) {}
+            }
+        }
+
+        function renderThemePresets() {
+            const box = document.getElementById('themePresets');
+            box.innerHTML = Object.entries(THEME_PRESETS).map(([key, p]) => `
+                <button type="button" class="theme-preset ${themeDraft.preset === key ? 'selected' : ''}" onclick="selectThemePreset('${key}')">
+                    <div class="swatch-header" style="background: linear-gradient(135deg, ${p.header[0]}, ${p.header[1]}, ${p.header[2]});"></div>
+                    <div class="swatch-dots">${['A', 'B', 'C', 'D'].map(c => `<span style="background: ${p.catColors ? p.cats[c] : p.primary};"></span>`).join('')}<span style="background: ${p.accent};"></span></div>
+                    <span class="name">${escapeHtml(p.name)}</span>
+                </button>`).join('') +
+                (themeDraft.preset === 'custom' ? `
+                <button type="button" class="theme-preset selected" disabled>
+                    <div class="swatch-header" style="background: linear-gradient(135deg, ${themeDraft.header.join(', ')});"></div>
+                    <div class="swatch-dots">${['A', 'B', 'C', 'D'].map(c => `<span style="background: ${themeDraft.cats[c]};"></span>`).join('')}</div>
+                    <span class="name">Kustom</span>
+                </button>` : '');
+        }
+
+        function fillThemeInputs() {
+            const t = themeDraft;
+            const set = (id, v) => { document.getElementById(id).value = v; };
+            set('themePrimary', t.primary); set('themePrimaryLight', t.primaryLight); set('themeAccent', t.accent); set('themeBg', t.bg);
+            set('themeHeader1', t.header[0]); set('themeHeader2', t.header[1]); set('themeHeader3', t.header[2]);
+            set('themeCatA', t.cats.A); set('themeCatB', t.cats.B); set('themeCatC', t.cats.C); set('themeCatD', t.cats.D);
+            document.getElementById('themeCatColors').checked = t.catColors;
+            document.getElementById('themeAnimated').checked = t.animated;
+            renderThemePresets();
+        }
+
+        function openThemeModal() {
+            if (currentUserRole !== 'admin') {
+                showToast('Hanya Super Admin yang dapat mengatur tema!', 'error');
+                return;
+            }
+            themeBeforeEdit = cloneTheme(currentTheme());
+            themeDraft = cloneTheme(themeBeforeEdit);
+            fillThemeInputs();
+            document.getElementById('themeModal').style.display = 'flex';
+        }
+
+        function selectThemePreset(key) {
+            themeDraft = presetTheme(key);
+            fillThemeInputs();
+            applyTheme(themeDraft, false);
+        }
+
+        function onThemeColorInput() {
+            const get = id => document.getElementById(id).value;
+            themeDraft = {
+                preset: 'custom',
+                primary: get('themePrimary'), primaryLight: get('themePrimaryLight'), accent: get('themeAccent'), bg: get('themeBg'),
+                header: [get('themeHeader1'), get('themeHeader2'), get('themeHeader3')],
+                cats: { A: get('themeCatA'), B: get('themeCatB'), C: get('themeCatC'), D: get('themeCatD') },
+                catColors: document.getElementById('themeCatColors').checked,
+                animated: document.getElementById('themeAnimated').checked
+            };
+            // Tetap tandai preset bila warnanya masih sama persis
+            const same = Object.keys(THEME_PRESETS).find(k => JSON.stringify({ ...presetTheme(k), preset: 'custom' }) === JSON.stringify(themeDraft));
+            if (same) themeDraft.preset = same;
+            renderThemePresets();
+            applyTheme(themeDraft, false);
+        }
+
+        function resetThemeToDefault() {
+            selectThemePreset(DEFAULT_THEME_KEY);
+        }
+
+        function closeThemeModal() {
+            document.getElementById('themeModal').style.display = 'none';
+            themeDraft = null;
+        }
+
+        function cancelTheme() {
+            const modal = document.getElementById('themeModal');
+            if (!modal || modal.style.display !== 'flex') return;
+            applyTheme(themeBeforeEdit || currentTheme(), false);
+            closeThemeModal();
+        }
+
+        function saveTheme() {
+            if (currentUserRole !== 'admin' || !themeDraft) return;
+            const previous = themeSettings;
+            themeSettings = sanitizeTheme(themeDraft);
+            if (!saveData()) {
+                themeSettings = previous;
+                return;
+            }
+            applyTheme(themeSettings);
+            const name = THEME_PRESETS[themeSettings.preset] ? THEME_PRESETS[themeSettings.preset].name : 'Kustom';
+            closeThemeModal();
+            showToast(`Tema "${name}" disimpan dan berlaku untuk semua pengunjung`, 'success');
+        }
+
+        // ==================== PENCARIAN ====================
+        let searchTimer = null;
+        let viewBeforeSearch = 'dashboard';
+
+        function currentSearchQuery() {
+            const input = document.getElementById('globalSearch');
+            return input ? input.value.trim() : '';
+        }
+
+        function searchTerms(query) {
+            return query.toLowerCase().split(/\s+/).filter(Boolean);
+        }
+
+        // Semua kata harus ada di salah satu kolom item (urutan bebas)
+        function matchesAll(haystack, terms) {
+            const h = haystack.toLowerCase();
+            return terms.every(t => h.includes(t));
+        }
+
+        function escapeRegExp(s) {
+            return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        // Tandai kata yang dicari dengan <mark>, setelah teks di-escape agar aman
+        function highlight(text, terms) {
+            let html = escapeHtml(text);
+            terms.forEach(t => {
+                const et = escapeRegExp(escapeHtml(t));
+                if (et) html = html.replace(new RegExp(`(${et})`, 'gi'), '<mark>$1</mark>');
+            });
+            return html.replace(/(?:\r\n|\r|\n)/g, ' ');
+        }
+
+        // Potongan teks di sekitar kata yang cocok, dari kolom selain judul
+        function makeSnippet(fields, terms) {
+            for (const f of fields) {
+                const text = String(f || '').replace(/\s+/g, ' ').trim();
+                const lower = text.toLowerCase();
+                const hit = terms.map(t => lower.indexOf(t)).filter(i => i >= 0).sort((a, b) => a - b)[0];
+                if (hit === undefined) continue;
+                const start = Math.max(0, hit - 50);
+                const piece = (start > 0 ? '…' : '') + text.slice(start, start + 150) + (start + 150 < text.length ? '…' : '');
+                return highlight(piece, terms);
+            }
+            return '';
+        }
+
+        function onSearchInput() {
+            const q = currentSearchQuery();
+            document.getElementById('searchClear').classList.toggle('show', q.length > 0);
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(runSearch, 150);
+        }
+
+        function clearSearch(focusInput) {
+            const input = document.getElementById('globalSearch');
+            if (!input) return;
+            const wasActive = document.getElementById('searchResults').classList.contains('active');
+            input.value = '';
+            document.getElementById('searchClear').classList.remove('show');
+            if (wasActive) showView(viewBeforeSearch || 'dashboard');
+            if (focusInput) input.focus();
+        }
+
+        function showSearchView() {
+            const results = document.getElementById('searchResults');
+            if (results.classList.contains('active')) return;
+            const current = document.querySelector('.view-section.active');
+            if (current && current.id !== 'searchResults') viewBeforeSearch = current.id;
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            results.classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        }
+
+        function runSearch() {
+            const query = currentSearchQuery();
+            if (!query) {
+                if (document.getElementById('searchResults').classList.contains('active')) showView(viewBeforeSearch || 'dashboard');
+                return;
+            }
+            showSearchView();
+
+            const list = document.getElementById('searchResultsList');
+            const summary = document.getElementById('searchSummary');
+            if (!dataLoaded) {
+                summary.textContent = 'Data sedang dimuat...';
+                list.innerHTML = '';
+                return;
+            }
+
+            const terms = searchTerms(query);
+            const catLabel = c => `${c}. ${CAT_NAMES[c] || 'Lainnya'}`;
+
+            // Kategori: cocok dengan nama/huruf kategori yang punya program aktif
+            const catCounts = {};
+            programsData.forEach(p => { catCounts[p.category] = (catCounts[p.category] || 0) + 1; });
+            const categories = Object.keys(catCounts).sort()
+                .filter(c => matchesAll(`${catLabel(c)} kategori ${c}`, terms) || (terms.length === 1 && terms[0] === c.toLowerCase()));
+
+            const programs = programsData.filter(p => matchesAll([p.title, catLabel(p.category), p.date, p.location, p.outcome, p.impact, p.method, p.kpi && p.kpi.notes].join(' '), terms));
+            const finance = financeData.filter(f => matchesAll([f.title, f.outcome, f.impact, f.execution].join(' '), terms));
+            const meetings = meetingsData.filter(m => matchesAll([m.title, m.outcome, m.impact, m.execution].join(' '), terms));
+            const visibleNotulen = notulenData.filter(n => n.status === 'published' || (isAdmin && n.status !== 'draft'));
+            const notulen = visibleNotulen.filter(n => matchesAll([n.title, n.description, n.fileName, n.date, n.date ? formatDate(n.date) : ''].join(' '), terms));
+
+            // Yang judulnya cocok tampil lebih dulu
+            const byTitle = (a, b) => (matchesAll(b.title || '', terms) ? 1 : 0) - (matchesAll(a.title || '', terms) ? 1 : 0);
+            programs.sort(byTitle); finance.sort(byTitle); meetings.sort(byTitle);
+            notulen.sort((a, b) => byTitle(a, b) || String(b.date || '').localeCompare(String(a.date || '')));
+
+            const total = categories.length + programs.length + finance.length + meetings.length + notulen.length;
+            summary.innerHTML = total
+                ? `${total} hasil untuk "<strong>${escapeHtml(query)}</strong>". Klik hasil untuk melihat detail.`
+                : '';
+
+            if (!total) {
+                list.innerHTML = `
+                    <div class="search-empty">
+                        <i class="fas fa-search"></i>
+                        Tidak ada hasil untuk "<strong>${escapeHtml(query)}</strong>".<br>
+                        <small>Coba kata lain, misalnya nama kegiatan, bulan, atau tempat.</small>
+                    </div>`;
+                return;
+            }
+
+            const group = (icon, title, items) => items.length ? `
+                <div class="search-group">
+                    <div class="search-group-header"><i class="fas ${icon}"></i> ${title}<span class="count">${items.length}</span></div>
+                    ${items.join('')}
+                </div>` : '';
+            const item = (onclick, iconHtml, titleHtml, meta, snippet, extra = '') => `
+                <div class="search-item" tabindex="0" onclick="${onclick}" onkeydown="if(event.key==='Enter'){${onclick}}">
+                    <div class="search-item-icon">${iconHtml}</div>
+                    <div class="search-item-body">
+                        <h4>${titleHtml}</h4>
+                        ${meta ? `<div class="meta">${meta}</div>` : ''}
+                        ${snippet ? `<div class="snippet">${snippet}</div>` : ''}
+                    </div>
+                    ${extra}
+                </div>`;
+
+            list.innerHTML =
+                group('fa-layer-group', 'Kategori', categories.map(c => item(
+                    `openCategoryFromSearch('${c}')`, escapeHtml(c), highlight(catLabel(c), terms),
+                    `${catCounts[c]} program aktif`, ''))) +
+                group('fa-calendar-alt', 'Program', programs.map(p => item(
+                    `openViewModal(${p.id}, 'program')`, escapeHtml(p.category), highlight(p.title, terms),
+                    `${highlight(catLabel(p.category), terms)}${p.date ? ' • ' + highlight(p.date, terms) : ''}`,
+                    makeSnippet([p.location, p.outcome, p.impact, p.method, p.kpi && p.kpi.notes], terms)))) +
+                group('fa-coins', 'Keuangan', finance.map(f => item(
+                    `openViewModal(${f.id}, 'finance')`, '<i class="fas fa-coins"></i>', highlight(f.title, terms),
+                    f.execution ? highlight(f.execution, terms) : '',
+                    makeSnippet([f.outcome, f.impact], terms)))) +
+                group('fa-users', 'Rapat', meetings.map(m => item(
+                    `openViewModal(${m.id}, 'meeting')`, '<i class="fas fa-users"></i>', highlight(m.title, terms),
+                    m.execution ? highlight(m.execution, terms) : '',
+                    makeSnippet([m.outcome, m.impact], terms)))) +
+                group('fa-file-alt', 'Notulen', notulen.map(n => item(
+                    `openNotulenFromSearch(${n.id})`, '<i class="fas fa-file-alt"></i>', highlight(n.title, terms),
+                    `${n.date ? highlight(formatDate(n.date), terms) : ''}${n.fileName ? ' • ' + highlight(n.fileName, terms) : ''}`,
+                    makeSnippet([n.description], terms),
+                    `<button class="notulen-btn download" onclick="event.stopPropagation(); downloadNotulen(${n.id})"><i class="fas fa-download"></i> Download</button>`)));
+        }
+
+        function openCategoryFromSearch(cat) {
+            const input = document.getElementById('globalSearch');
+            input.value = '';
+            document.getElementById('searchClear').classList.remove('show');
+            showView('programs');
+            const btn = [...document.querySelectorAll('.filter-btn')].find(b => b.textContent.trim().startsWith(cat + '.'));
+            if (btn) filterCategory(cat, { currentTarget: btn });
+            else renderAllPrograms(cat);
+        }
+
+        // Buka halaman Rapat & Notulen dan sorot notulen yang dipilih
+        function openNotulenFromSearch(id) {
+            const input = document.getElementById('globalSearch');
+            input.value = '';
+            document.getElementById('searchClear').classList.remove('show');
+            showView('meetings');
+            const btn = document.querySelector(`.notulen-btn.download[onclick="downloadNotulen(${Number(id)})"]`);
+            const card = btn && btn.closest('.notulen-item');
+            if (!card) return;
+            const details = card.closest('details');
+            if (details) details.open = true;
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.style.transition = 'box-shadow 0.3s ease';
+            card.style.boxShadow = '0 0 0 3px var(--accent)';
+            setTimeout(() => { card.style.boxShadow = ''; }, 2000);
         }
 
         // ==================== LOGIN FUNCTIONS ====================
@@ -5821,6 +6834,16 @@
         }
 
         document.addEventListener('keydown', function(e) {
+            const searchInput = document.getElementById('globalSearch');
+            if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) {
+                e.preventDefault();
+                if (searchInput) searchInput.focus();
+                return;
+            }
+            if (e.key === 'Escape' && document.activeElement === searchInput && searchInput.value) {
+                clearSearch(false);
+                return;
+            }
             if (e.key === 'Escape') {
                 closeViewModalDirect();
                 closeEditModal();
@@ -5831,6 +6854,7 @@
                 closeUserModal();
                 closeImportModal();
                 closeBulkArchiveModal();
+                cancelTheme();
                 closeLoginModal();
             }
         });
