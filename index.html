@@ -1947,6 +1947,71 @@
             cursor: not-allowed;
         }
 
+        /* ===== Anggaran ===== */
+        .budget-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
+        .budget-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .budget-toolbar select { padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.9rem; background: white; font-weight: 600; }
+        .budget-toolbar .btn { padding: 9px 14px; font-size: 0.85rem; }
+        .budget-note { font-size: 0.82rem; color: var(--text-light); margin: 6px 0 16px; }
+        .budget-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 10px; }
+        .budget-card { background: white; border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); display: flex; flex-direction: column; gap: 3px; }
+        .budget-card span { font-size: 0.8rem; color: var(--text-light); }
+        .budget-card strong { font-size: 1.3rem; color: var(--text); font-variant-numeric: tabular-nums; }
+        .budget-card small { font-size: 0.75rem; color: var(--text-light); }
+        .budget-card.cash { background: var(--primary); }
+        .budget-card.cash span, .budget-card.cash strong, .budget-card.cash small { color: white; }
+        .budget-section-title { margin: 22px 0 8px; font-size: 1.05rem; color: var(--primary); }
+        .budget-section-title small { font-weight: 400; color: var(--text-light); font-size: 0.8rem; }
+        .budget-table-wrap { overflow-x: auto; background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+        .budget-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        .budget-table th { text-align: left; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-light); padding: 10px 12px; border-bottom: 1px solid #e5e7eb; background: #f8fafc; }
+        .budget-table td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+        .budget-table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .budget-table .no { width: 36px; color: var(--text-light); }
+        .budget-table .pct { width: 110px; text-align: right; white-space: nowrap; }
+        .budget-table .act { width: 74px; text-align: right; white-space: nowrap; }
+        .budget-table tfoot td { font-weight: 700; border-top: 2px solid #e5e7eb; background: #f8fafc; }
+        .budget-row { cursor: pointer; }
+        .budget-row:hover { background: #f8fafc; }
+        .budget-row.closing { cursor: default; font-style: italic; background: #fafafa; }
+        .budget-row .fa-chevron-right, .budget-row .fa-chevron-down { font-size: 0.7rem; color: var(--text-light); }
+        .budget-title { font-weight: 500; }
+        .budget-sub { font-size: 0.75rem; color: var(--text-light); margin-top: 2px; font-style: normal; }
+        .budget-bar { height: 5px; background: #eef2f7; border-radius: 3px; margin-top: 5px; overflow: hidden; }
+        .budget-bar span { display: block; height: 100%; background: var(--primary); }
+        .budget-bar span.over { background: #dc2626; }
+        .budget-links { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+        .budget-link { border: 1px solid #c7d2fe; background: #eef2ff; color: #3730a3; border-radius: 999px; font-size: 0.72rem; padding: 1px 8px; cursor: pointer; }
+        .budget-icon { border: 1px solid #e5e7eb; background: white; border-radius: 6px; width: 28px; height: 28px; cursor: pointer; color: var(--text-light); font-size: 0.75rem; }
+        .budget-icon:hover { color: var(--primary); border-color: var(--primary); }
+        .budget-detail td { background: #f8fafc; padding-top: 0; }
+        .budget-tx-mini { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+        .budget-tx-mini td { padding: 5px 8px; border-bottom: 1px dashed #e5e7eb; }
+        .budget-table.ledger .in { color: #047857; }
+        .budget-table.ledger .out { color: #b91c1c; }
+        .budget-table.compact td { padding: 5px 10px; font-size: 0.82rem; }
+        .budget-empty { text-align: center; color: var(--text-light); padding: 36px 12px; background: white; border-radius: 12px; }
+        .budget-empty.small { padding: 18px; }
+        .budget-tx-hint { display: block; margin-top: 4px; font-size: 0.8rem; font-weight: 600; }
+        .budget-tx-hint.in { color: #047857; }
+        .budget-tx-hint.out { color: #b91c1c; }
+        .budget-check-list { max-height: 210px; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px 10px; margin-top: 6px; }
+        .budget-check { display: flex; gap: 8px; align-items: baseline; font-size: 0.85rem; padding: 3px 0; font-weight: 400; }
+        .budget-check small { color: var(--text-light); margin-left: auto; }
+        .budget-link-group + .budget-link-group { margin-top: 6px; }
+        .budget-link-group strong { font-size: 0.78rem; color: var(--text-light); display: block; margin-top: 4px; }
+        .budget-warn { color: #b45309; font-size: 0.85rem; }
+        .budget-mini { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 0.9rem; padding: 4px 0; }
+        @media (max-width: 768px) {
+            .budget-table .pct { width: 70px; }
+            .budget-table td, .budget-table th { padding: 8px; }
+            .budget-card strong { font-size: 1.05rem; }
+            .budget-cards { grid-template-columns: 1fr 1fr; gap: 8px; }
+            .budget-card { padding: 10px 12px; }
+            .budget-table .no, .budget-table th.no { display: none; }
+            .budget-table { font-size: 0.8rem; }
+        }
+
         /* ===== Kalender ===== */
         .cal-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
         .cal-nav { display: flex; align-items: center; gap: 8px; }
@@ -2775,6 +2840,7 @@
             <li><button class="nav-btn" onclick="showView('programs', event)"><i class="fas fa-calendar-alt"></i> Program</button></li>
             <li><button class="nav-btn" onclick="showView('calendar', event)"><i class="fas fa-calendar-days"></i> Kalender</button></li>
             <li><button class="nav-btn" onclick="showView('finance', event)"><i class="fas fa-coins"></i> Keuangan</button></li>
+            <li><button class="nav-btn" id="budgetNavBtn" style="display: none;" onclick="showView('budget', event)"><i class="fas fa-wallet"></i> Anggaran</button></li>
             <li><button class="nav-btn" onclick="showView('meetings', event)"><i class="fas fa-users"></i> Rapat & Notulen</button></li>
             <li><button class="nav-btn admin-only" id="kpiNavBtn" onclick="showView('kpi', event)"><i class="fas fa-chart-line"></i> KPI</button></li>
             <li><button class="nav-btn admin-only" id="archiveNavBtn" onclick="showView('archive', event)"><i class="fas fa-box-archive"></i> Arsip</button></li>
@@ -2974,6 +3040,22 @@
             <div id="searchResultsList"></div>
         </div>
 
+        <div id="budget" class="view-section">
+            <div class="budget-head">
+                <h2 class="section-title" style="margin-bottom: 0;"><i class="fas fa-wallet"></i> Anggaran (RAB)</h2>
+                <div class="budget-toolbar">
+                    <select id="budgetYearSelect" onchange="changeBudgetYear(this.value)" aria-label="Pilih tahun RAB"></select>
+                    <button type="button" class="btn btn-primary budget-edit-only" onclick="openBudgetTxModal()"><i class="fas fa-plus"></i> Catat transaksi</button>
+                    <button type="button" class="btn btn-secondary budget-edit-only" onclick="openBudgetLineModal(null, 'out')"><i class="fas fa-list"></i> Tambah baris</button>
+                    <button type="button" class="btn btn-secondary budget-edit-only" onclick="triggerBudgetImport()"><i class="fas fa-file-import"></i> Import RAB Excel</button>
+                    <button type="button" class="btn btn-secondary" onclick="downloadBudgetReport()"><i class="fas fa-file-excel"></i> Unduh laporan</button>
+                    <input type="file" id="budgetImportFile" accept=".xlsx,.xls" style="display: none;" onchange="handleBudgetImportFile(this)">
+                </div>
+            </div>
+            <p class="budget-note"><i class="fas fa-lock"></i> Hanya terlihat oleh pengurus yang login. Realisasi dihitung dari transaksi yang dicatat; klik sebuah baris untuk melihat transaksinya.</p>
+            <div id="budgetContent"></div>
+        </div>
+
         <div id="calendar" class="view-section">
             <h2 class="section-title"><i class="fas fa-calendar-days"></i> Kalender Kegiatan</h2>
             <div class="cal-toolbar">
@@ -3012,6 +3094,7 @@
                         <option value="Notulen">Notulen</option>
                         <option value="Arsip">Arsip</option>
                         <option value="Pengaturan">Pengaturan</option>
+                        <option value="Anggaran">Anggaran</option>
                         <option value="Akun">Akun</option>
                     </select>
                     <input type="search" id="historySearch" oninput="renderHistory()" class="history-filter" placeholder="Cari judul atau nama pengurus…" aria-label="Cari di riwayat">
@@ -3072,6 +3155,10 @@
                 <div class="modal-row" id="viewRowMethod">
                     <h4><i class="fas fa-cogs"></i> Metode/Pelaksana</h4>
                     <p id="viewModalMethod">-</p>
+                </div>
+                <div class="modal-row" id="viewRowBudget" style="display: none;">
+                    <h4><i class="fas fa-wallet"></i> Anggaran</h4>
+                    <div id="viewModalBudget"></div>
                 </div>
                 <div class="modal-row" id="viewRowRelated" style="display: none;">
                     <h4><i class="fas fa-link"></i> <span id="viewModalRelatedLabel">Terkait</span></h4>
@@ -3524,6 +3611,113 @@
                         <button type="submit" class="btn btn-primary"><i class="fas fa-box-archive"></i> Arsipkan</button>
                     </div>
                 </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="budgetTxModal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <span class="modal-close" onclick="closeBudgetTxModal()">&times;</span>
+                <h2><i class="fas fa-receipt"></i> <span id="budgetTxTitle">Catat Transaksi</span></h2>
+            </div>
+            <div class="modal-body">
+                <form id="budgetTxForm" onsubmit="saveBudgetTx(event)">
+                    <input type="hidden" id="budgetTxId">
+                    <div class="form-group">
+                        <label for="budgetTxLine">Baris RAB</label>
+                        <select id="budgetTxLine" required onchange="updateBudgetTxHint()"></select>
+                        <small id="budgetTxHint" class="budget-tx-hint"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="budgetTxDate">Tanggal</label>
+                        <input type="date" id="budgetTxDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="budgetTxAmount">Jumlah (Rp)</label>
+                        <input type="text" id="budgetTxAmount" inputmode="numeric" placeholder="mis. 1.500.000" required oninput="formatAmountInput(this)" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label for="budgetTxNote">Keterangan</label>
+                        <input type="text" id="budgetTxNote" maxlength="200" placeholder="mis. Setoran hasil Pesta SM GKPS Tangerang">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-danger" id="budgetTxDelete" onclick="deleteBudgetTx()">Hapus</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeBudgetTxModal()">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="budgetLineModal">
+        <div class="modal-content" style="max-width: 560px;">
+            <div class="modal-header">
+                <span class="modal-close" onclick="closeBudgetLineModal()">&times;</span>
+                <h2><i class="fas fa-list"></i> <span id="budgetLineModalTitle">Baris RAB</span></h2>
+            </div>
+            <div class="modal-body">
+                <form id="budgetLineForm" onsubmit="saveBudgetLine(event)">
+                    <input type="hidden" id="budgetLineId">
+                    <div class="form-group">
+                        <label for="budgetLineSection">Bagian</label>
+                        <select id="budgetLineSection" onchange="toggleBudgetLineMode()">
+                            <option value="in">A. Penerimaan</option>
+                            <option value="out">B. Pengeluaran</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="budgetLineTitle">Keterangan</label>
+                        <input type="text" id="budgetLineTitle" maxlength="150" required>
+                    </div>
+                    <div class="form-group" id="budgetLineModeRow">
+                        <label for="budgetLineMode">Cara menentukan rencana</label>
+                        <select id="budgetLineMode" onchange="toggleBudgetLineMode()">
+                            <option value="fixed">Jumlah tetap</option>
+                            <option value="percent">Persentase dari penerimaan (mis. 10% ke Pusat)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="budgetLinePlanRow">
+                        <label for="budgetLinePlan">Rencana (Rp)</label>
+                        <input type="text" id="budgetLinePlan" inputmode="numeric" oninput="formatAmountInput(this)" autocomplete="off" placeholder="0">
+                    </div>
+                    <div class="form-group" id="budgetLinePctRow" style="display: none;">
+                        <label for="budgetLinePct">Persentase (%)</label>
+                        <input type="number" id="budgetLinePct" min="0.1" max="100" step="0.1">
+                        <div class="budget-check-list" id="budgetLinePctOf"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Tautkan ke kegiatan (opsional)</label>
+                        <div class="budget-check-list" id="budgetLineLinks"></div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-danger" id="budgetLineDelete" onclick="deleteBudgetLine()">Hapus baris</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeBudgetLineModal()">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="budgetImportModal">
+        <div class="modal-content" style="max-width: 640px;">
+            <div class="modal-header">
+                <span class="modal-close" onclick="closeBudgetImportModal()">&times;</span>
+                <h2><i class="fas fa-file-import"></i> Import RAB dari Excel</h2>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="budgetImportYear">Tahun RAB</label>
+                    <input type="text" id="budgetImportYear" inputmode="numeric" maxlength="4">
+                </div>
+                <div id="budgetImportPreview"></div>
+                <p id="budgetImportWarn" class="budget-warn"></p>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeBudgetImportModal()">Batal</button>
+                    <button type="button" class="btn btn-primary" onclick="commitBudgetImport()">Import</button>
+                </div>
             </div>
         </div>
     </div>
@@ -4763,6 +4957,9 @@
             isAdmin = (role === 'admin' || role === 'editor');
             document.body.classList.toggle('can-edit', isAdmin);
             if (role === 'admin' && dataLoaded) setTimeout(migrateNotulenFiles, 1500);
+            const budgetNav = document.getElementById('budgetNavBtn');
+            if (budgetNav) budgetNav.style.display = role ? '' : 'none';
+            if (role) startBudgetListener();
             
             const badge = document.getElementById('adminBadge');
             if(badge) badge.className = `admin-badge show ${role}`;
@@ -4843,6 +5040,9 @@
             currentUserRole = null;
             isAdmin = false;
             document.body.classList.remove('can-edit');
+            stopBudgetListener();
+            const budgetNav = document.getElementById('budgetNavBtn');
+            if (budgetNav) budgetNav.style.display = 'none';
             stopHistoryListener();
             
             const badge = document.getElementById('adminBadge');
@@ -4870,7 +5070,7 @@
 
             // Jika logout saat di tab KPI / Users, paksa kembali ke Dashboard
             const activeView = document.querySelector('.view-section.active');
-            if (activeView && ['kpi', 'users', 'archive', 'history'].includes(activeView.id)) {
+            if (activeView && ['kpi', 'users', 'archive', 'history', 'budget'].includes(activeView.id)) {
                 showView('dashboard');
             }
             
@@ -4913,6 +5113,11 @@
                 showToast('Akses ditolak! Riwayat hanya untuk admin/editor.', 'error');
                 return;
             }
+            if (viewId === 'budget' && !currentUserRole) {
+                showToast('Halaman Anggaran hanya untuk pengurus. Silakan login.', 'error');
+                return;
+            }
+            if (viewId === 'budget') { startBudgetListener(); setTimeout(renderBudget, 0); }
             if (viewId === 'history') startHistoryListener();
             if (viewId === 'calendar') { if (!calInitialized) calendarInitMonth(); setTimeout(renderCalendar, 0); }
             if (viewId === 'users' && currentUserRole !== 'admin') {
@@ -5987,6 +6192,11 @@
             document.getElementById('viewModalMethod').innerHTML = formatText(item.method || '-');
             document.getElementById('viewModalOutcome').innerHTML = formatText(item.outcome || '-');
             document.getElementById('viewModalImpact').innerHTML = formatText(item.impact || '-');
+
+            const bRows = archived ? null : budgetForItem(type, item.id);
+            document.getElementById('viewRowBudget').style.display = bRows ? '' : 'none';
+            document.getElementById('viewModalBudget').innerHTML = bRows ? bRows.map(b =>
+                `<div class="budget-mini"><span>${escapeHtml(b.title)}</span><span>Rencana <strong>${rupiah(b.plan)}</strong> · ${b.section === 'in' ? 'Masuk' : 'Terpakai'} <strong>${rupiah(b.actual)}</strong> (${pctText(b.actual, b.plan)})</span></div>`).join('') + `<small style="color: var(--text-light);">RAB ${escapeHtml(budgetYear)} · hanya terlihat oleh pengurus</small>` : '';
 
             // Item lain dengan judul yang sama (mis. Program "Pesta Sekolah Minggu" & Keuangan "Pesta Sekolah Minggu")
             const relatedRow = document.getElementById('viewRowRelated');
@@ -7544,6 +7754,614 @@
             card.style.transition = 'box-shadow 0.3s ease';
             card.style.boxShadow = '0 0 0 3px var(--accent)';
             setTimeout(() => { card.style.boxShadow = ''; }, 2000);
+        }
+
+        // ==================== ANGGARAN (RAB) ====================
+        // Disimpan terpisah di gsm_budget/<tahun> agar hanya pengurus yang login bisa membacanya.
+        //   lines/<id>: { id, section: 'in'|'out', order, title, plan, kind?: 'opening'|'closing',
+        //                 rule?: { type: 'percent', pct, of: [lineId] }, links?: [{ type, id }], note? }
+        //   tx/<id>:    { id, lineId, date: 'YYYY-MM-DD', amount, note, by, uid, at }
+        let budgetRef = null;
+        let budgetAll = {};
+        let budgetYear = null;
+        let budgetLoading = false;
+        let budgetError = null;
+        const budgetOpen = new Set();   // baris yang sedang dibuka rinciannya
+
+        function rupiah(n) {
+            const v = Math.round(Number(n) || 0);
+            return (v < 0 ? '-Rp ' : 'Rp ') + Math.abs(v).toLocaleString('id-ID');
+        }
+
+        function parseRupiah(str) {
+            const digits = String(str == null ? '' : str).replace(/[^0-9]/g, '');
+            return digits ? Number(digits) : 0;
+        }
+
+        function budgetCanEdit() { return currentUserRole === 'admin' || currentUserRole === 'editor'; }
+
+        function startBudgetListener() {
+            if (budgetRef || !currentUserRole) return;
+            budgetLoading = true;
+            budgetError = null;
+            budgetRef = db.ref('gsm_budget');
+            budgetRef.on('value', snap => {
+                budgetAll = snap.val() || {};
+                budgetLoading = false;
+                if (!budgetYear || !budgetAll[budgetYear]) budgetYear = pickBudgetYear();
+                renderBudget();
+            }, err => {
+                budgetLoading = false;
+                budgetRef = null;
+                budgetError = (err && err.message) || 'akses ditolak';
+                renderBudget();
+            });
+        }
+
+        function stopBudgetListener() {
+            if (budgetRef) { budgetRef.off(); budgetRef = null; }
+            budgetAll = {};
+            budgetYear = null;
+            budgetOpen.clear();
+        }
+
+        function budgetYears() {
+            return Object.keys(budgetAll || {}).filter(y => /^\d{4}$/.test(y)).sort();
+        }
+
+        function pickBudgetYear() {
+            const years = budgetYears();
+            if (!years.length) return null;
+            const p = String(getDisplayYear() || '');
+            if (years.includes(p)) return p;
+            const now = String(new Date().getFullYear());
+            if (years.includes(now)) return now;
+            return years[years.length - 1];
+        }
+
+        function budgetLinesOf(yd) {
+            return Object.values((yd && yd.lines) || {}).filter(l => l && l.id)
+                .sort((a, b) => (a.section === b.section ? 0 : a.section === 'in' ? -1 : 1) || (a.order || 0) - (b.order || 0));
+        }
+
+        function budgetTxOf(yd) {
+            return Object.values((yd && yd.tx) || {}).filter(t => t && t.id)
+                .sort((a, b) => String(a.date).localeCompare(String(b.date)) || (a.at || 0) - (b.at || 0));
+        }
+
+        // Semua angka RAB untuk satu tahun
+        function budgetCalc(yd) {
+            const lines = budgetLinesOf(yd);
+            const tx = budgetTxOf(yd);
+            const byId = new Map(lines.map(l => [l.id, l]));
+            const actual = new Map();
+            tx.forEach(t => actual.set(t.lineId, (actual.get(t.lineId) || 0) + (Number(t.amount) || 0)));
+            const basePlan = l => Number(l.plan) || 0;
+            const plan = new Map();
+            lines.forEach(l => {
+                if (l.kind === 'closing') return;
+                if (l.rule && l.rule.type === 'percent') {
+                    const src = (l.rule.of || []).map(id => byId.get(id)).filter(Boolean);
+                    plan.set(l.id, Math.round(src.reduce((s, x) => s + basePlan(x), 0) * (Number(l.rule.pct) || 0) / 100));
+                } else plan.set(l.id, basePlan(l));
+            });
+            const sum = (sec, m) => lines.filter(l => l.section === sec && l.kind !== 'closing').reduce((s, l) => s + (m.get(l.id) || 0), 0);
+            const inPlan = sum('in', plan), inAct = sum('in', actual);
+            const outPlan = sum('out', plan), outAct = sum('out', actual);
+            const closing = lines.find(l => l.kind === 'closing');
+            if (closing) { plan.set(closing.id, inPlan - outPlan); actual.set(closing.id, inAct - outAct); }
+            // Kewajiban baris persentase menurut realisasi sumbernya (mis. 10% dari hasil Pesta SM yang sudah masuk)
+            const owed = new Map();
+            lines.filter(l => l.rule && l.rule.type === 'percent').forEach(l => {
+                const srcAct = (l.rule.of || []).reduce((s, id) => s + (actual.get(id) || 0), 0);
+                owed.set(l.id, Math.round(srcAct * (Number(l.rule.pct) || 0) / 100));
+            });
+            return {
+                lines, tx, byId, plan, actual, owed, closing,
+                inPlan, inAct, outPlan, outAct,
+                totalOutPlan: outPlan + (closing ? inPlan - outPlan : 0),
+                totalOutAct: outAct + (closing ? inAct - outAct : 0),
+                cash: inAct - outAct
+            };
+        }
+
+        function pctText(a, p) {
+            if (!p) return a ? '–' : '0%';
+            return Math.round(a / p * 100) + '%';
+        }
+
+        function linkLabel(link) {
+            const list = link.type === 'program' ? programsData : link.type === 'finance' ? financeData : link.type === 'meeting' ? meetingsData : [];
+            const it = list.find(x => x.id === Number(link.id));
+            return it ? it.title : null;
+        }
+
+        function renderBudget() {
+            const box = document.getElementById('budgetContent');
+            if (!box) return;
+            const canEdit = budgetCanEdit();
+            document.querySelectorAll('.budget-edit-only').forEach(el => { el.style.display = canEdit ? '' : 'none'; });
+            const sel = document.getElementById('budgetYearSelect');
+            const years = budgetYears();
+            if (sel) {
+                sel.innerHTML = years.map(y => `<option value="${y}" ${y === budgetYear ? 'selected' : ''}>RAB ${y}</option>`).join('');
+                sel.style.display = years.length ? '' : 'none';
+            }
+            if (!currentUserRole) { box.innerHTML = '<div class="budget-empty">Halaman Anggaran hanya untuk pengurus. Silakan login.</div>'; return; }
+            if (budgetError) { box.innerHTML = `<div class="budget-empty">Anggaran belum bisa dibuka (${escapeHtml(budgetError)}).</div>`; return; }
+            if (budgetLoading) { box.innerHTML = '<div class="budget-empty">Memuat anggaran…</div>'; return; }
+            if (!budgetYear) {
+                box.innerHTML = `<div class="budget-empty">Belum ada RAB.${canEdit ? ' Import RAB dari file Excel (format seperti "RAB 2027 Resort Tangerang") untuk memulai.' : ' Admin/Editor dapat meng-import RAB dari Excel.'}</div>`;
+                return;
+            }
+            const c = budgetCalc(budgetAll[budgetYear]);
+            const bar = (a, p, out) => {
+                const r = p ? Math.min(a / p, 1.5) : 0;
+                const over = out && p && a > p;
+                return `<div class="budget-bar"><span style="width: ${Math.min(r, 1) * 100}%" class="${over ? 'over' : ''}"></span></div>`;
+            };
+            const lineRow = (l, i) => {
+                const p = c.plan.get(l.id) || 0, a = c.actual.get(l.id) || 0;
+                const isClosing = l.kind === 'closing';
+                const txs = c.tx.filter(t => t.lineId === l.id);
+                const links = (l.links || []).map(k => ({ k, name: linkLabel(k) })).filter(x => x.name);
+                const ruleTxt = l.rule && l.rule.type === 'percent'
+                    ? `<div class="budget-sub">${escapeHtml(String(l.rule.pct))}% dari ${(l.rule.of || []).length} baris penerimaan${c.owed.get(l.id) ? ` · kewajiban dari realisasi: <strong>${rupiah(c.owed.get(l.id))}</strong>` : ''}</div>` : '';
+                const open = budgetOpen.has(l.id);
+                const sub = isClosing ? '<div class="budget-sub">Dihitung otomatis: penerimaan − pengeluaran</div>' : ruleTxt;
+                const chips = links.length ? `<div class="budget-links">${links.map(x => `<button type="button" class="budget-link" onclick="event.stopPropagation(); openViewModal(${Number(x.k.id)}, '${x.k.type}')">${escapeHtml(x.name)}</button>`).join('')}</div>` : '';
+                const actions = canEdit && !isClosing ? `<button type="button" class="budget-icon" title="Catat transaksi" onclick="event.stopPropagation(); openBudgetTxModal(null, '${escapeHtml(l.id)}')"><i class="fas fa-plus"></i></button><button type="button" class="budget-icon" title="Ubah baris" onclick="event.stopPropagation(); openBudgetLineModal('${escapeHtml(l.id)}')"><i class="fas fa-pen"></i></button>` : '';
+                let html = `<tr class="budget-row${isClosing ? ' closing' : ''}${open ? ' open' : ''}" ${isClosing ? '' : `onclick="toggleBudgetLine('${escapeHtml(l.id)}')"`}>
+                    <td class="no">${isClosing ? '' : i + 1}</td>
+                    <td><div class="budget-title">${!isClosing && txs.length ? `<i class="fas fa-chevron-${open ? 'down' : 'right'}"></i> ` : ''}${escapeHtml(l.title)}</div>${sub}${chips}</td>
+                    <td class="num">${rupiah(p)}</td>
+                    <td class="num">${rupiah(a)}${txs.length ? `<div class="budget-sub">${txs.length} transaksi</div>` : ''}</td>
+                    <td class="pct">${pctText(a, p)}${isClosing ? '' : bar(a, p, l.section === 'out')}</td>
+                    <td class="act">${actions}</td>
+                </tr>`;
+                if (open && txs.length) {
+                    html += `<tr class="budget-detail"><td class="no"></td><td colspan="5"><table class="budget-tx-mini">${txs.map(t => `<tr><td>${escapeHtml(formatTxDate(t.date))}</td><td>${escapeHtml(t.note || '-')}</td><td class="num">${rupiah(t.amount)}</td><td class="act">${canEdit ? `<button type="button" class="budget-icon" title="Ubah transaksi" onclick="openBudgetTxModal('${escapeHtml(t.id)}')"><i class="fas fa-pen"></i></button>` : ''}</td></tr>`).join('')}</table></td></tr>`;
+                }
+                return html;
+            };
+            const table = (sec, title) => {
+                const ls = c.lines.filter(l => l.section === sec);
+                const normal = ls.filter(l => l.kind !== 'closing');
+                const closing = ls.filter(l => l.kind === 'closing');
+                const tp = sec === 'in' ? c.inPlan : c.totalOutPlan, ta = sec === 'in' ? c.inAct : c.totalOutAct;
+                return `<h3 class="budget-section-title">${title}</h3>
+                <div class="budget-table-wrap"><table class="budget-table">
+                    <thead><tr><th class="no">No</th><th>Keterangan</th><th class="num">Rencana</th><th class="num">Realisasi</th><th class="pct">%</th><th class="act"></th></tr></thead>
+                    <tbody>${normal.map(lineRow).join('')}${closing.map(l => lineRow(l, 0)).join('')}</tbody>
+                    <tfoot><tr><td class="no"></td><td>TOTAL ${sec === 'in' ? 'PENERIMAAN' : 'PENGELUARAN'}</td><td class="num">${rupiah(tp)}</td><td class="num">${rupiah(ta)}</td><td class="pct">${pctText(ta, tp)}</td><td></td></tr></tfoot>
+                </table></div>`;
+            };
+            // Buku kas dengan saldo berjalan
+            let run = 0;
+            const ledger = c.tx.map(t => {
+                const l = c.byId.get(t.lineId);
+                const isIn = l ? l.section === 'in' : true;
+                run += isIn ? Number(t.amount) || 0 : -(Number(t.amount) || 0);
+                return `<tr><td>${escapeHtml(formatTxDate(t.date))}</td><td>${escapeHtml(t.note || '-')}<div class="budget-sub">${escapeHtml(l ? l.title : '(baris RAB terhapus)')} · dicatat ${escapeHtml(t.by || '?')}</div></td><td class="num in">${isIn ? rupiah(t.amount) : ''}</td><td class="num out">${isIn ? '' : rupiah(t.amount)}</td><td class="num">${rupiah(run)}</td><td class="act">${canEdit ? `<button type="button" class="budget-icon" title="Ubah transaksi" onclick="openBudgetTxModal('${escapeHtml(t.id)}')"><i class="fas fa-pen"></i></button>` : ''}</td></tr>`;
+            }).reverse().join('');
+            const spend = c.outPlan ? Math.round(c.outAct / c.outPlan * 100) : 0;
+            box.innerHTML = `
+                <div class="budget-cards">
+                    <div class="budget-card"><span>Penerimaan</span><strong>${rupiah(c.inAct)}</strong><small>dari rencana ${rupiah(c.inPlan)} (${pctText(c.inAct, c.inPlan)})</small></div>
+                    <div class="budget-card"><span>Pengeluaran</span><strong>${rupiah(c.outAct)}</strong><small>dari rencana ${rupiah(c.outPlan)} (${spend}% terpakai)</small></div>
+                    <div class="budget-card cash"><span>Saldo kas sekarang</span><strong>${rupiah(c.cash)}</strong><small>penerimaan − pengeluaran yang sudah tercatat</small></div>
+                    <div class="budget-card"><span>Rencana saldo 31 Des ${escapeHtml(budgetYear)}</span><strong>${rupiah(c.inPlan - c.outPlan)}</strong><small>${c.inPlan - c.outPlan < 0 ? 'Rencana pengeluaran melebihi penerimaan' : 'Sisa bila semua sesuai rencana'}</small></div>
+                </div>
+                ${table('in', 'A. Penerimaan')}
+                ${table('out', 'B. Pengeluaran')}
+                <h3 class="budget-section-title">Buku Kas ${escapeHtml(budgetYear)} <small>(${c.tx.length} transaksi, terbaru di atas)</small></h3>
+                ${c.tx.length ? `<div class="budget-table-wrap"><table class="budget-table ledger"><thead><tr><th>Tanggal</th><th>Keterangan</th><th class="num">Masuk</th><th class="num">Keluar</th><th class="num">Saldo</th><th class="act"></th></tr></thead><tbody>${ledger}</tbody></table></div>`
+                    : `<div class="budget-empty small">Belum ada transaksi.${canEdit ? ' Tekan <strong>Catat transaksi</strong> untuk mencatat uang masuk atau keluar.' : ''}</div>`}`;
+        }
+
+        function formatTxDate(iso) {
+            const d = parseIsoDay(iso);
+            return d ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : (iso || '-');
+        }
+
+        function toggleBudgetLine(id) {
+            if (budgetOpen.has(id)) budgetOpen.delete(id); else budgetOpen.add(id);
+            renderBudget();
+        }
+
+        function changeBudgetYear(y) {
+            budgetYear = y;
+            budgetOpen.clear();
+            renderBudget();
+        }
+
+        function budgetPath(sub) { return `gsm_budget/${budgetYear}/${sub}`; }
+
+        function budgetWrite(promise, okMsg, log) {
+            return Promise.resolve(promise).then(() => {
+                if (okMsg) showToast(okMsg, 'success');
+                if (log) logEvent('Anggaran', log.action, log.title, log.fields);
+                return true;
+            }).catch(err => {
+                showToast('Gagal menyimpan anggaran: ' + ((err && err.message) || err), 'error');
+                return false;
+            });
+        }
+
+        function newBudgetId(prefix) {
+            return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        }
+
+        // ---- Transaksi ----
+        function openBudgetTxModal(txId, lineId) {
+            if (!budgetCanEdit() || !budgetYear) return;
+            const yd = budgetAll[budgetYear] || {};
+            const c = budgetCalc(yd);
+            const t = txId ? (yd.tx || {})[txId] : null;
+            const lid = t ? t.lineId : lineId || '';
+            const opts = sec => c.lines.filter(l => l.section === sec && l.kind !== 'closing')
+                .map(l => `<option value="${escapeHtml(l.id)}" ${l.id === lid ? 'selected' : ''}>${escapeHtml(l.title)}</option>`).join('');
+            document.getElementById('budgetTxLine').innerHTML = `<option value="">— Pilih baris RAB —</option><optgroup label="A. Penerimaan (uang masuk)">${opts('in')}</optgroup><optgroup label="B. Pengeluaran (uang keluar)">${opts('out')}</optgroup>`;
+            document.getElementById('budgetTxId').value = t ? t.id : '';
+            document.getElementById('budgetTxDate').value = t ? t.date : isoDay(new Date());
+            document.getElementById('budgetTxAmount').value = t ? Number(t.amount).toLocaleString('id-ID') : '';
+            document.getElementById('budgetTxNote').value = t ? (t.note || '') : '';
+            document.getElementById('budgetTxTitle').textContent = t ? 'Ubah Transaksi' : 'Catat Transaksi';
+            document.getElementById('budgetTxDelete').style.display = t ? '' : 'none';
+            updateBudgetTxHint();
+            document.getElementById('budgetTxModal').style.display = 'flex';
+        }
+
+        function closeBudgetTxModal() { document.getElementById('budgetTxModal').style.display = 'none'; }
+
+        function updateBudgetTxHint() {
+            const yd = budgetAll[budgetYear] || {};
+            const l = (yd.lines || {})[document.getElementById('budgetTxLine').value];
+            document.getElementById('budgetTxHint').textContent = l ? (l.section === 'in' ? 'Uang masuk ke kas' : 'Uang keluar dari kas') : '';
+            document.getElementById('budgetTxHint').className = 'budget-tx-hint ' + (l ? l.section : '');
+        }
+
+        function formatAmountInput(el) {
+            const v = parseRupiah(el.value);
+            el.value = v ? v.toLocaleString('id-ID') : '';
+        }
+
+        function saveBudgetTx(e) {
+            if (e) e.preventDefault();
+            if (!budgetCanEdit()) return;
+            const yd = budgetAll[budgetYear] || {};
+            const lineId = document.getElementById('budgetTxLine').value;
+            const line = (yd.lines || {})[lineId];
+            const date = document.getElementById('budgetTxDate').value;
+            const amount = parseRupiah(document.getElementById('budgetTxAmount').value);
+            const note = document.getElementById('budgetTxNote').value.trim().slice(0, 200);
+            if (!line) { showToast('Pilih baris RAB.', 'error'); return; }
+            if (!parseIsoDay(date)) { showToast('Isi tanggal transaksi.', 'error'); return; }
+            if (!amount || amount > 10000000000) { showToast('Isi jumlah uang yang benar.', 'error'); return; }
+            const existing = document.getElementById('budgetTxId').value;
+            const prev = existing ? (yd.tx || {})[existing] : null;
+            const id = existing || newBudgetId('t');
+            const rec = { id, lineId, date, amount, note, by: prev ? prev.by : currentUserName(), uid: prev ? prev.uid : (authUser ? authUser.uid : ''), at: prev ? prev.at : Date.now() };
+            if (prev) { rec.editedBy = currentUserName(); rec.editedAt = Date.now(); }
+            const fields = prev ? changedFields(prev, rec).filter(f => !['editedBy', 'editedAt'].includes(f)) : null;
+            budgetOpen.add(lineId);
+            budgetWrite(db.ref(budgetPath('tx/' + id)).set(rec), prev ? 'Transaksi diperbarui' : 'Transaksi dicatat',
+                { action: prev ? 'ubah' : 'tambah', title: `${line.section === 'in' ? 'Masuk' : 'Keluar'} ${rupiah(amount)} · ${line.title}${note ? ' (' + note + ')' : ''}`, fields })
+                .then(okk => { if (okk) closeBudgetTxModal(); });
+        }
+
+        function deleteBudgetTx() {
+            if (!budgetCanEdit()) return;
+            const yd = budgetAll[budgetYear] || {};
+            const id = document.getElementById('budgetTxId').value;
+            const t = (yd.tx || {})[id];
+            if (!t) return;
+            const line = (yd.lines || {})[t.lineId];
+            if (!confirm(`Hapus transaksi ${rupiah(t.amount)} (${formatTxDate(t.date)})?`)) return;
+            budgetWrite(db.ref(budgetPath('tx/' + id)).remove(), 'Transaksi dihapus',
+                { action: 'hapus', title: `${rupiah(t.amount)} · ${line ? line.title : ''}${t.note ? ' (' + t.note + ')' : ''}` })
+                .then(okk => { if (okk) closeBudgetTxModal(); });
+        }
+
+        // ---- Baris RAB ----
+        function openBudgetLineModal(lineId, section) {
+            if (!budgetCanEdit() || !budgetYear) return;
+            const yd = budgetAll[budgetYear] || {};
+            const l = lineId ? (yd.lines || {})[lineId] : null;
+            const sec = l ? l.section : (section || 'out');
+            document.getElementById('budgetLineId').value = l ? l.id : '';
+            document.getElementById('budgetLineSection').value = sec;
+            document.getElementById('budgetLineSection').disabled = !!l;
+            document.getElementById('budgetLineTitle').value = l ? l.title : '';
+            const isPct = !!(l && l.rule && l.rule.type === 'percent');
+            document.getElementById('budgetLineMode').value = isPct ? 'percent' : 'fixed';
+            document.getElementById('budgetLinePlan').value = l && !isPct ? (Number(l.plan) || 0).toLocaleString('id-ID') : '';
+            document.getElementById('budgetLinePct').value = isPct ? l.rule.pct : 10;
+            const ofSet = new Set(isPct ? l.rule.of || [] : []);
+            document.getElementById('budgetLinePctOf').innerHTML = budgetLinesOf(yd).filter(x => x.section === 'in' && x.kind !== 'closing')
+                .map(x => `<label class="budget-check"><input type="checkbox" value="${escapeHtml(x.id)}" ${ofSet.has(x.id) ? 'checked' : ''}> ${escapeHtml(x.title)} <small>${rupiah(x.plan)}</small></label>`).join('');
+            const linkSet = new Set((l && l.links || []).map(k => k.type + ':' + k.id));
+            const group = (type, label, list) => list.length ? `<div class="budget-link-group"><strong>${label}</strong>${list.map(it => `<label class="budget-check"><input type="checkbox" value="${type}:${Number(it.id)}" ${linkSet.has(type + ':' + it.id) ? 'checked' : ''}> ${escapeHtml(it.title)}</label>`).join('')}</div>` : '';
+            document.getElementById('budgetLineLinks').innerHTML = group('program', 'Program', programsData) + group('finance', 'Keuangan', financeData) + group('meeting', 'Rapat', meetingsData);
+            const hasTx = l && budgetTxOf(yd).some(t => t.lineId === l.id);
+            const del = document.getElementById('budgetLineDelete');
+            del.style.display = l && l.kind !== 'closing' ? '' : 'none';
+            del.disabled = !!hasTx;
+            del.title = hasTx ? 'Baris yang sudah punya transaksi tidak bisa dihapus' : '';
+            document.getElementById('budgetLineModalTitle').textContent = l ? 'Ubah Baris RAB' : 'Tambah Baris RAB';
+            toggleBudgetLineMode();
+            document.getElementById('budgetLineModal').style.display = 'flex';
+        }
+
+        function closeBudgetLineModal() { document.getElementById('budgetLineModal').style.display = 'none'; }
+
+        function toggleBudgetLineMode() {
+            const pct = document.getElementById('budgetLineMode').value === 'percent';
+            const isIn = document.getElementById('budgetLineSection').value === 'in';
+            document.getElementById('budgetLineModeRow').style.display = isIn ? 'none' : '';
+            if (isIn) document.getElementById('budgetLineMode').value = 'fixed';
+            document.getElementById('budgetLinePlanRow').style.display = pct && !isIn ? 'none' : '';
+            document.getElementById('budgetLinePctRow').style.display = pct && !isIn ? '' : 'none';
+        }
+
+        function saveBudgetLine(e) {
+            if (e) e.preventDefault();
+            if (!budgetCanEdit()) return;
+            const yd = budgetAll[budgetYear] || {};
+            const id = document.getElementById('budgetLineId').value;
+            const prev = id ? (yd.lines || {})[id] : null;
+            const section = prev ? prev.section : document.getElementById('budgetLineSection').value;
+            const title = document.getElementById('budgetLineTitle').value.replace(/\s+/g, ' ').trim().slice(0, 150);
+            if (!title) { showToast('Isi keterangan baris.', 'error'); return; }
+            const mode = section === 'in' ? 'fixed' : document.getElementById('budgetLineMode').value;
+            const rec = { ...(prev || {}), id: id || newBudgetId('l'), section, title };
+            if (!prev) rec.order = Math.max(0, ...budgetLinesOf(yd).filter(x => x.section === section && x.kind !== 'closing').map(x => x.order || 0)) + 1;
+            if (mode === 'percent') {
+                const pct = Number(String(document.getElementById('budgetLinePct').value).replace(',', '.'));
+                const of = [...document.querySelectorAll('#budgetLinePctOf input:checked')].map(x => x.value);
+                if (!(pct > 0 && pct <= 100) || !of.length) { showToast('Isi persentase dan pilih minimal satu baris penerimaan.', 'error'); return; }
+                rec.rule = { type: 'percent', pct, of };
+                rec.plan = 0;
+            } else {
+                delete rec.rule;
+                rec.plan = parseRupiah(document.getElementById('budgetLinePlan').value);
+            }
+            const links = [...document.querySelectorAll('#budgetLineLinks input:checked')].map(x => { const [type, lid] = x.value.split(':'); return { type, id: Number(lid) }; });
+            if (links.length) rec.links = links; else delete rec.links;
+            const fields = prev ? changedFields(prev, rec).map(f => ({ plan: 'rencana', rule: 'rumus %', links: 'tautan program', title: 'keterangan' }[f] || f)) : null;
+            budgetWrite(db.ref(budgetPath('lines/' + rec.id)).set(rec), prev ? 'Baris RAB diperbarui' : 'Baris RAB ditambahkan',
+                { action: prev ? 'ubah' : 'tambah', title: `RAB ${budgetYear}: ${title}`, fields })
+                .then(okk => { if (okk) closeBudgetLineModal(); });
+        }
+
+        function deleteBudgetLine() {
+            if (!budgetCanEdit()) return;
+            const yd = budgetAll[budgetYear] || {};
+            const id = document.getElementById('budgetLineId').value;
+            const l = (yd.lines || {})[id];
+            if (!l || l.kind === 'closing') return;
+            if (budgetTxOf(yd).some(t => t.lineId === id)) { showToast('Hapus dulu transaksi di baris ini.', 'error'); return; }
+            if (!confirm(`Hapus baris "${l.title}" dari RAB ${budgetYear}?`)) return;
+            const updates = { ['lines/' + id]: null };
+            // lepaskan dari rumus persentase yang memakainya
+            budgetLinesOf(yd).forEach(x => {
+                if (x.rule && (x.rule.of || []).includes(id)) updates['lines/' + x.id + '/rule/of'] = x.rule.of.filter(o => o !== id);
+            });
+            budgetWrite(db.ref('gsm_budget/' + budgetYear).update(updates), 'Baris RAB dihapus', { action: 'hapus', title: `RAB ${budgetYear}: ${l.title}` })
+                .then(okk => { if (okk) closeBudgetLineModal(); });
+        }
+
+        // ---- Import RAB dari Excel ----
+        let budgetImportDraft = null;
+
+        function triggerBudgetImport() {
+            if (!budgetCanEdit()) return;
+            const inp = document.getElementById('budgetImportFile');
+            inp.value = '';
+            inp.click();
+        }
+
+        // Baca file RAB: judul "A. PENERIMAAN"/"B. PENGELUARAN", kolom NO | KETERANGAN | RENCANA
+        function parseRabWorkbook(wb, fileName) {
+            const sheetName = wb.SheetNames.find(n => {
+                const ws = wb.Sheets[n];
+                return XLSX.utils.sheet_to_csv(ws).toUpperCase().includes('PENERIMAAN');
+            }) || wb.SheetNames[0];
+            const ws = wb.Sheets[sheetName];
+            const ref = XLSX.utils.decode_range(ws['!ref'] || 'A1:A1');
+            const cell = (r, c) => ws[XLSX.utils.encode_cell({ r, c })];
+            const text = (r, c) => { const x = cell(r, c); return x && x.v != null ? String(x.v).trim() : ''; };
+            let year = null;
+            const lines = [];
+            const rowToLine = new Map();
+            let section = null, order = 0;
+            for (let r = ref.s.r; r <= ref.e.r; r++) {
+                const rowText = [0, 1, 2].map(c => text(r, c)).join(' ').toUpperCase();
+                const ym = /TAHUN\s+(20\d{2})/.exec(rowText);
+                if (ym && !year) year = ym[1];
+                if (/PENERIMAAN|PEMASUKAN/.test(rowText) && !/TOTAL/.test(rowText) && !text(r, 2)) { section = 'in'; order = 0; continue; }
+                if (/PENGELUARAN/.test(rowText) && !/TOTAL/.test(rowText) && !text(r, 2)) { section = 'out'; order = 0; continue; }
+                if (!section) continue;
+                const no = text(r, 0), title = text(r, 1).replace(/\s+/g, ' ');
+                if (!title || /^KETERANGAN$/i.test(title) || /^TOTAL/i.test(title)) continue;
+                if (no && !/^\d+\.?$/.test(no)) continue;
+                const c = cell(r, 2);
+                const line = { id: null, section, order: ++order, title, plan: c && typeof c.v === 'number' ? Math.round(c.v) : 0 };
+                if (/saldo\s+(31\s+desember|akhir)/i.test(title)) line.kind = 'closing';
+                else if (/saldo\s+awal/i.test(title)) line.kind = 'opening';
+                // =SUM(C6:C10)*10%  → 10% dari baris 6–10
+                const f = c && c.f ? String(c.f).replace(/\$/g, '') : '';
+                const fm = /SUM\(\s*C(\d+)\s*:\s*C(\d+)\s*\)\s*\*\s*(\d+(?:[.,]\d+)?)\s*%/i.exec(f);
+                if (fm && section === 'out') line.ruleRows = { from: +fm[1], to: +fm[2], pct: Number(fm[3].replace(',', '.')) };
+                lines.push(line);
+                rowToLine.set(r + 1, line);
+            }
+            if (!year) { const m = /(20\d{2})/.exec(fileName || ''); year = m ? m[1] : String(getDisplayYear() || new Date().getFullYear()); }
+            return { year, lines, rowToLine, sheetName };
+        }
+
+        function handleBudgetImportFile(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array', cellFormula: true });
+                    const parsed = parseRabWorkbook(wb, file.name);
+                    if (!parsed.lines.length) { showToast('Tidak menemukan baris RAB. Pastikan ada judul "A. PENERIMAAN" dan "B. PENGELUARAN" dengan kolom NO, KETERANGAN, RENCANA.', 'error'); return; }
+                    budgetImportDraft = parsed;
+                    showBudgetImportPreview();
+                } catch (err) {
+                    showToast('File tidak bisa dibaca: ' + ((err && err.message) || err), 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function showBudgetImportPreview() {
+            const d = budgetImportDraft;
+            if (!d) return;
+            document.getElementById('budgetImportYear').value = d.year;
+            const sum = sec => d.lines.filter(l => l.section === sec && l.kind !== 'closing' && !l.ruleRows).reduce((s, l) => s + l.plan, 0);
+            const rows = d.lines.map(l => {
+                let planTxt = rupiah(l.plan);
+                if (l.kind === 'closing') planTxt = 'otomatis';
+                if (l.ruleRows) {
+                    const src = [];
+                    for (let r = l.ruleRows.from; r <= l.ruleRows.to; r++) if (d.rowToLine.get(r)) src.push(d.rowToLine.get(r).title);
+                    planTxt = `${l.ruleRows.pct}% dari ${src.length} baris`;
+                }
+                return `<tr><td>${l.section === 'in' ? 'A' : 'B'}${l.order}</td><td>${escapeHtml(l.title)}</td><td class="num">${escapeHtml(planTxt)}</td></tr>`;
+            }).join('');
+            document.getElementById('budgetImportPreview').innerHTML = `
+                <p>${d.lines.filter(l => l.section === 'in').length} baris penerimaan (rencana ${rupiah(sum('in'))}) dan ${d.lines.filter(l => l.section === 'out').length} baris pengeluaran dari sheet <strong>${escapeHtml(d.sheetName)}</strong>.</p>
+                <div class="budget-table-wrap" style="max-height: 300px;"><table class="budget-table compact"><tbody>${rows}</tbody></table></div>`;
+            const exists = budgetAll[d.year] && Object.keys(budgetAll[d.year].lines || {}).length;
+            document.getElementById('budgetImportWarn').textContent = exists
+                ? `RAB ${d.year} sudah ada. Rencana baris dengan keterangan yang sama akan diperbarui, baris baru ditambahkan; transaksi tidak berubah.`
+                : '';
+            document.getElementById('budgetImportModal').style.display = 'flex';
+        }
+
+        function closeBudgetImportModal() {
+            document.getElementById('budgetImportModal').style.display = 'none';
+            budgetImportDraft = null;
+        }
+
+        function commitBudgetImport() {
+            if (!budgetCanEdit() || !budgetImportDraft) return;
+            const d = budgetImportDraft;
+            const year = String(document.getElementById('budgetImportYear').value || '').trim();
+            if (!/^20\d{2}$/.test(year)) { showToast('Isi tahun RAB (mis. 2027).', 'error'); return; }
+            const existing = (budgetAll[year] && budgetAll[year].lines) || {};
+            const norm = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+            const byTitle = new Map(Object.values(existing).map(l => [l.section + '|' + norm(l.title), l]));
+            d.lines.forEach(l => {
+                const old = byTitle.get(l.section + '|' + norm(l.title)) || (l.kind === 'closing' && Object.values(existing).find(x => x.kind === 'closing'));
+                l.id = old ? old.id : newBudgetId('l');
+                if (old && old.links) l.links = old.links;
+                if (old && old.rule) l.keepRule = old.rule;   // rumus yang sudah disesuaikan di aplikasi dipertahankan
+            });
+            const out = {};
+            d.lines.forEach(l => {
+                const rec = { id: l.id, section: l.section, order: l.order, title: l.title, plan: l.kind === 'closing' || l.ruleRows ? 0 : l.plan };
+                if (l.kind) rec.kind = l.kind;
+                if (l.links) rec.links = l.links;
+                if (l.keepRule) {
+                    rec.rule = l.keepRule;
+                    rec.plan = 0;
+                } else if (l.ruleRows) {
+                    const of = [];
+                    for (let r = l.ruleRows.from; r <= l.ruleRows.to; r++) { const src = d.rowToLine.get(r); if (src && src.section === 'in') of.push(src.id); }
+                    rec.rule = { type: 'percent', pct: l.ruleRows.pct, of };
+                }
+                out[l.id] = rec;
+            });
+            // Baris lama yang tidak ada di file tetap disimpan (bisa saja sudah punya transaksi)
+            Object.values(existing).forEach(l => { if (!out[l.id]) out[l.id] = l; });
+            const updates = { lines: out, 'meta/importedAt': new Date().toISOString(), 'meta/importedBy': currentUserName() };
+            budgetWrite(db.ref('gsm_budget/' + year).update(updates), `RAB ${year} berhasil di-import`,
+                { action: Object.keys(existing).length ? 'ubah' : 'tambah', title: `RAB ${year} di-import dari Excel (${d.lines.length} baris)` })
+                .then(okk => {
+                    if (!okk) return;
+                    budgetYear = year;
+                    closeBudgetImportModal();
+                    renderBudget();
+                });
+        }
+
+        // ---- Laporan Excel (format seperti RAB yang biasa dipakai) ----
+        function downloadBudgetReport() {
+            if (!budgetYear) return;
+            const c = budgetCalc(budgetAll[budgetYear]);
+            const aoa = [['SEKSI SEKOLAH MINGGU GKPS RESORT TANGERANG'], [`TAHUN ${budgetYear}`], [`Laporan per ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`]];
+            const formulas = [];   // [row, col, formula]
+            const block = (sec, title) => {
+                aoa.push([]);
+                aoa.push([title]);
+                aoa.push(['NO.', 'KETERANGAN', 'RENCANA', 'REALISASI', 'PERSENTASE']);
+                const first = aoa.length + 1;
+                const rowOf = new Map();
+                c.lines.filter(l => l.section === sec).forEach((l, i) => {
+                    aoa.push([l.kind === 'closing' ? '' : i + 1, l.title, c.plan.get(l.id) || 0, c.actual.get(l.id) || 0, null]);
+                    rowOf.set(l.id, aoa.length);
+                    formulas.push([aoa.length, 4, `IF(C${aoa.length}=0,0,D${aoa.length}/C${aoa.length})`]);
+                });
+                const last = aoa.length;
+                aoa.push(['', `TOTAL ${sec === 'in' ? 'PENERIMAAN' : 'PENGELUARAN'}`, null, null, null]);
+                const tr = aoa.length;
+                formulas.push([tr, 2, `SUM(C${first}:C${last})`], [tr, 3, `SUM(D${first}:D${last})`], [tr, 4, `IF(C${tr}=0,0,D${tr}/C${tr})`]);
+                return { rowOf, totalRow: tr };
+            };
+            const A = block('in', 'A. PENERIMAAN');
+            const B = block('out', 'B. PENGELUARAN');
+            // Rumus agar laporan tetap hidup bila angka diubah di Excel
+            c.lines.forEach(l => {
+                if (l.rule && l.rule.type === 'percent') {
+                    const refs = (l.rule.of || []).map(id => A.rowOf.get(id)).filter(Boolean).map(r => `C${r}`);
+                    if (refs.length) formulas.push([B.rowOf.get(l.id), 2, `ROUND((${refs.join('+')})*${l.rule.pct}%,0)`]);
+                }
+                if (l.kind === 'closing') {
+                    const r = B.rowOf.get(l.id);
+                    const others = [...B.rowOf.entries()].filter(([id]) => id !== l.id).map(([, rr]) => rr);
+                    const sumOf = col => others.length ? others.map(rr => `${col}${rr}`).join('+') : '0';
+                    formulas.push([r, 2, `C${A.totalRow}-(${sumOf('C')})`], [r, 3, `D${A.totalRow}-(${sumOf('D')})`]);
+                }
+            });
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            formulas.forEach(([r, col, f]) => {
+                const addr = XLSX.utils.encode_cell({ r: r - 1, c: col });
+                const prev = ws[addr];
+                ws[addr] = { t: 'n', f, v: prev && typeof prev.v === 'number' ? prev.v : 0, z: col === 4 ? '0%' : '#,##0' };
+            });
+            for (let r = 1; r <= aoa.length; r++) ['C', 'D'].forEach(col => { const x = ws[col + r]; if (x && x.t === 'n' && !x.z) x.z = '#,##0'; });
+            ws['!cols'] = [{ wch: 6 }, { wch: 52 }, { wch: 16 }, { wch: 16 }, { wch: 12 }];
+            ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 4 } }, { s: { r: 1, c: 0 }, e: { r: 1, c: 4 } }];
+            let run = 0;
+            const ledger = [['TANGGAL', 'BARIS RAB', 'KETERANGAN', 'MASUK', 'KELUAR', 'SALDO', 'DICATAT OLEH']];
+            c.tx.forEach(t => {
+                const l = c.byId.get(t.lineId);
+                const isIn = l ? l.section === 'in' : true;
+                run += isIn ? Number(t.amount) : -Number(t.amount);
+                ledger.push([t.date, l ? l.title : '', t.note || '', isIn ? Number(t.amount) : null, isIn ? null : Number(t.amount), run, t.by || '']);
+            });
+            const ws2 = XLSX.utils.aoa_to_sheet(ledger);
+            ws2['!cols'] = [{ wch: 12 }, { wch: 40 }, { wch: 36 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 18 }];
+            for (let r = 2; r <= ledger.length; r++) ['D', 'E', 'F'].forEach(col => { const x = ws2[col + r]; if (x && x.t === 'n') x.z = '#,##0'; });
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, `RAB ${budgetYear}`);
+            XLSX.utils.book_append_sheet(wb, ws2, 'Buku Kas');
+            XLSX.writeFile(wb, `Laporan_RAB_${budgetYear}_GSM_Resort_Tangerang.xlsx`);
+            showToast('Laporan Excel diunduh', 'success');
+        }
+
+        // Ringkasan anggaran untuk jendela detail Program/Keuangan/Rapat (hanya pengurus)
+        function budgetForItem(type, id) {
+            if (!currentUserRole || !budgetYear || !budgetAll[budgetYear]) return null;
+            const c = budgetCalc(budgetAll[budgetYear]);
+            const ls = c.lines.filter(l => (l.links || []).some(k => k.type === type && Number(k.id) === Number(id)));
+            if (!ls.length) return null;
+            return ls.map(l => ({ title: l.title, section: l.section, plan: c.plan.get(l.id) || 0, actual: c.actual.get(l.id) || 0 }));
         }
 
         // ==================== KALENDER ====================
