@@ -5587,6 +5587,10 @@
             const timelinessRate = calculateTimelinessRate();
             const avgParticipants = calculateAvgParticipants();
             const avgQuality = calculateAvgQuality();
+            const started = startedPrograms();
+            const noData = 'Belum ada program yang berjalan';
+            const partPct = avgParticipants === null ? 0 : Math.min(avgParticipants / kpiSettings.targetParticipation * 100, 100);
+            const qualPct = avgQuality === null ? 0 : (avgQuality / 10) * 100;
             
             container.innerHTML = `
                 <div class="kpi-card">
@@ -5610,14 +5614,14 @@
                         <h3>Ketepatan Waktu</h3>
                         <div class="kpi-icon"><i class="fas fa-clock"></i></div>
                     </div>
-                    <div class="kpi-value">${timelinessRate}%</div>
-                    <div class="kpi-label">dari target ${kpiSettings.targetTimeliness}%</div>
+                    <div class="kpi-value">${timelinessRate === null ? '–' : timelinessRate + '%'}</div>
+                    <div class="kpi-label">${timelinessRate === null ? noData : 'dari target ' + kpiSettings.targetTimeliness + '%'}</div>
                     <div class="kpi-progress">
-                        <div class="kpi-progress-bar ${getProgressClass(timelinessRate)}" style="width: ${timelinessRate}%"></div>
+                        <div class="kpi-progress-bar ${getProgressClass(timelinessRate || 0)}" style="width: ${timelinessRate || 0}%"></div>
                     </div>
                     <div class="kpi-target">
                         <span>Tepat Waktu</span>
-                        <span>${programsData.filter(p => p.kpi?.status !== 'delayed').length}/${programsData.length}</span>
+                        <span>${started.filter(p => p.kpi.status !== 'delayed').length}/${started.length} program berjalan</span>
                     </div>
                 </div>
 
@@ -5626,14 +5630,14 @@
                         <h3>Partisipasi Rata-rata</h3>
                         <div class="kpi-icon"><i class="fas fa-users"></i></div>
                     </div>
-                    <div class="kpi-value">${avgParticipants}</div>
-                    <div class="kpi-label">dari target ${kpiSettings.targetParticipation} peserta</div>
+                    <div class="kpi-value">${avgParticipants === null ? '–' : avgParticipants}</div>
+                    <div class="kpi-label">${avgParticipants === null ? noData : 'dari target ' + kpiSettings.targetParticipation + ' peserta'}</div>
                     <div class="kpi-progress">
-                        <div class="kpi-progress-bar ${getProgressClass(Math.min(avgParticipants / kpiSettings.targetParticipation * 100, 100))}" style="width: ${Math.min(avgParticipants / kpiSettings.targetParticipation * 100, 100)}%"></div>
+                        <div class="kpi-progress-bar ${getProgressClass(partPct)}" style="width: ${partPct}%"></div>
                     </div>
                     <div class="kpi-target">
                         <span>Total Peserta</span>
-                        <span>${programsData.reduce((sum, p) => sum + (p.kpi?.participants || 0), 0)}</span>
+                        <span>${started.reduce((sum, p) => sum + (Number(p.kpi.participants) || 0), 0)}</span>
                     </div>
                 </div>
 
@@ -5642,14 +5646,14 @@
                         <h3>Kualitas Rata-rata</h3>
                         <div class="kpi-icon"><i class="fas fa-star"></i></div>
                     </div>
-                    <div class="kpi-value">${avgQuality}/10</div>
-                    <div class="kpi-label">dari target ${kpiSettings.targetQuality}/10</div>
+                    <div class="kpi-value">${avgQuality === null ? '–' : avgQuality + '/10'}</div>
+                    <div class="kpi-label">${avgQuality === null ? noData : 'dari target ' + kpiSettings.targetQuality + '/10'}</div>
                     <div class="kpi-progress">
-                        <div class="kpi-progress-bar ${getProgressClass((avgQuality / 10) * 100)}" style="width: ${(avgQuality / 10) * 100}%"></div>
+                        <div class="kpi-progress-bar ${getProgressClass(qualPct)}" style="width: ${qualPct}%"></div>
                     </div>
                     <div class="kpi-target">
                         <span>Skor Kualitas</span>
-                        <span>${avgQuality >= kpiSettings.targetQuality ? '✓' : '✗'} Target</span>
+                        <span>${avgQuality === null ? '–' : (avgQuality >= kpiSettings.targetQuality ? '✓' : '✗') + ' Target'}</span>
                     </div>
                 </div>
             `;
@@ -5666,21 +5670,30 @@
             return programsData.length > 0 ? Math.round((completed / programsData.length) * 100) : 0;
         }
 
+        // Program yang sudah dimulai (Sedang Berjalan, Selesai, atau Terlambat).
+        // Program "Belum Dimulai" tidak ikut dihitung, walaupun kolom peserta/kualitasnya pernah terisi.
+        function startedPrograms() {
+            return programsData.filter(p => p.kpi && ['in-progress', 'completed', 'delayed'].includes(p.kpi.status));
+        }
+
+        // Ketepatan waktu: dari program yang sudah dimulai, berapa yang tidak terlambat. null = belum ada data
         function calculateTimelinessRate() {
-            const onTime = programsData.filter(p => p.kpi?.status !== 'delayed').length;
-            return programsData.length > 0 ? Math.round((onTime / programsData.length) * 100) : 0;
+            const started = startedPrograms();
+            if (!started.length) return null;
+            const onTime = started.filter(p => p.kpi.status !== 'delayed').length;
+            return Math.round((onTime / started.length) * 100);
         }
 
         function calculateAvgParticipants() {
-            const total = programsData.reduce((sum, p) => sum + (p.kpi?.participants || 0), 0);
-            const active = programsData.filter(p => p.kpi?.participants > 0).length;
-            return active > 0 ? Math.round(total / active) : 0;
+            const rows = startedPrograms().filter(p => Number(p.kpi.participants) > 0);
+            if (!rows.length) return null;
+            return Math.round(rows.reduce((sum, p) => sum + Number(p.kpi.participants), 0) / rows.length);
         }
 
         function calculateAvgQuality() {
-            const total = programsData.reduce((sum, p) => sum + (p.kpi?.quality || 0), 0);
-            const rated = programsData.filter(p => p.kpi?.quality > 0).length;
-            return rated > 0 ? (total / rated).toFixed(1) : 0;
+            const rows = startedPrograms().filter(p => Number(p.kpi.quality) > 0);
+            if (!rows.length) return null;
+            return (rows.reduce((sum, p) => sum + Number(p.kpi.quality), 0) / rows.length).toFixed(1);
         }
 
         function renderKpiChart() {
@@ -5862,9 +5875,9 @@
                 [],
                 ["KINERJA KESELURUHAN", "NILAI"],
                 ["Penyelesaian Program (%)", calculateCompletionRate() + "%"],
-                ["Ketepatan Waktu (%)", calculateTimelinessRate() + "%"],
-                ["Rata-rata Partisipasi (Orang)", calculateAvgParticipants()],
-                ["Rata-rata Kualitas (1-10)", calculateAvgQuality()],
+                ["Ketepatan Waktu (%)", calculateTimelinessRate() === null ? "-" : calculateTimelinessRate() + "%"],
+                ["Rata-rata Partisipasi (Orang)", calculateAvgParticipants() === null ? "-" : calculateAvgParticipants()],
+                ["Rata-rata Kualitas (1-10)", calculateAvgQuality() === null ? "-" : calculateAvgQuality()],
                 [],
                 ["PROGRESS PER KATEGORI", "NILAI (%)"]
             ];
