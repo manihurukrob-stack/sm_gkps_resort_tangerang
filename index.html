@@ -5588,7 +5588,6 @@
             const avgParticipants = calculateAvgParticipants();
             const avgQuality = calculateAvgQuality();
             const started = startedPrograms();
-            const noData = 'Belum ada program yang berjalan';
             const partPct = avgParticipants === null ? 0 : Math.min(avgParticipants / kpiSettings.targetParticipation * 100, 100);
             const qualPct = avgQuality === null ? 0 : (avgQuality / 10) * 100;
             
@@ -5614,8 +5613,8 @@
                         <h3>Ketepatan Waktu</h3>
                         <div class="kpi-icon"><i class="fas fa-clock"></i></div>
                     </div>
-                    <div class="kpi-value">${timelinessRate === null ? '–' : timelinessRate + '%'}</div>
-                    <div class="kpi-label">${timelinessRate === null ? noData : 'dari target ' + kpiSettings.targetTimeliness + '%'}</div>
+                    <div class="kpi-value">${timelinessRate || 0}%</div>
+                    <div class="kpi-label">dari target ${kpiSettings.targetTimeliness}%</div>
                     <div class="kpi-progress">
                         <div class="kpi-progress-bar ${getProgressClass(timelinessRate || 0)}" style="width: ${timelinessRate || 0}%"></div>
                     </div>
@@ -5630,8 +5629,8 @@
                         <h3>Partisipasi Rata-rata</h3>
                         <div class="kpi-icon"><i class="fas fa-users"></i></div>
                     </div>
-                    <div class="kpi-value">${avgParticipants === null ? '–' : avgParticipants}</div>
-                    <div class="kpi-label">${avgParticipants === null ? noData : 'dari target ' + kpiSettings.targetParticipation + ' peserta'}</div>
+                    <div class="kpi-value">${avgParticipants || 0}</div>
+                    <div class="kpi-label">dari target ${kpiSettings.targetParticipation} peserta</div>
                     <div class="kpi-progress">
                         <div class="kpi-progress-bar ${getProgressClass(partPct)}" style="width: ${partPct}%"></div>
                     </div>
@@ -5646,14 +5645,14 @@
                         <h3>Kualitas Rata-rata</h3>
                         <div class="kpi-icon"><i class="fas fa-star"></i></div>
                     </div>
-                    <div class="kpi-value">${avgQuality === null ? '–' : avgQuality + '/10'}</div>
-                    <div class="kpi-label">${avgQuality === null ? noData : 'dari target ' + kpiSettings.targetQuality + '/10'}</div>
+                    <div class="kpi-value">${avgQuality || 0}/10</div>
+                    <div class="kpi-label">dari target ${kpiSettings.targetQuality}/10</div>
                     <div class="kpi-progress">
                         <div class="kpi-progress-bar ${getProgressClass(qualPct)}" style="width: ${qualPct}%"></div>
                     </div>
                     <div class="kpi-target">
                         <span>Skor Kualitas</span>
-                        <span>${avgQuality === null ? '–' : (avgQuality >= kpiSettings.targetQuality ? '✓' : '✗') + ' Target'}</span>
+                        <span>${(avgQuality || 0) >= kpiSettings.targetQuality ? '✓' : '✗'} Target</span>
                     </div>
                 </div>
             `;
@@ -5875,9 +5874,9 @@
                 [],
                 ["KINERJA KESELURUHAN", "NILAI"],
                 ["Penyelesaian Program (%)", calculateCompletionRate() + "%"],
-                ["Ketepatan Waktu (%)", calculateTimelinessRate() === null ? "-" : calculateTimelinessRate() + "%"],
-                ["Rata-rata Partisipasi (Orang)", calculateAvgParticipants() === null ? "-" : calculateAvgParticipants()],
-                ["Rata-rata Kualitas (1-10)", calculateAvgQuality() === null ? "-" : calculateAvgQuality()],
+                ["Ketepatan Waktu (%)", (calculateTimelinessRate() || 0) + "%"],
+                ["Rata-rata Partisipasi (Orang)", calculateAvgParticipants() || 0],
+                ["Rata-rata Kualitas (1-10)", calculateAvgQuality() || 0],
                 [],
                 ["PROGRESS PER KATEGORI", "NILAI (%)"]
             ];
