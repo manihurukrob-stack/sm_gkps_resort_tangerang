@@ -1947,6 +1947,35 @@
             cursor: not-allowed;
         }
 
+        /* ===== Pengingat WhatsApp & Kegiatan Terdekat ===== */
+        .wa-btn { display: inline-flex; align-items: center; gap: 6px; border: none; background: #25D366; color: white; border-radius: 8px; padding: 8px 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .wa-btn:hover { background: #1ebe5b; }
+        .wa-btn.small { padding: 5px 10px; font-size: 0.78rem; }
+        .cal-actions .wa-btn { background: #25D366; color: white; border: none; }
+        .wa-send { background: #25D366; color: white; }
+        .wa-send:hover { background: #1ebe5b; }
+        .wa-hint { font-size: 0.82rem; color: var(--text-light); margin-bottom: 10px; }
+        .wa-message { width: 100%; font-family: inherit; font-size: 0.88rem; line-height: 1.45; border: 1px solid #d1d5db; border-radius: 10px; padding: 12px; resize: vertical; background: #f0fdf4; }
+        .upcoming-box { margin: 10px 0 30px; }
+        .upcoming-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+        .upcoming-head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .upcoming-list { display: flex; flex-direction: column; gap: 10px; }
+        .upcoming-item { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; background: white; border-radius: 12px; padding: 10px 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); border-left: 5px solid var(--ev, #64748b); }
+        .upcoming-item.soon { box-shadow: 0 0 0 2px var(--accent), 0 1px 4px rgba(0,0,0,0.07); }
+        .upcoming-date { text-align: center; line-height: 1.1; }
+        .upcoming-date .d { display: block; font-size: 1.6rem; font-weight: 700; color: var(--primary); }
+        .upcoming-date .m { font-size: 0.72rem; color: var(--text-light); text-transform: uppercase; }
+        .upcoming-title { border: none; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--text); text-align: left; cursor: pointer; font-size: 0.98rem; }
+        .upcoming-title:hover { text-decoration: underline; }
+        .upcoming-meta { font-size: 0.8rem; color: var(--text-light); margin-top: 3px; }
+        .upcoming-meta strong { color: var(--text); font-weight: 600; }
+        .upcoming-empty { background: white; border-radius: 12px; padding: 18px; color: var(--text-light); text-align: center; font-size: 0.9rem; }
+        @media (max-width: 768px) {
+            .upcoming-item { grid-template-columns: 52px 1fr; }
+            .upcoming-actions { grid-column: 2; }
+            .upcoming-date .d { font-size: 1.35rem; }
+        }
+
         /* ===== Anggaran ===== */
         .budget-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
         .budget-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -2891,6 +2920,17 @@
                 </div>
             </div>
 
+            <div class="upcoming-box">
+                <div class="upcoming-head">
+                    <h2 class="section-title" style="margin-bottom: 0;"><i class="fas fa-bell"></i> Kegiatan Terdekat</h2>
+                    <div class="upcoming-head-actions">
+                        <button type="button" class="wa-btn" onclick="openWaDigest(30)"><i class="fab fa-whatsapp"></i> Kirim agenda 30 hari</button>
+                        <button type="button" class="cal-today-btn" onclick="showView('calendar')"><i class="fas fa-calendar-days"></i> Kalender</button>
+                    </div>
+                </div>
+                <div id="upcomingList" class="upcoming-list"><div class="upcoming-empty">Memuat…</div></div>
+            </div>
+
             <h2 class="section-title" id="featuredTitle">Program Unggulan</h2>
             <div class="program-grid" id="featuredPrograms"></div>
         </div>
@@ -3615,6 +3655,24 @@
         </div>
     </div>
 
+    <div class="modal" id="waModal">
+        <div class="modal-content" style="max-width: 540px;">
+            <div class="modal-header">
+                <span class="modal-close" onclick="closeWaModal()">&times;</span>
+                <h2><i class="fab fa-whatsapp"></i> <span id="waModalTitle">Pengingat WhatsApp</span></h2>
+            </div>
+            <div class="modal-body">
+                <p class="wa-hint">Pesan bisa diubah dulu. <strong>Buka WhatsApp</strong> akan meminta Anda memilih grup atau kontak tujuan. Di komputer, <strong>Salin pesan</strong> lalu tempel di grup juga bisa.</p>
+                <textarea id="waMessage" class="wa-message" rows="12" aria-label="Isi pesan WhatsApp"></textarea>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeWaModal()">Batal</button>
+                    <button type="button" class="btn btn-secondary" onclick="copyWaMessage()"><i class="fas fa-copy"></i> Salin pesan</button>
+                    <button type="button" class="btn wa-send" onclick="sendWaMessage()"><i class="fab fa-whatsapp"></i> Buka WhatsApp</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="modal" id="budgetTxModal">
         <div class="modal-content" style="max-width: 500px;">
             <div class="modal-header">
@@ -4268,6 +4326,7 @@
             updatePeriodLabels();
             updateStats();
             renderFeaturedPrograms();
+            renderUpcoming();
             if (document.getElementById('calendar') && document.getElementById('calendar').classList.contains('active')) renderCalendar();
             
             const activeFilterBtn = document.querySelector('.filter-btn.active');
@@ -8376,6 +8435,166 @@
             return ls.map(l => ({ title: l.title, section: l.section, plan: c.plan.get(l.id) || 0, actual: c.actual.get(l.id) || 0 }));
         }
 
+        // ==================== PENGINGAT WHATSAPP ====================
+        // Gratis: membuka WhatsApp dengan pesan yang sudah terisi (wa.me). Pengurus tinggal
+        // memilih grup/kontak lalu menekan kirim. Pesan bisa diubah atau disalin dulu.
+        const WA_ORG = 'Seksi Sekolah Minggu GKPS Resort Tangerang';
+
+        function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+
+        function daysUntil(d) {
+            return Math.round((startOfDay(d) - startOfDay(new Date())) / 864e5);
+        }
+
+        function relDayText(d) {
+            const n = daysUntil(d);
+            if (n === 0) return 'hari ini';
+            if (n === 1) return 'besok';
+            if (n === 2) return 'lusa';
+            if (n > 0) return `${n} hari lagi`;
+            return `${-n} hari lalu`;
+        }
+
+        // Kegiatan bertanggal pasti yang belum lewat (yang sedang berlangsung ikut), urut tanggal
+        function upcomingEvents(limit, withinDays) {
+            if (!dataLoaded) return [];
+            const today = startOfDay(new Date());
+            const until = withinDays ? new Date(today.getFullYear(), today.getMonth(), today.getDate() + withinDays) : null;
+            const seen = new Set();
+            return buildCalendarData().dated
+                .filter(e => e.precision === 'day' && e.type !== 'notulen' && e.end >= today && (!until || e.start <= until))
+                .filter(e => {
+                    // Program & Keuangan dengan judul dan tanggal sama (mis. Pesta Sekolah Minggu) cukup sekali
+                    const k = e.title.toLowerCase().trim() + '|' + isoDay(e.start);
+                    if (seen.has(k)) return false;
+                    seen.add(k); return true;
+                })
+                .slice(0, limit || 100);
+        }
+
+        function waDateText(e) {
+            const opt = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+            const s = e.start.toLocaleDateString('id-ID', opt);
+            if (isoDay(e.start) === isoDay(e.end)) return s;
+            return `${s} s.d. ${e.end.toLocaleDateString('id-ID', opt)}`;
+        }
+
+        function waItemNote(e) {
+            const list = e.type === 'program' ? programsData : e.type === 'finance' ? financeData : e.type === 'meeting' ? meetingsData : [];
+            const it = list.find(x => x.id === Number(e.id));
+            if (!it) return '';
+            const parts = [];
+            if (e.type === 'program' && it.method) parts.push(it.method);
+            const txt = (e.type === 'program' ? it.date : it.execution) || '';
+            // baris pelaksanaan selain tanggal (mis. "Pengkotbah di Kebaktian Umum: …")
+            String(txt).split('\n').slice(1).map(x => x.trim()).filter(Boolean).forEach(x => parts.push(x));
+            return parts.join(' · ').slice(0, 220);
+        }
+
+        function appLink() {
+            return location.origin && location.origin !== 'null' ? location.origin + location.pathname : '';
+        }
+
+        function buildWaMessage(e) {
+            const lines = [`*Pengingat Kegiatan ${WA_ORG}*`, '', `📌 *${e.title}*`, `🗓️ ${waDateText(e)} (${relDayText(e.start)})`];
+            if (e.location) lines.push(`📍 ${e.location}`);
+            const note = waItemNote(e);
+            if (note) lines.push(`📝 ${note}`);
+            lines.push('', 'Mohon kehadiran dan dukungan doanya. Tuhan memberkati 🙏', `— Pengurus ${WA_ORG}`);
+            const link = appLink();
+            if (link) lines.push(link);
+            return lines.join('\n');
+        }
+
+        function buildWaDigest(days) {
+            const evs = upcomingEvents(30, days);
+            const lines = [`*Agenda ${days} Hari ke Depan*`, `_${WA_ORG}_`, ''];
+            if (!evs.length) lines.push('Belum ada kegiatan bertanggal dalam periode ini.');
+            evs.forEach((e, i) => {
+                const when = e.start.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' }) + (isoDay(e.start) !== isoDay(e.end) ? '–' + e.end.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : '');
+                lines.push(`${i + 1}. *${when}* — ${e.title}${e.location ? ' (' + e.location + ')' : ''}`);
+            });
+            const rec = buildCalendarData().recurring.filter(r => r.type === 'program');
+            if (rec.length) {
+                lines.push('', '*Kegiatan rutin:*');
+                rec.slice(0, 6).forEach(r => lines.push(`• ${r.title} — ${r.rule}`));
+            }
+            lines.push('', 'Tuhan memberkati 🙏', `— Pengurus ${WA_ORG}`);
+            const link = appLink();
+            if (link) lines.push(link);
+            return lines.join('\n');
+        }
+
+        function findCalEvent(type, id, startIso) {
+            return buildCalendarData().dated.find(e => e.type === type && Number(e.id) === Number(id) && (!startIso || isoDay(e.start) === startIso));
+        }
+
+        function openWaReminder(type, id, startIso) {
+            const e = findCalEvent(type, id, startIso);
+            if (!e) { showToast('Kegiatan tidak ditemukan.', 'error'); return; }
+            showWaModal(`Pengingat: ${e.title}`, buildWaMessage(e));
+        }
+
+        function openWaDigest(days) {
+            showWaModal(`Agenda ${days} hari ke depan`, buildWaDigest(days));
+        }
+
+        function showWaModal(title, text) {
+            document.getElementById('waModalTitle').textContent = title;
+            document.getElementById('waMessage').value = text;
+            document.getElementById('waModal').style.display = 'flex';
+        }
+
+        function closeWaModal() { document.getElementById('waModal').style.display = 'none'; }
+
+        function waShareUrl(text) {
+            return 'https://wa.me/?text=' + encodeURIComponent(text);
+        }
+
+        function sendWaMessage() {
+            const text = document.getElementById('waMessage').value.trim();
+            if (!text) { showToast('Pesan masih kosong.', 'error'); return; }
+            window.open(waShareUrl(text), '_blank', 'noopener');
+            closeWaModal();
+        }
+
+        function copyWaMessage() {
+            const box = document.getElementById('waMessage');
+            const text = box.value;
+            const done = () => showToast('Pesan disalin. Tempel di grup WhatsApp.', 'success');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done).catch(() => { box.select(); document.execCommand('copy'); done(); });
+            } else { box.select(); document.execCommand('copy'); done(); }
+        }
+
+        function waBtnHtml(e, small) {
+            return `<button type="button" class="wa-btn${small ? ' small' : ''}" onclick="event.stopPropagation(); openWaReminder('${e.type}', ${Number(e.id)}, '${isoDay(e.start)}')" title="Kirim pengingat lewat WhatsApp"><i class="fab fa-whatsapp"></i> ${small ? 'WhatsApp' : 'Kirim ke WhatsApp'}</button>`;
+        }
+
+        function renderUpcoming() {
+            const box = document.getElementById('upcomingList');
+            if (!box) return;
+            if (!dataLoaded) { box.innerHTML = '<div class="upcoming-empty">Memuat…</div>'; return; }
+            const evs = upcomingEvents(5);
+            if (!evs.length) {
+                box.innerHTML = '<div class="upcoming-empty">Belum ada kegiatan bertanggal yang akan datang. Lihat <a href="#" onclick="showView(\'calendar\'); return false;">Kalender</a> untuk kegiatan rutin.</div>';
+                return;
+            }
+            box.innerHTML = evs.map(e => {
+                const n = daysUntil(e.start);
+                const soon = n <= 3;
+                const label = CAL_TYPES[e.type].label + (e.type === 'program' && e.cat ? ' ' + e.cat : '');
+                return `<div class="upcoming-item${soon ? ' soon' : ''}" style="--ev: ${e.color}">
+                    <div class="upcoming-date"><span class="d">${e.start.getDate()}</span><span class="m">${MONTH_NAMES[e.start.getMonth()].slice(0, 3)} ${e.start.getFullYear()}</span></div>
+                    <div class="upcoming-main">
+                        <button type="button" class="upcoming-title" onclick="openCalendarItem('${e.type}', ${Number(e.id)})">${escapeHtml(e.title)}</button>
+                        <div class="upcoming-meta"><span class="cal-type">${escapeHtml(label)}</span><strong>${escapeHtml(relDayText(e.start))}</strong>${e.location ? ` · <i class="fas fa-map-marker-alt"></i> ${escapeHtml(e.location)}` : ''}</div>
+                    </div>
+                    <div class="upcoming-actions">${waBtnHtml(e, true)}</div>
+                </div>`;
+            }).join('');
+        }
+
         // ==================== KALENDER ====================
         // Tanggal dibaca dari teks yang sudah ada (mis. "23 Mei 2027", "08 – 09 Oktober 2027",
         // "Maret – April 2027"). Bila perlu, Admin/Editor bisa menetapkan tanggal pasti per kegiatan
@@ -8594,11 +8813,12 @@
             const meta = [e.location ? `<i class="fas fa-map-marker-alt"></i> ${escapeHtml(e.location)}` : '', e.part ? `jadwal ${e.part} dari ${e.partsTotal}` : ''].filter(Boolean).join(' · ');
             const gcal = !opts.rule && !opts.undated && e.precision === 'day' && e.type !== 'notulen'
                 ? `<a href="${googleCalendarUrl(e)}" target="_blank" rel="noopener" title="Tambahkan ke Google Calendar"><i class="fab fa-google"></i> Simpan ke kalender</a>` : '';
+            const waBtn = !opts.rule && !opts.undated && e.precision === 'day' && e.type !== 'notulen' && e.end >= startOfDay(new Date()) ? waBtnHtml(e, true) : '';
             const setBtn = e.type !== 'notulen' ? `<button type="button" class="cal-set" onclick="openCalDateModal('${e.type}', ${Number(e.id)})"><i class="fas fa-calendar-check"></i> Atur tanggal</button>` : '';
             return `<div class="cal-item" style="--ev: ${e.color}">
                 ${when}
                 <div class="what"><span class="cal-type">${escapeHtml(label)}</span><button type="button" class="title" ${calOpenAttr(e)}>${escapeHtml(e.title)}</button>${meta ? `<div class="meta">${meta}</div>` : ''}</div>
-                <div class="cal-actions">${gcal}${setBtn}</div>
+                <div class="cal-actions">${waBtn}${gcal}${setBtn}</div>
             </div>`;
         }
 
