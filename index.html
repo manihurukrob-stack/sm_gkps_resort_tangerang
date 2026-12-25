@@ -27,6 +27,7 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
     <style>
@@ -1947,6 +1948,8 @@
             cursor: not-allowed;
         }
 
+        .report-preview { margin: 0 0 14px 18px; font-size: 0.88rem; color: var(--text-light); line-height: 1.6; }
+
         /* ===== Pengingat WhatsApp & Kegiatan Terdekat ===== */
         .wa-btn { display: inline-flex; align-items: center; gap: 6px; border: none; background: #25D366; color: white; border-radius: 8px; padding: 8px 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
         .wa-btn:hover { background: #1ebe5b; }
@@ -3021,6 +3024,9 @@
                         <button class="btn btn-danger" onclick="exportKpiPDF()">
                             <i class="fas fa-file-pdf"></i> Export PDF
                         </button>
+                        <button class="btn btn-primary" onclick="openReportModal()">
+                            <i class="fas fa-file-contract"></i> Laporan Tahunan
+                        </button>
                     </div>
                 </div>
                 <div class="kpi-chart" id="kpiChart">
@@ -3089,6 +3095,7 @@
                     <button type="button" class="btn btn-secondary budget-edit-only" onclick="openBudgetLineModal(null, 'out')"><i class="fas fa-list"></i> Tambah baris</button>
                     <button type="button" class="btn btn-secondary budget-edit-only" onclick="triggerBudgetImport()"><i class="fas fa-file-import"></i> Import RAB Excel</button>
                     <button type="button" class="btn btn-secondary" onclick="downloadBudgetReport()"><i class="fas fa-file-excel"></i> Unduh laporan</button>
+                    <button type="button" class="btn btn-secondary" onclick="openReportModal()"><i class="fas fa-file-contract"></i> Laporan Tahunan (PDF)</button>
                     <input type="file" id="budgetImportFile" accept=".xlsx,.xls" style="display: none;" onchange="handleBudgetImportFile(this)">
                 </div>
             </div>
@@ -3649,6 +3656,36 @@
                     <div class="form-actions">
                         <button type="button" class="btn btn-secondary" onclick="closeBulkArchiveModal()">Batal</button>
                         <button type="submit" class="btn btn-primary"><i class="fas fa-box-archive"></i> Arsipkan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="reportModal">
+        <div class="modal-content" style="max-width: 480px;">
+            <div class="modal-header">
+                <span class="modal-close" onclick="closeReportModal()">&times;</span>
+                <h2><i class="fas fa-file-contract"></i> Laporan Tahunan (PDF)</h2>
+            </div>
+            <div class="modal-body">
+                <p class="wa-hint">Laporan Program Pelayanan untuk Rapat Pengurus Lengkap, lengkap dengan tanda tangan pengurus. Tahun yang sudah diarsipkan juga bisa dipilih.</p>
+                <form id="reportForm" onsubmit="generateAnnualReport(event)">
+                    <div class="form-group">
+                        <label for="reportYear">Tahun</label>
+                        <select id="reportYear" onchange="updateReportPreview()"></select>
+                    </div>
+                    <ul id="reportPreview" class="report-preview"></ul>
+                    <div class="form-group">
+                        <label>Bagian yang dimasukkan</label>
+                        <label class="budget-check"><input type="checkbox" id="reportIncPrograms" checked> Program pelayanan &amp; capaian KPI</label>
+                        <label class="budget-check"><input type="checkbox" id="reportIncFinance" checked> Kegiatan keuangan</label>
+                        <label class="budget-check"><input type="checkbox" id="reportIncMeetings" checked> Rapat &amp; notulen</label>
+                        <label class="budget-check"><input type="checkbox" id="reportIncBudget" checked onchange="this.dataset.touched = '1'"> Anggaran (rencana &amp; realisasi)</label>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeReportModal()">Batal</button>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-file-pdf"></i> Buat PDF</button>
                     </div>
                 </form>
             </div>
@@ -8433,6 +8470,257 @@
             const ls = c.lines.filter(l => (l.links || []).some(k => k.type === type && Number(k.id) === Number(id)));
             if (!ls.length) return null;
             return ls.map(l => ({ title: l.title, section: l.section, plan: c.plan.get(l.id) || 0, actual: c.actual.get(l.id) || 0 }));
+        }
+
+        // ==================== LAPORAN TAHUNAN (PDF) ====================
+        // Untuk Rapat Pengurus Lengkap: program & KPI, kegiatan keuangan, rapat & notulen, anggaran,
+        // dan tanda tangan pengurus. Tahun bisa tahun aktif atau tahun yang sudah diarsipkan.
+        const REPORT_STATUS = { 'not-started': 'Belum Dimulai', 'in-progress': 'Sedang Berjalan', 'completed': 'Selesai', 'delayed': 'Terlambat' };
+
+        function reportYears() {
+            const ys = new Set();
+            const cur = String(getDisplayYear() || '');
+            if (cur) ys.add(cur);
+            archiveData.forEach(a => { if (a && a.periodYear) ys.add(String(a.periodYear)); });
+            Object.keys(budgetAll || {}).forEach(y => { if (/^\d{4}$/.test(y)) ys.add(y); });
+            return [...ys].filter(Boolean).sort().reverse();
+        }
+
+        function reportData(year) {
+            const y = String(year);
+            const active = y === String(getDisplayYear() || '');
+            const fromArchive = type => archiveData.filter(a => a && a.type === type && String(a.periodYear) === y).map(a => a.item).filter(Boolean);
+            const programs = active ? programsData.slice() : fromArchive('program');
+            const finance = active ? financeData.slice() : fromArchive('finance');
+            const meetings = active ? meetingsData.slice() : fromArchive('meeting');
+            const notulen = notulenData.filter(n => n && String(n.date || '').startsWith(y) && (n.status === 'published' || isAdmin))
+                .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+            const budget = currentUserRole && budgetAll && budgetAll[y] ? budgetCalc(budgetAll[y]) : null;
+            return { year: y, active, programs, finance, meetings, notulen, budget };
+        }
+
+        function reportKpi(programs) {
+            const started = programs.filter(p => p.kpi && ['in-progress', 'completed', 'delayed'].includes(p.kpi.status));
+            const count = s => programs.filter(p => (p.kpi && p.kpi.status || 'not-started') === s).length;
+            const withPart = started.filter(p => Number(p.kpi.participants) > 0);
+            const withQual = started.filter(p => Number(p.kpi.quality) > 0);
+            return {
+                total: programs.length,
+                completed: count('completed'), inProgress: count('in-progress'), delayed: count('delayed'), notStarted: count('not-started'),
+                completion: programs.length ? Math.round(count('completed') / programs.length * 100) : 0,
+                timeliness: started.length ? Math.round(started.filter(p => p.kpi.status !== 'delayed').length / started.length * 100) : 0,
+                participants: withPart.reduce((s, p) => s + Number(p.kpi.participants), 0),
+                avgParticipants: withPart.length ? Math.round(withPart.reduce((s, p) => s + Number(p.kpi.participants), 0) / withPart.length) : 0,
+                avgQuality: withQual.length ? (withQual.reduce((s, p) => s + Number(p.kpi.quality), 0) / withQual.length).toFixed(1) : '0'
+            };
+        }
+
+        function openReportModal() {
+            if (!currentUserRole) { showToast('Laporan tahunan hanya untuk pengurus. Silakan login.', 'error'); return; }
+            const ys = reportYears();
+            if (!ys.length) { showToast('Belum ada data untuk dilaporkan.', 'error'); return; }
+            const sel = document.getElementById('reportYear');
+            sel.innerHTML = ys.map(y => `<option value="${y}">${y}${y === String(getDisplayYear()) ? ' (tahun aktif)' : ' (dari Arsip)'}</option>`).join('');
+            updateReportPreview();
+            document.getElementById('reportModal').style.display = 'flex';
+        }
+
+        function closeReportModal() { document.getElementById('reportModal').style.display = 'none'; }
+
+        function updateReportPreview() {
+            const d = reportData(document.getElementById('reportYear').value);
+            const budgetBox = document.getElementById('reportIncBudget');
+            budgetBox.disabled = !d.budget;
+            if (!d.budget) budgetBox.checked = false; else if (!budgetBox.dataset.touched) budgetBox.checked = true;
+            document.getElementById('reportPreview').innerHTML = `
+                <li>${d.programs.length} program</li>
+                <li>${d.finance.length} kegiatan keuangan</li>
+                <li>${d.meetings.length} rapat, ${d.notulen.length} notulen</li>
+                <li>${d.budget ? `RAB ${d.year}: ${d.budget.lines.length} baris, ${d.budget.tx.length} transaksi` : `RAB ${escapeHtml(d.year)} belum ada di aplikasi`}</li>`;
+        }
+
+        function reportSigners() {
+            return [...document.querySelectorAll('.footer-signature .signature-box')].map(b => {
+                const ps = b.querySelectorAll('p');
+                return { role: ps[0] ? ps[0].textContent.trim() : '', name: ps[1] ? ps[1].textContent.trim() : '' };
+            }).filter(s => s.name);
+        }
+
+        function generateAnnualReport(e) {
+            if (e) e.preventDefault();
+            if (!currentUserRole) return;
+            if (!window.jspdf || !window.jspdf.jsPDF) { showToast('Pustaka PDF belum termuat. Periksa koneksi internet lalu coba lagi.', 'error'); return; }
+            const year = document.getElementById('reportYear').value;
+            const inc = {
+                programs: document.getElementById('reportIncPrograms').checked,
+                finance: document.getElementById('reportIncFinance').checked,
+                meetings: document.getElementById('reportIncMeetings').checked,
+                budget: document.getElementById('reportIncBudget').checked
+            };
+            const d = reportData(year);
+            const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+            if (typeof doc.autoTable !== 'function') { showToast('Pustaka tabel PDF belum termuat. Periksa koneksi internet lalu coba lagi.', 'error'); return; }
+            const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 15;
+            const BLUE = [55, 48, 163], GREY = [107, 114, 128], INK = [31, 41, 55];
+            let y = 18;
+            const space = need => { if (y + need > H - 20) { doc.addPage(); y = 18; } };
+            const heading = (text) => {
+                space(16);
+                doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(...BLUE);
+                doc.text(text, M, y); y += 2;
+                doc.setDrawColor(...BLUE); doc.setLineWidth(0.4); doc.line(M, y, W - M, y);
+                y += 6; doc.setTextColor(...INK);
+            };
+            const para = (text, size = 10, color = INK, style = 'normal') => {
+                doc.setFont('helvetica', style); doc.setFontSize(size); doc.setTextColor(...color);
+                const lines = doc.splitTextToSize(String(text), W - 2 * M);
+                space(lines.length * size * 0.42 + 2);
+                doc.text(lines, M, y); y += lines.length * size * 0.42 + 2;
+                doc.setTextColor(...INK);
+            };
+            const table = (opts) => {
+                doc.autoTable(Object.assign({
+                    startY: y, margin: { left: M, right: M, bottom: 18 },
+                    styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 1.8, textColor: INK, lineColor: [209, 213, 219], lineWidth: 0.2, valign: 'top' },
+                    headStyles: { fillColor: [238, 242, 255], textColor: INK, fontStyle: 'bold' },
+                    theme: 'grid'
+                }, opts));
+                y = doc.lastAutoTable.finalY + 7;
+            };
+            const rp = n => rupiah(n);
+            const clean = s => String(s == null ? '' : s).replace(/[^\x09\x0A\x0D\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026]/g, '').trim();
+
+            // Sampul
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.setTextColor(...BLUE);
+            doc.text('LAPORAN PROGRAM PELAYANAN', W / 2, y, { align: 'center' }); y += 8;
+            doc.text(`TAHUN ${year}`, W / 2, y, { align: 'center' }); y += 8;
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(11.5); doc.setTextColor(...INK);
+            doc.text('Seksi Sekolah Minggu GKPS Resort Tangerang', W / 2, y, { align: 'center' }); y += 5.5;
+            const f = currentFooter();
+            doc.setFontSize(9.5); doc.setTextColor(...GREY);
+            doc.text(clean(f.periode), W / 2, y, { align: 'center' }); y += 4.5;
+            doc.text(`Disusun dari GSM Planner pada ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}${d.active ? '' : ' (data dari Arsip)'}`, W / 2, y, { align: 'center' });
+            y += 10;
+
+            // Ringkasan
+            const k = reportKpi(d.programs);
+            heading('1. Ringkasan');
+            const cats = Object.keys(CAT_NAMES).filter(c => d.programs.some(p => p.category === c));
+            table({
+                body: [
+                    ['Jumlah program', `${k.total} program (${cats.map(c => `${CAT_NAMES[c]} ${d.programs.filter(p => p.category === c).length}`).join(', ') || '-'})`],
+                    ['Status program', `Selesai ${k.completed} · Sedang berjalan ${k.inProgress} · Terlambat ${k.delayed} · Belum dimulai ${k.notStarted}`],
+                    ['Tingkat penyelesaian', `${k.completion}% (target ${kpiSettings.targetCompletion}%)`],
+                    ['Ketepatan waktu', `${k.timeliness}% (target ${kpiSettings.targetTimeliness}%)`],
+                    ['Partisipasi', `rata-rata ${k.avgParticipants} peserta per kegiatan (target ${kpiSettings.targetParticipation}), total ${k.participants} peserta`],
+                    ['Kualitas rata-rata', `${k.avgQuality}/10 (target ${kpiSettings.targetQuality}/10)`],
+                    ['Kegiatan keuangan / rapat / notulen', `${d.finance.length} / ${d.meetings.length} / ${d.notulen.length}`]
+                ].concat(d.budget && inc.budget ? [['Anggaran', `Penerimaan ${rp(d.budget.inAct)} dari rencana ${rp(d.budget.inPlan)} · Pengeluaran ${rp(d.budget.outAct)} dari rencana ${rp(d.budget.outPlan)} · Saldo kas ${rp(d.budget.cash)}`]] : []),
+                columnStyles: { 0: { cellWidth: 52, fontStyle: 'bold' } },
+                styles: { font: 'helvetica', fontSize: 9, cellPadding: 2, textColor: INK, lineColor: [209, 213, 219], lineWidth: 0.2 }
+            });
+
+            let sec = 2;
+            if (inc.programs) {
+                heading(`${sec++}. Program Pelayanan dan Capaian KPI`);
+                if (!d.programs.length) para('Tidak ada program untuk tahun ini.', 10, GREY);
+                Object.keys(CAT_NAMES).forEach(c => {
+                    const list = d.programs.filter(p => p.category === c);
+                    if (!list.length) return;
+                    space(14);
+                    doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.text(`${c}. ${CAT_NAMES[c]}`, M, y); y += 2.5;
+                    table({
+                        head: [['No', 'Program', 'Waktu & Lokasi', 'Status', 'Peserta', 'Kualitas', 'Catatan']],
+                        body: list.map((p, i) => [i + 1, clean(p.title), clean([p.date, p.location].filter(Boolean).join('\n')), REPORT_STATUS[(p.kpi && p.kpi.status) || 'not-started'],
+                            p.kpi && Number(p.kpi.participants) ? String(p.kpi.participants) : '-', p.kpi && Number(p.kpi.quality) ? `${p.kpi.quality}/10` : '-', clean(p.kpi && p.kpi.notes) || '-']),
+                        columnStyles: { 0: { cellWidth: 8, halign: 'center' }, 1: { cellWidth: 46 }, 2: { cellWidth: 42 }, 3: { cellWidth: 22 }, 4: { cellWidth: 14, halign: 'right' }, 5: { cellWidth: 15, halign: 'right' } }
+                    });
+                });
+            }
+
+            if (inc.finance) {
+                heading(`${sec++}. Kegiatan Keuangan`);
+                if (!d.finance.length) para('Tidak ada kegiatan keuangan untuk tahun ini.', 10, GREY);
+                else table({
+                    head: [['No', 'Kegiatan', 'Pelaksanaan', 'Hasil yang diharapkan']],
+                    body: d.finance.map((x, i) => [i + 1, clean(x.title), clean(x.execution) || '-', clean(x.outcome) || '-']),
+                    columnStyles: { 0: { cellWidth: 8, halign: 'center' }, 1: { cellWidth: 50 }, 2: { cellWidth: 62 } }
+                });
+            }
+
+            if (inc.meetings) {
+                heading(`${sec++}. Rapat dan Notulen`);
+                if (d.meetings.length) table({
+                    head: [['No', 'Rapat', 'Jadwal / Pelaksanaan', 'Hasil yang diharapkan']],
+                    body: d.meetings.map((x, i) => [i + 1, clean(x.title), clean(x.execution) || '-', clean(x.outcome) || '-']),
+                    columnStyles: { 0: { cellWidth: 8, halign: 'center' }, 1: { cellWidth: 56 }, 2: { cellWidth: 56 } }
+                });
+                else para('Tidak ada rapat terjadwal untuk tahun ini.', 10, GREY);
+                space(12);
+                doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.text(`Notulen rapat tahun ${year}`, M, y); y += 2.5;
+                if (d.notulen.length) table({
+                    head: [['No', 'Tanggal', 'Judul notulen']],
+                    body: d.notulen.map((n, i) => [i + 1, formatTxDate(n.date), clean(n.title)]),
+                    columnStyles: { 0: { cellWidth: 8, halign: 'center' }, 1: { cellWidth: 32 } }
+                });
+                else { y += 3; para('Belum ada notulen untuk tahun ini.', 10, GREY); }
+            }
+
+            if (inc.budget && d.budget) {
+                const b = d.budget;
+                heading(`${sec++}. Laporan Anggaran (Rencana dan Realisasi)`);
+                const rows = sec2 => {
+                    const ls = b.lines.filter(l => l.section === sec2);
+                    const normal = ls.filter(l => l.kind !== 'closing'), closing = ls.filter(l => l.kind === 'closing');
+                    return normal.map((l, i) => [i + 1, clean(l.title), rp(b.plan.get(l.id) || 0), rp(b.actual.get(l.id) || 0), pctText(b.actual.get(l.id) || 0, b.plan.get(l.id) || 0)])
+                        .concat(closing.map(l => ['', clean(l.title) + ' (otomatis)', rp(b.plan.get(l.id) || 0), rp(b.actual.get(l.id) || 0), '']));
+                };
+                const money = { 0: { cellWidth: 8, halign: 'center' }, 2: { cellWidth: 30, halign: 'right' }, 3: { cellWidth: 30, halign: 'right' }, 4: { cellWidth: 16, halign: 'right' } };
+                [['in', 'A. Penerimaan', b.inPlan, b.inAct], ['out', 'B. Pengeluaran', b.totalOutPlan, b.totalOutAct]].forEach(([s2, label, tp, ta]) => {
+                    space(14);
+                    doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.text(label, M, y); y += 2.5;
+                    table({
+                        head: [['No', 'Keterangan', 'Rencana', 'Realisasi', '%']],
+                        body: rows(s2),
+                        foot: [['', `TOTAL ${s2 === 'in' ? 'PENERIMAAN' : 'PENGELUARAN'}`, rp(tp), rp(ta), pctText(ta, tp)]],
+                        footStyles: { fillColor: [248, 250, 252], textColor: INK, fontStyle: 'bold' },
+                        columnStyles: money
+                    });
+                });
+                para(`Saldo kas per ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}: ${rp(b.cash)} (dari ${b.tx.length} transaksi tercatat).`, 10, INK, 'bold');
+            }
+
+            // Tanda tangan
+            const signers = reportSigners();
+            if (signers.length) {
+                space(48);
+                y += 4;
+                const place = clean((f.tanggal || '').split(',')[0]) || 'Tangerang';
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+                doc.text(`${place}, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`, W - M, y, { align: 'right' }); y += 5;
+                doc.text('Pengurus Seksi Sekolah Minggu GKPS Resort Tangerang', W / 2, y, { align: 'center' }); y += 8;
+                const colW = (W - 2 * M) / signers.length;
+                signers.forEach((s, i) => {
+                    const cx = M + colW * i + colW / 2;
+                    doc.setFont('helvetica', 'normal'); doc.text(clean(s.role), cx, y, { align: 'center' });
+                    doc.setFont('helvetica', 'bold'); doc.text(clean(s.name), cx, y + 24, { align: 'center' });
+                    doc.setDrawColor(...GREY); doc.setLineWidth(0.2); doc.line(cx - 25, y + 25.5, cx + 25, y + 25.5);
+                });
+                y += 30;
+            }
+
+            // Nomor halaman
+            const pages = doc.getNumberOfPages();
+            for (let i = 1; i <= pages; i++) {
+                doc.setPage(i);
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...GREY);
+                doc.text(`Laporan Program Pelayanan ${year} · Seksi Sekolah Minggu GKPS Resort Tangerang`, M, H - 9);
+                doc.text(`Halaman ${i} dari ${pages}`, W - M, H - 9, { align: 'right' });
+            }
+            doc.setProperties({ title: `Laporan Program Pelayanan ${year} - Seksi Sekolah Minggu GKPS Resort Tangerang`, author: currentUserName(), creator: 'GSM Planner' });
+            doc.save(`Laporan_Tahunan_GSM_Resort_Tangerang_${year}.pdf`);
+            closeReportModal();
+            showToast(`Laporan tahunan ${year} diunduh`, 'success');
         }
 
         // ==================== PENGINGAT WHATSAPP ====================
