@@ -3862,6 +3862,7 @@
                 <button type="button" class="btn btn-primary install-now" id="installNow" onclick="promptInstall()" style="display: none;"><i class="fas fa-download"></i> Pasang sekarang</button>
                 <p class="wa-hint">Setelah dipasang, GSM Planner terbuka seperti aplikasi biasa dari layar utama, Dock, atau menu Start, tanpa kolom alamat browser. Pembaruan masuk otomatis; bila ada versi baru, tekan <strong>Muat ulang</strong>.</p>
                 <div id="installGuides"></div>
+                <button type="button" class="btn btn-secondary" id="installMarkDone" onclick="markInstalledManually()" style="display: none; margin-top: 14px;"><i class="fas fa-check"></i> Sudah terpasang di perangkat ini, sembunyikan tombol</button>
             </div>
         </div>
     </div>
@@ -4179,7 +4180,7 @@
             </div>
         </div>
 
-        <p class="app-version">GSM Planner versi <span id="appVersion"></span> · <a href="#" onclick="reloadApp(); return false;">Periksa pembaruan</a></p>
+        <p class="app-version">GSM Planner versi <span id="appVersion"></span> · <a href="#" onclick="reloadApp(); return false;">Periksa pembaruan</a> · <a href="#" onclick="openInstallModal(); return false;">Panduan pasang aplikasi</a></p>
         <div class="admin-login-trigger" onclick="openLoginModal()" title="Login Portal">
             <i class="fas fa-lock"></i>
         </div>
@@ -8807,14 +8808,15 @@
         // Aplikasi bisa dipasang (PWA) di Android, iPhone/iPad, Huawei, Windows, Mac, dan Linux.
         // Pembaruan: setiap beberapa menit aplikasi memeriksa apakah index.html di server berubah;
         // bila ya, muncul tombol "Muat ulang". Tombol ⟳ di menu juga memuat versi terbaru kapan saja.
-        const APP_VERSION = '28 Desember 2026 (rev. 3)';
+        const APP_VERSION = '28 Desember 2026 (rev. 4)';
         // Naikkan APP_BUILD setiap kali index.html baru di-upload, dan isi WHATS_NEW dengan perubahannya.
         // Pengguna yang membuka aplikasi dengan versi baru akan melihat pemberitahuan "GSM Planner telah diperbarui".
-        const APP_BUILD = '2026-12-28-3';
+        const APP_BUILD = '2026-12-28-4';
         const WHATS_NEW = [
             'Menu <strong>Jemaat</strong>: laporan bulanan, partisipasi program, guru & anak, dan kas SM per jemaat (akun PSM Jemaat).',
             '<strong>Perbandingan antar tahun</strong> di menu KPI dan di Laporan Tahunan.',
-            'Pemberitahuan pembaruan lebih cepat: aplikasi yang sedang terbuka diberi tahu dalam ±2 menit setelah ada versi baru.'
+            'Pemberitahuan pembaruan lebih cepat: aplikasi yang sedang terbuka diberi tahu dalam ±2 menit setelah ada versi baru.',
+            'Tombol <strong>Pasang Aplikasi</strong> otomatis hilang bila GSM Planner sudah terpasang di perangkat ini.'
         ];
         let deferredInstallPrompt = null;
         let swRegistration = null;
@@ -8858,7 +8860,9 @@
             document.getElementById('installNow').style.display = canPrompt ? '' : 'none';
             document.getElementById('installStatus').innerHTML = isStandalone()
                 ? '<i class="fas fa-check-circle"></i> GSM Planner sudah terpasang dan sedang dibuka sebagai aplikasi.'
+                : appInstalledHere() ? '<i class="fas fa-check-circle"></i> GSM Planner sudah terpasang di perangkat ini. Buka dari layar utama, Dock, atau menu Start.'
                 : canPrompt ? 'Perangkat ini bisa langsung memasang GSM Planner.' : 'Ikuti langkah untuk perangkat Anda di bawah ini.';
+            document.getElementById('installMarkDone').style.display = (isStandalone() || appInstalledHere() || canPrompt) ? 'none' : '';
             const order = [p].concat(Object.keys(INSTALL_GUIDES).filter(k => k !== p));
             document.getElementById('installGuides').innerHTML = guideHtml(order[0], true) +
                 `<p class="install-other">Perangkat lain:</p>` + order.slice(1).map(k => guideHtml(k, false)).join('');
@@ -8879,9 +8883,40 @@
             updateInstallButton();
         }
 
+        // Apakah GSM Planner sudah terpasang di perangkat ini?
+        //  - sedang dibuka sebagai aplikasi (semua perangkat), atau
+        //  - pernah dibuka sebagai aplikasi / baru saja dipasang di browser ini (tanda tersimpan; Android, Windows, Mac, Linux, Huawei), atau
+        //  - Chrome/Edge melaporkan aplikasi terpasang (getInstalledRelatedApps), atau
+        //  - pengguna menandai "Sudah terpasang" (mis. iPhone/iPad: Safari tidak bisa melihat aplikasi di layar utama).
+        // Bila Chrome/Edge menawarkan pemasangan (beforeinstallprompt), berarti belum terpasang → tanda dihapus.
+        const INSTALLED_KEY = 'gsm_pwa_installed';
+        let relatedAppInstalled = false;
+        function installedFlag() { try { return localStorage.getItem(INSTALLED_KEY) === '1'; } catch (e) { return false; } }
+        function setInstalledFlag(on) { try { if (on) localStorage.setItem(INSTALLED_KEY, '1'); else localStorage.removeItem(INSTALLED_KEY); } catch (e) {} }
+        function appInstalledHere() { return isStandalone() || relatedAppInstalled || (installedFlag() && !deferredInstallPrompt); }
+
+        async function detectInstalledApp() {
+            if (isStandalone()) setInstalledFlag(true);
+            try {
+                if (navigator.getInstalledRelatedApps) {
+                    const apps = await navigator.getInstalledRelatedApps();
+                    relatedAppInstalled = !!(apps && apps.length);
+                    if (relatedAppInstalled) setInstalledFlag(true);
+                }
+            } catch (e) { /* tidak didukung */ }
+            updateInstallButton();
+        }
+
+        function markInstalledManually() {
+            setInstalledFlag(true);
+            closeInstallModal();
+            updateInstallButton();
+            showToast('Tombol "Pasang Aplikasi" disembunyikan di perangkat ini. Panduan pemasangan tetap ada lewat tautan di bagian bawah halaman.', 'success');
+        }
+
         function updateInstallButton() {
             const b = document.getElementById('installBtn');
-            if (b) b.style.display = isStandalone() ? 'none' : '';
+            if (b) b.style.display = appInstalledHere() ? 'none' : '';
             const r = document.getElementById('reloadAppBtn');
             if (r) r.classList.toggle('standalone', isStandalone());
         }
@@ -8889,10 +8924,13 @@
         window.addEventListener('beforeinstallprompt', e => {
             e.preventDefault();
             deferredInstallPrompt = e;
+            relatedAppInstalled = false;
+            setInstalledFlag(false);   // browser menawarkan pemasangan → aplikasi belum (atau sudah tidak) terpasang
             updateInstallButton();
         });
         window.addEventListener('appinstalled', () => {
             deferredInstallPrompt = null;
+            setInstalledFlag(true);
             updateInstallButton();
             showToast('GSM Planner terpasang. Buka dari layar utama atau menu aplikasi.', 'success');
         });
@@ -8999,6 +9037,8 @@
 
         function setupPwa() {
             updateInstallButton();
+            detectInstalledApp();
+            if (window.matchMedia) { try { window.matchMedia('(display-mode: standalone)').addEventListener('change', detectInstalledApp); } catch (e) {} }
             const v = document.getElementById('appVersion');
             if (v) v.textContent = APP_VERSION;
             if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
