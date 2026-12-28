@@ -8808,23 +8808,34 @@
         // Aplikasi bisa dipasang (PWA) di Android, iPhone/iPad, Huawei, Windows, Mac, dan Linux.
         // Pembaruan: setiap beberapa menit aplikasi memeriksa apakah index.html di server berubah;
         // bila ya, muncul tombol "Muat ulang". Tombol ⟳ di menu juga memuat versi terbaru kapan saja.
-        const APP_VERSION = '28 Desember 2026 (rev. 4)';
+        const APP_VERSION = '28 Desember 2026 (rev. 5)';
         // Naikkan APP_BUILD setiap kali index.html baru di-upload, dan isi WHATS_NEW dengan perubahannya.
         // Pengguna yang membuka aplikasi dengan versi baru akan melihat pemberitahuan "GSM Planner telah diperbarui".
-        const APP_BUILD = '2026-12-28-4';
+        const APP_BUILD = '2026-12-28-5';
         const WHATS_NEW = [
             'Menu <strong>Jemaat</strong>: laporan bulanan, partisipasi program, guru & anak, dan kas SM per jemaat (akun PSM Jemaat).',
             '<strong>Perbandingan antar tahun</strong> di menu KPI dan di Laporan Tahunan.',
             'Pemberitahuan pembaruan lebih cepat: aplikasi yang sedang terbuka diberi tahu dalam ±2 menit setelah ada versi baru.',
-            'Tombol <strong>Pasang Aplikasi</strong> otomatis hilang bila GSM Planner sudah terpasang di perangkat ini.'
+            'Tombol <strong>Pasang Aplikasi</strong> otomatis hilang bila GSM Planner sudah terpasang di perangkat ini (termasuk HP Huawei).'
         ];
         let deferredInstallPrompt = null;
         let swRegistration = null;
         let versionBaseline = null;
         let updateAvailable = false;
 
+        // Dibuka sebagai aplikasi terpasang? Selain display-mode standalone (Chrome, Edge, Safari),
+        // Huawei Browser/HarmonyOS kadang memakai mode lain atau tidak melaporkannya. Ikon aplikasi selalu membuka
+        // alamat start_url "/?source=app" dari manifest, jadi itu juga dipakai sebagai tanda (diingat selama sesi).
+        const LAUNCHED_AS_APP = (() => {
+            try {
+                if (new URLSearchParams(location.search).get('source') === 'app') sessionStorage.setItem('gsm_launch_app', '1');
+                return sessionStorage.getItem('gsm_launch_app') === '1';
+            } catch (e) { return new URLSearchParams(location.search).get('source') === 'app'; }
+        })();
         function isStandalone() {
-            return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+            const mm = q => !!(window.matchMedia && window.matchMedia(q).matches);
+            return mm('(display-mode: standalone)') || mm('(display-mode: fullscreen)') || mm('(display-mode: minimal-ui)') ||
+                window.navigator.standalone === true || LAUNCHED_AS_APP || /^android-app:\/\//.test(document.referrer || '');
         }
 
         function detectPlatform() {
@@ -8841,7 +8852,7 @@
 
         const INSTALL_GUIDES = {
             android: { title: 'HP / Tablet Android (Chrome, Edge, Samsung Internet)', steps: ['Tekan tombol <strong>Pasang Aplikasi</strong> di atas, lalu <strong>Instal</strong>.', 'Bila tombol tidak memunculkan jendela: buka menu <strong>⋮</strong> di kanan atas browser, pilih <strong>Instal aplikasi</strong> atau <strong>Tambahkan ke layar utama</strong>.', 'Ikon GSM Planner muncul di layar utama dan daftar aplikasi.'] },
-            huawei: { title: 'HP / Tablet Huawei (Huawei Browser atau Petal)', steps: ['Buka situs ini di <strong>Huawei Browser</strong>.', 'Tekan ikon menu (<strong>☰</strong> atau <strong>⋮</strong>) di bagian bawah atau kanan atas.', 'Pilih <strong>Tambahkan ke layar utama</strong> (<em>Add to home screen</em>), lalu <strong>Tambahkan</strong>.', 'Bila Chrome terpasang di HP Huawei, cara HP Android juga bisa dipakai.'] },
+            huawei: { title: 'HP / Tablet Huawei (Huawei Browser atau Petal)', steps: ['Buka situs ini di <strong>Huawei Browser</strong>.', 'Tekan ikon menu (<strong>☰</strong> atau <strong>⋮</strong>) di bagian bawah atau kanan atas.', 'Pilih <strong>Tambahkan ke layar utama</strong> (<em>Add to home screen</em>), lalu <strong>Tambahkan</strong>.', 'Bila Chrome terpasang di HP Huawei, cara HP Android juga bisa dipakai.', 'Bila setelah dipasang tombol <strong>Pasang Aplikasi</strong> masih tampil di Huawei Browser, tekan <strong>Sudah terpasang di perangkat ini</strong> di bagian bawah panduan ini.'] },
             iphone: { title: 'iPhone (Safari)', steps: ['Buka situs ini di <strong>Safari</strong>.', 'Tekan tombol <strong>Bagikan</strong> (kotak dengan panah ke atas) di bagian bawah layar.', 'Gulir ke bawah, pilih <strong>Tambah ke Layar Utama</strong> (<em>Add to Home Screen</em>).', 'Tekan <strong>Tambah</strong>. Ikon GSM Planner muncul di layar utama.'] },
             ipad: { title: 'iPad (Safari)', steps: ['Buka situs ini di <strong>Safari</strong>.', 'Tekan tombol <strong>Bagikan</strong> (kotak dengan panah ke atas) di kanan atas.', 'Pilih <strong>Tambah ke Layar Utama</strong> (<em>Add to Home Screen</em>), lalu <strong>Tambah</strong>.'] },
             'mac-safari': { title: 'Mac (Safari)', steps: ['Di Safari, buka menu <strong>File</strong> (Arsip) di bagian atas layar.', 'Pilih <strong>Add to Dock</strong> (Tambahkan ke Dock), lalu <strong>Add</strong>.', 'GSM Planner muncul di Dock dan Launchpad. (Perlu macOS Sonoma atau lebih baru; di versi lama pakai Chrome atau Edge.)'] },
@@ -8862,7 +8873,7 @@
                 ? '<i class="fas fa-check-circle"></i> GSM Planner sudah terpasang dan sedang dibuka sebagai aplikasi.'
                 : appInstalledHere() ? '<i class="fas fa-check-circle"></i> GSM Planner sudah terpasang di perangkat ini. Buka dari layar utama, Dock, atau menu Start.'
                 : canPrompt ? 'Perangkat ini bisa langsung memasang GSM Planner.' : 'Ikuti langkah untuk perangkat Anda di bawah ini.';
-            document.getElementById('installMarkDone').style.display = (isStandalone() || appInstalledHere() || canPrompt) ? 'none' : '';
+            document.getElementById('installMarkDone').style.display = (isStandalone() || appInstalledHere() || (canPrompt && p !== 'huawei')) ? 'none' : '';
             const order = [p].concat(Object.keys(INSTALL_GUIDES).filter(k => k !== p));
             document.getElementById('installGuides').innerHTML = guideHtml(order[0], true) +
                 `<p class="install-other">Perangkat lain:</p>` + order.slice(1).map(k => guideHtml(k, false)).join('');
@@ -8891,9 +8902,19 @@
         // Bila Chrome/Edge menawarkan pemasangan (beforeinstallprompt), berarti belum terpasang → tanda dihapus.
         const INSTALLED_KEY = 'gsm_pwa_installed';
         let relatedAppInstalled = false;
-        function installedFlag() { try { return localStorage.getItem(INSTALLED_KEY) === '1'; } catch (e) { return false; } }
-        function setInstalledFlag(on) { try { if (on) localStorage.setItem(INSTALLED_KEY, '1'); else localStorage.removeItem(INSTALLED_KEY); } catch (e) {} }
-        function appInstalledHere() { return isStandalone() || relatedAppInstalled || (installedFlag() && !deferredInstallPrompt); }
+        // Nilai tanda: '1' = terdeteksi otomatis, 'manual' = ditandai pengguna (tidak dihapus oleh tawaran pasang dari browser,
+        // karena Huawei Browser bisa tetap menawarkan pasang walau ikon sudah ada di layar utama).
+        function installedFlagValue() { try { return localStorage.getItem(INSTALLED_KEY); } catch (e) { return null; } }
+        function installedFlag() { const v = installedFlagValue(); return v === '1' || v === 'manual'; }
+        function setInstalledFlag(on, manual) {
+            try {
+                if (on) { if (manual || installedFlagValue() !== 'manual') localStorage.setItem(INSTALLED_KEY, manual ? 'manual' : '1'); }
+                else if (installedFlagValue() !== 'manual') localStorage.removeItem(INSTALLED_KEY);
+            } catch (e) {}
+        }
+        function appInstalledHere() {
+            return isStandalone() || relatedAppInstalled || installedFlagValue() === 'manual' || (installedFlag() && !deferredInstallPrompt);
+        }
 
         async function detectInstalledApp() {
             if (isStandalone()) setInstalledFlag(true);
@@ -8908,7 +8929,7 @@
         }
 
         function markInstalledManually() {
-            setInstalledFlag(true);
+            setInstalledFlag(true, true);
             closeInstallModal();
             updateInstallButton();
             showToast('Tombol "Pasang Aplikasi" disembunyikan di perangkat ini. Panduan pemasangan tetap ada lewat tautan di bagian bawah halaman.', 'success');
