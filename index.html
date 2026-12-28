@@ -2997,14 +2997,49 @@
         .guide-tip { background: #FFFBEB; border-radius: 8px; padding: 8px 12px; font-size: 0.85rem; color: #92400E; margin-top: 8px; }
         .guide-foot { font-size: 0.8rem; color: var(--text-light); text-align: center; margin-top: 10px; }
         .guide-hint { background: #3730A3; }
+
+        /* ===== Keluar otomatis ===== */
+        .idle-banner { background: #9A3412; z-index: 3500; }
+        .nav-btn.logout-nav { color: #B91C1C; }
+
+        /* ===== Akun saya ===== */
+        .admin-badge { cursor: pointer; }
+        .admin-badge:hover, .admin-badge:focus-visible { filter: brightness(1.05); outline: 2px solid rgba(255,255,255,0.7); outline-offset: 2px; }
+        .badge-caret { font-size: 0.7rem; opacity: 0.8; }
+        .acc-info { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; background: #F8FAFC; border-radius: 10px; padding: 12px 14px; margin: 0 0 16px; font-size: 0.92rem; }
+        .acc-info dt { color: var(--text-light); }
+        .acc-info dd { margin: 0; font-weight: 600; word-break: break-all; }
+        .acc-sub { font-size: 1rem; color: var(--primary); margin: 4px 0 10px; }
+        .pw-rule { color: var(--text-light); font-size: 0.78rem; }
+        .pw-toggle { border: none; background: none; color: var(--primary); cursor: pointer; font-size: 0.85rem; padding: 0; font-family: inherit; }
+        .pw-msg { min-height: 1.2em; font-size: 0.88rem; margin: 8px 0 0; }
+        .pw-msg.bad { color: #B91C1C; } .pw-msg.good { color: #047857; }
+        .pw-forgot { font-size: 0.8rem; color: var(--text-light); margin-top: 12px; }
+
+        /* ===== Mode pemeliharaan ===== */
+        .maint-screen { position: fixed; inset: 0; z-index: 5000; background: linear-gradient(135deg, #312E81, #6D28D9); display: flex; align-items: center; justify-content: center; padding: 20px; }
+        body.maint-locked { overflow: hidden; }
+        body.maint-locked #loginModal { z-index: 6000; }
+        .maint-card { background: white; border-radius: 18px; max-width: 460px; width: 100%; padding: 32px 26px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+        .maint-icon { width: 72px; height: 72px; border-radius: 50%; background: #FEF3C7; color: #B45309; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 14px; }
+        .maint-card h2 { color: var(--primary); margin-bottom: 10px; font-size: 1.4rem; }
+        .maint-card p { color: var(--text); line-height: 1.55; }
+        .maint-until { font-weight: 600; color: #B45309 !important; margin-top: 8px; }
+        .maint-small { font-size: 0.82rem; color: var(--text-light) !important; margin-top: 12px; }
+        .maint-admin { margin-top: 18px; border: none; background: none; color: var(--text-light); font-size: 0.8rem; cursor: pointer; text-decoration: underline; font-family: inherit; }
+        .maint-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 950; box-shadow: 0 2px 8px rgba(0,0,0,0.2); background: #B45309; color: white; padding: 9px 16px; display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; font-size: 0.9rem; }
+        .maint-bar-btn { border: none; background: white; color: #B45309; border-radius: 8px; padding: 4px 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .admin-btn.maint-btn.on { background: #B45309; color: white; }
+        .maint-pill { border-radius: 999px; padding: 2px 10px; font-weight: 700; font-size: 0.82rem; }
+        .maint-pill.on { background: #FEE2E2; color: #B91C1C; } .maint-pill.pending { background: #FEF3C7; color: #B45309; } .maint-pill.off { background: #D1FAE5; color: #047857; }
 </style>
 </head>
 <body>
 
     <div id="topLoader" role="progressbar" aria-label="Memuat data"></div>
 
-    <div class="admin-badge" id="adminBadge">
-        <i class="fas fa-user-shield"></i> <span id="adminBadgeText">Mode Admin</span>
+    <div class="admin-badge" id="adminBadge" role="button" tabindex="0" title="Akun saya & ganti password" onclick="openAccountModal()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openAccountModal(); }">
+        <i class="fas fa-user-shield"></i> <span id="adminBadgeText">Mode Admin</span> <i class="fas fa-chevron-down badge-caret"></i>
     </div>
 
     <header class="header">
@@ -3038,6 +3073,8 @@
             <li><button class="nav-btn admin-only" id="historyNavBtn" onclick="showView('history', event)"><i class="fas fa-clock-rotate-left"></i> Riwayat</button></li>
             <li><button class="nav-btn super-admin-only" id="usersNavBtn" onclick="showView('users', event)"><i class="fas fa-users-cog"></i> Users</button></li>
             <li><button class="nav-btn" id="guideNavBtn" style="display: none;" onclick="openGuide()"><i class="fas fa-book-open"></i> Panduan</button></li>
+            <li><button class="nav-btn" id="accountNavBtn" style="display: none;" onclick="openAccountModal()"><i class="fas fa-user-gear"></i> Akun Saya</button></li>
+            <li><button class="nav-btn logout-nav" id="logoutNavBtn" style="display: none;" onclick="logoutAdmin()"><i class="fas fa-sign-out-alt"></i> Logout</button></li>
             <li><button class="nav-btn install-btn" id="installBtn" onclick="openInstallModal()" title="Pasang GSM Planner di perangkat ini"><i class="fas fa-download"></i> Pasang Aplikasi</button></li>
             <li><button class="nav-btn reload-btn" id="reloadAppBtn" onclick="reloadApp()" title="Muat ulang dan ambil versi terbaru" aria-label="Muat ulang aplikasi"><i class="fas fa-rotate"></i><span class="reload-label"> Muat ulang</span></button></li>
         </ul>
@@ -3058,6 +3095,7 @@
             <button class="admin-btn super-admin-only" onclick="openKpiSettingsModal()"><i class="fas fa-cog"></i> Atur KPI</button>
             <button class="admin-btn super-admin-only" onclick="openThemeModal()"><i class="fas fa-palette"></i> Atur Tema</button>
             <button class="admin-btn super-admin-only" onclick="openFooterModal()"><i class="fas fa-signature"></i> Atur Footer</button>
+            <button class="admin-btn super-admin-only maint-btn" id="maintBtn" onclick="openMaintenanceModal()"><i class="fas fa-screwdriver-wrench"></i> Pemeliharaan</button>
             <button class="admin-btn logout" onclick="logoutAdmin()"><i class="fas fa-sign-out-alt"></i> Logout</button>
         </div>
 
@@ -3421,6 +3459,76 @@
             </div>
             <div class="modal-body" id="guideBody"></div>
         </div>
+    </div>
+    <div class="maint-bar" id="maintBar" role="status" style="display: none;"></div>
+    <div class="maint-screen" id="maintScreen" role="alertdialog" aria-labelledby="maintTitle" style="display: none;">
+        <div class="maint-card">
+            <div class="maint-icon"><i class="fas fa-screwdriver-wrench"></i></div>
+            <h2 id="maintTitle">Sedang dalam pemeliharaan</h2>
+            <p id="maintMsg"></p>
+            <p id="maintUntil" class="maint-until"></p>
+            <p class="maint-small">Halaman ini terbuka otomatis begitu pemeliharaan selesai; tidak perlu dimuat ulang.</p>
+            <button type="button" class="maint-admin" onclick="openLoginModal()"><i class="fas fa-user-shield"></i> Login Admin</button>
+        </div>
+    </div>
+    <div class="modal" id="maintModal" onclick="if (event.target === this) closeMaintenanceModal()">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <span class="modal-close" onclick="closeMaintenanceModal()">&times;</span>
+                <h2><i class="fas fa-screwdriver-wrench"></i> Mode Pemeliharaan</h2>
+            </div>
+            <div class="modal-body">
+                <p>Status: <span id="maintState"></span></p>
+                <p class="maint-small" style="text-align:left">Selama aktif, semua pengguna selain Admin (pengunjung, Editor, Viewer, PSM Jemaat) melihat layar pemeliharaan dan tidak bisa membuka aplikasi. Admin tetap bisa login dan bekerja.</p>
+                <div id="maintOnFields">
+                    <div class="form-group"><label for="maintMessage">Pesan untuk pengguna</label><textarea id="maintMessage" rows="3" maxlength="300"></textarea></div>
+                    <div class="jemaat-form-grid">
+                        <div class="form-group"><label for="maintStart">Mulai</label><select id="maintStart"><option value="0">Sekarang</option><option value="5">5 menit lagi</option><option value="15">15 menit lagi</option><option value="30">30 menit lagi</option></select></div>
+                        <div class="form-group"><label for="maintDuration">Perkiraan lama</label><select id="maintDuration"><option value="">Tidak ditampilkan</option><option value="15">15 menit</option><option value="30">30 menit</option><option value="60">1 jam</option><option value="120">2 jam</option></select></div>
+                    </div>
+                    <p class="maint-small" style="text-align:left">Pilih "5/15 menit lagi" agar pengguna yang sedang mengisi sempat menyimpan; mereka melihat pemberitahuan jam mulainya.</p>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeMaintenanceModal()">Tutup</button>
+                    <button type="button" class="btn btn-danger" id="maintOnBtn" onclick="turnMaintenanceOn()"><i class="fas fa-lock"></i> Nyalakan pemeliharaan</button>
+                    <button type="button" class="btn btn-success" id="maintOffBtn" onclick="turnMaintenanceOff()"><i class="fas fa-lock-open"></i> Matikan, buka aplikasi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="accountModal" onclick="if (event.target === this) closeAccountModal()">
+        <div class="modal-content" style="max-width: 460px;">
+            <div class="modal-header">
+                <span class="modal-close" onclick="closeAccountModal()">&times;</span>
+                <h2><i class="fas fa-user-gear"></i> Akun Saya</h2>
+            </div>
+            <div class="modal-body">
+                <dl class="acc-info">
+                    <dt>Nama</dt><dd id="accName">-</dd>
+                    <dt>Email login</dt><dd id="accEmail">-</dd>
+                    <dt>Peran</dt><dd id="accRole">-</dd>
+                </dl>
+                <form id="pwForm" onsubmit="changePassword(event)" autocomplete="on">
+                    <h3 class="acc-sub"><i class="fas fa-key"></i> Ganti Password</h3>
+                    <div class="form-group"><label for="pwOld">Password lama</label><input type="password" id="pwOld" autocomplete="current-password" required></div>
+                    <div class="form-group"><label for="pwNew">Password baru</label><input type="password" id="pwNew" autocomplete="new-password" required><small class="pw-rule">Minimal 8 karakter, berisi huruf dan angka.</small></div>
+                    <div class="form-group"><label for="pwNew2">Ulangi password baru</label><input type="password" id="pwNew2" autocomplete="new-password" required></div>
+                    <button type="button" class="pw-toggle" aria-pressed="false" onclick="togglePwVisible(this)"><i class="fas fa-eye"></i> Tampilkan</button>
+                    <p id="pwMsg" class="pw-msg" role="status"></p>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeAccountModal()">Tutup</button>
+                        <button type="submit" class="btn btn-primary" id="pwSubmit"><i class="fas fa-save"></i> Ganti Password</button>
+                    </div>
+                    <p class="pw-forgot">Lupa password lama? Logout, lalu pakai <strong>Lupa password?</strong> di jendela login untuk menerima tautan lewat email.</p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="update-banner idle-banner" id="idleBanner" role="alertdialog" aria-live="assertive" style="display: none;">
+        <span><i class="fas fa-hourglass-half"></i> Tidak ada aktivitas. Anda akan keluar otomatis dalam <strong id="idleCountdown">60</strong> detik.</span>
+        <button type="button" class="update-now" onclick="stayLoggedIn()">Tetap masuk</button>
     </div>
     <div class="update-banner guide-hint" id="guideHint" role="status" style="display: none;">
         <span><i class="fas fa-book-open"></i> Baru memakai GSM Planner? Lihat cara menggunakannya.</span>
@@ -4700,6 +4808,7 @@
             setupAdminTrigger();
             setupPwa();
             startPhotoListener();
+            startMaintenanceListener();
             
             // Mulai dengan data kosong dan tampilan "Memuat data..." sampai Firebase menjawab.
             // (Data contoh bawaan hanya dipakai bila database benar-benar masih kosong.)
@@ -5324,6 +5433,7 @@
             btn.disabled = true;
             btn.textContent = 'Memeriksa...';
             loginPending = true;
+            markActivity(true);   // login baru = mulai hitung dari sekarang
             auth.signInWithEmailAndPassword(email, pass)
                 .then(() => {
                     closeLoginModal();
@@ -5356,6 +5466,13 @@
             startJemaatListener();
             const guideNav = document.getElementById('guideNavBtn');
             if (guideNav) guideNav.style.display = '';
+            // Admin/Editor punya tombol Logout di baris tombol pengurus; PSM Jemaat & Viewer di menu
+            const logoutNav = document.getElementById('logoutNavBtn');
+            if (logoutNav) logoutNav.style.display = isAdmin ? 'none' : '';
+            const accNav = document.getElementById('accountNavBtn');
+            if (accNav) accNav.style.display = '';
+            startIdleWatch();
+            applyMaintenance();
             setTimeout(offerGuideOnce, 1500);
             if (role === 'jemaat' && !jemaatLanded) { jemaatLanded = true; setTimeout(() => { if (dataLoaded) showView('jemaat'); }, 0); }
             
@@ -5447,6 +5564,13 @@
             if (jemaatNav) jemaatNav.style.display = 'none';
             const guideNav = document.getElementById('guideNavBtn');
             if (guideNav) guideNav.style.display = 'none';
+            const logoutNav = document.getElementById('logoutNavBtn');
+            if (logoutNav) logoutNav.style.display = 'none';
+            const accNav = document.getElementById('accountNavBtn');
+            if (accNav) accNav.style.display = 'none';
+            const am = document.getElementById('accountModal'); if (am) { am.style.display = 'none'; document.getElementById('pwForm').reset(); }
+            stopIdleWatch();
+            setTimeout(applyMaintenance, 0);
             const gm = document.getElementById('guideModal'); if (gm) gm.style.display = 'none';
             if (document.getElementById('jemaat').classList.contains('active')) showView('dashboard');
             stopHistoryListener();
@@ -5494,14 +5618,16 @@
             renderMeetings();
         }
 
-        function logoutAdmin() {
+        function logoutAdmin(auto) {
+            stopIdleWatch();
+            clearActivity();
             auth.signOut().catch(() => {});
             stopRoleListeners();
             authUser = null;
             authProfile = null;
             hideAdminMode();
             if (currentSearchQuery()) runSearch();
-            showToast('Logout berhasil', 'success');
+            if (auto !== true) showToast('Logout berhasil', 'success');
         }
 
         // ==================== VIEW MANAGEMENT (SPA FIX) ====================
@@ -8904,15 +9030,15 @@
         // Aplikasi bisa dipasang (PWA) di Android, iPhone/iPad, Huawei, Windows, Mac, dan Linux.
         // Pembaruan: setiap beberapa menit aplikasi memeriksa apakah index.html di server berubah;
         // bila ya, muncul tombol "Muat ulang". Tombol ⟳ di menu juga memuat versi terbaru kapan saja.
-        const APP_VERSION = '28 Desember 2026 (rev. 7)';
+        const APP_VERSION = '28 Desember 2026 (rev. 10)';
         // Naikkan APP_BUILD setiap kali index.html baru di-upload, dan isi WHATS_NEW dengan perubahannya.
         // Pengguna yang membuka aplikasi dengan versi baru akan melihat pemberitahuan "GSM Planner telah diperbarui".
-        const APP_BUILD = '2026-12-28-7';
+        const APP_BUILD = '2026-12-28-10';
         const WHATS_NEW = [
+            '<strong>Ganti password</strong> sendiri: tekan nama Anda di kanan atas atau <strong>Akun Saya</strong> di menu.',
+            'Tombol <strong>Logout</strong> kini ada untuk akun PSM Jemaat dan Viewer, dan aplikasi <strong>keluar otomatis setelah 5 menit tanpa aktivitas</strong> (ada peringatan 1 menit sebelumnya).',
             'Tombol <strong>Panduan</strong> (setelah login): cara memakai aplikasi sesuai peran Anda, bisa diunduh sebagai PDF.',
-            '<strong>Foto kegiatan</strong>: buka detail program, kegiatan keuangan, atau rapat, lalu tambah hingga 6 foto. Foto ikut di Laporan Tahunan.',
-            'Menu <strong>Jemaat</strong>: laporan bulanan, partisipasi program, guru & anak, dan kas SM per jemaat (akun PSM Jemaat).',
-            '<strong>Perbandingan antar tahun</strong> di menu KPI dan di Laporan Tahunan.'
+            '<strong>Foto kegiatan</strong>: buka detail program, kegiatan keuangan, atau rapat, lalu tambah hingga 6 foto. Foto ikut di Laporan Tahunan.'
         ];
         let deferredInstallPrompt = null;
         let swRegistration = null;
@@ -9211,6 +9337,216 @@
         }
 
 
+        // ==================== MODE PEMELIHARAAN ====================
+        // Admin menyalakan/mematikan lewat tombol "Pemeliharaan". Disimpan di gsm_maintenance (baca: semua, tulis: Admin),
+        // dipantau langsung oleh semua perangkat. Selama aktif, semua orang selain Admin melihat layar pemeliharaan;
+        // Admin tetap bisa login dan bekerja. Bisa dijadwalkan beberapa menit ke depan agar pengguna sempat menyimpan.
+        let maintenance = null, maintRef = null, maintTick = null;
+        const MAINT_DEFAULT_MSG = 'GSM Planner sedang dalam pemeliharaan (pembaruan fitur atau perbaikan). Silakan coba lagi nanti.';
+
+        function maintActive() { return !!(maintenance && maintenance.on && Date.now() >= (Number(maintenance.startAt) || 0)); }
+        function maintPending() { return !!(maintenance && maintenance.on && Date.now() < (Number(maintenance.startAt) || 0)); }
+        const hhmm = t => new Date(t).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        const tanggalJam = t => new Date(t).toLocaleString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+
+        function startMaintenanceListener() {
+            if (maintRef) return;
+            maintRef = db.ref('gsm_maintenance');
+            maintRef.on('value', snap => { maintenance = snap.val() || null; applyMaintenance(); },
+                err => console.warn('Status pemeliharaan tidak terbaca:', err && err.message));
+            maintTick = setInterval(applyMaintenance, 15000);   // jadwal "mulai dalam X menit" berpindah ke aktif tanpa perlu dimuat ulang
+        }
+
+        function applyMaintenance() {
+            const isAdminUser = currentUserRole === 'admin';
+            const active = maintActive(), pending = maintPending();
+            const m = maintenance || {};
+            // Layar penuh untuk semua selain Admin
+            const scr = document.getElementById('maintScreen');
+            if (scr) {
+                const show = active && !isAdminUser;
+                if (show) {
+                    document.getElementById('maintMsg').textContent = m.message || MAINT_DEFAULT_MSG;
+                    document.getElementById('maintUntil').textContent = m.until ? `Perkiraan selesai: ${tanggalJam(m.until)}` : '';
+                    document.querySelectorAll('.modal').forEach(x => { if (x.id !== 'loginModal') x.style.display = 'none'; });
+                    const pv = document.getElementById('photoViewer'); if (pv) pv.style.display = 'none';
+                }
+                scr.style.display = show ? 'flex' : 'none';
+                document.body.classList.toggle('maint-locked', show);
+            }
+            // Pemberitahuan sebelum mulai (untuk semua) dan status untuk Admin
+            const bar = document.getElementById('maintBar');
+            if (bar) {
+                let html = '';
+                if (pending) html = `<i class="fas fa-screwdriver-wrench"></i> Pemeliharaan dimulai pukul <strong>${hhmm(m.startAt)}</strong>. Simpan pekerjaan Anda sebelum itu.`;
+                else if (active && isAdminUser) html = `<i class="fas fa-screwdriver-wrench"></i> <strong>Mode pemeliharaan AKTIF.</strong> Pengguna lain tidak bisa membuka aplikasi.`;
+                if (html && isAdminUser) html += ` <button type="button" class="maint-bar-btn" onclick="openMaintenanceModal()">Atur</button>`;
+                bar.innerHTML = html;
+                bar.style.display = html ? 'flex' : 'none';
+            }
+            const btn = document.getElementById('maintBtn');
+            if (btn) btn.classList.toggle('on', !!(m && m.on));
+        }
+
+        function openMaintenanceModal() {
+            if (currentUserRole !== 'admin') return;
+            const m = maintenance || {};
+            const on = !!m.on;
+            document.getElementById('maintState').innerHTML = on
+                ? (maintPending() ? `<span class="maint-pill pending">Terjadwal mulai ${hhmm(m.startAt)}</span>` : '<span class="maint-pill on">AKTIF</span>') + (m.by ? ` <small>oleh ${escapeHtml(m.by)}</small>` : '')
+                : '<span class="maint-pill off">Tidak aktif</span> <small>aplikasi terbuka untuk semua</small>';
+            document.getElementById('maintMessage').value = m.message || MAINT_DEFAULT_MSG;
+            document.getElementById('maintStart').value = '0';
+            document.getElementById('maintDuration').value = '';
+            document.getElementById('maintOnFields').style.display = on ? 'none' : '';
+            document.getElementById('maintOnBtn').style.display = on ? 'none' : '';
+            document.getElementById('maintOffBtn').style.display = on ? '' : 'none';
+            document.getElementById('maintModal').style.display = 'flex';
+        }
+        function closeMaintenanceModal() { document.getElementById('maintModal').style.display = 'none'; }
+
+        function turnMaintenanceOn() {
+            if (currentUserRole !== 'admin') return;
+            const startMin = Number(document.getElementById('maintStart').value) || 0;
+            const durMin = Number(document.getElementById('maintDuration').value) || 0;
+            const startAt = Date.now() + startMin * 60000;
+            const message = document.getElementById('maintMessage').value.trim().slice(0, 300) || MAINT_DEFAULT_MSG;
+            const when = startMin ? `mulai ${startMin} menit lagi (pukul ${hhmm(startAt)})` : 'mulai sekarang';
+            if (!confirm(`Nyalakan mode pemeliharaan, ${when}?\n\nSemua pengguna selain Admin tidak bisa membuka aplikasi sampai mode ini dimatikan. Yang sedang mengisi formulir sebaiknya menyimpan dulu.`)) return;
+            const val = { on: true, message, startAt, by: currentUserName(), at: new Date().toISOString() };
+            if (durMin) val.until = startAt + durMin * 60000;
+            Promise.resolve(db.ref('gsm_maintenance').set(val)).then(() => {
+                logEvent('Pengaturan', 'ubah', `Mode pemeliharaan dinyalakan (${when})`);
+                showToast(startMin ? `Pemeliharaan dijadwalkan pukul ${hhmm(startAt)}.` : 'Mode pemeliharaan aktif.', 'success');
+                closeMaintenanceModal();
+            }).catch(err => showToast('Gagal menyalakan pemeliharaan: ' + ((err && err.message) || err), 'error'));
+        }
+
+        function turnMaintenanceOff() {
+            if (currentUserRole !== 'admin') return;
+            if (!confirm('Matikan mode pemeliharaan? Aplikasi akan langsung terbuka lagi untuk semua pengguna.')) return;
+            Promise.resolve(db.ref('gsm_maintenance').set({ on: false, by: currentUserName(), at: new Date().toISOString() })).then(() => {
+                logEvent('Pengaturan', 'ubah', 'Mode pemeliharaan dimatikan');
+                showToast('Mode pemeliharaan dimatikan. Aplikasi terbuka untuk semua.', 'success');
+                closeMaintenanceModal();
+            }).catch(err => showToast('Gagal mematikan pemeliharaan: ' + ((err && err.message) || err), 'error'));
+        }
+
+        // ==================== AKUN SAYA & GANTI PASSWORD ====================
+        // Dibuka dari badge nama di kanan atas atau tombol "Akun Saya". Ganti password memakai Firebase Authentication:
+        // password lama diperiksa ulang (reauthenticate) lalu diganti; password tidak pernah disimpan di database.
+        function openAccountModal() {
+            if (!currentUserRole || !authUser) { showToast('Login dulu untuk membuka akun Anda.', 'error'); return; }
+            const p = authProfile || {};
+            document.getElementById('accName').textContent = p.name || '-';
+            document.getElementById('accEmail').textContent = (auth.currentUser && auth.currentUser.email) || p.email || authUser.email || '-';
+            document.getElementById('accRole').textContent = roleLabel(currentUserRole, p.jemaat);
+            document.getElementById('pwForm').reset();
+            document.getElementById('pwMsg').textContent = '';
+            const gh = document.getElementById('guideHint'); if (gh) gh.style.display = 'none';
+            document.getElementById('accountModal').style.display = 'flex';
+        }
+        function closeAccountModal() { document.getElementById('accountModal').style.display = 'none'; document.getElementById('pwForm').reset(); }
+        function togglePwVisible(btn) {
+            const show = btn.getAttribute('aria-pressed') !== 'true';
+            ['pwOld', 'pwNew', 'pwNew2'].forEach(id => { document.getElementById(id).type = show ? 'text' : 'password'; });
+            btn.setAttribute('aria-pressed', String(show));
+            btn.innerHTML = show ? '<i class="fas fa-eye-slash"></i> Sembunyikan' : '<i class="fas fa-eye"></i> Tampilkan';
+        }
+        function pwErrorMessage(err) {
+            const code = (err && err.code) || '';
+            if (/wrong-password|invalid-credential|invalid-login/.test(code)) return 'Password lama salah.';
+            if (/too-many-requests/.test(code)) return 'Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.';
+            if (/weak-password/.test(code)) return 'Password baru terlalu lemah. Pakai minimal 8 karakter.';
+            if (/network/.test(code)) return 'Tidak ada koneksi internet. Coba lagi.';
+            if (/requires-recent-login/.test(code)) return 'Demi keamanan, logout lalu login lagi, kemudian ganti password.';
+            return 'Password gagal diganti' + (err && err.message ? ': ' + err.message : '.');
+        }
+        async function changePassword(e) {
+            e.preventDefault();
+            const msg = document.getElementById('pwMsg');
+            const oldPw = document.getElementById('pwOld').value, pw1 = document.getElementById('pwNew').value, pw2 = document.getElementById('pwNew2').value;
+            const say = (t, bad) => { msg.textContent = t; msg.className = 'pw-msg ' + (bad ? 'bad' : 'good'); };
+            if (!oldPw || !pw1) return say('Isi password lama dan password baru.', true);
+            if (pw1.length < 8) return say('Password baru minimal 8 karakter.', true);
+            if (!/[A-Za-z]/.test(pw1) || !/[0-9]/.test(pw1)) return say('Password baru harus berisi huruf dan angka.', true);
+            if (pw1 !== pw2) return say('Ulangi password baru belum sama.', true);
+            if (pw1 === oldPw) return say('Password baru harus berbeda dari password lama.', true);
+            const user = auth.currentUser;
+            if (!user || !user.email) return say('Sesi login berakhir. Silakan login lagi.', true);
+            const btn = document.getElementById('pwSubmit');
+            btn.disabled = true; say('Memeriksa…', false);
+            try {
+                const cred = firebase.auth.EmailAuthProvider.credential(user.email, oldPw);
+                await user.reauthenticateWithCredential(cred);
+                await user.updatePassword(pw1);
+                logEvent('Akun', 'ubah', `${(authProfile && authProfile.name) || user.email} mengganti password`);
+                document.getElementById('pwForm').reset();
+                say('Password berhasil diganti. Pakai password baru saat login berikutnya.', false);
+                showToast('Password berhasil diganti.', 'success');
+            } catch (err) {
+                say(pwErrorMessage(err), true);
+            } finally { btn.disabled = false; }
+        }
+
+        // ==================== KELUAR OTOMATIS (TIDAK ADA AKTIVITAS) ====================
+        // Akun yang login keluar otomatis setelah 5 menit tanpa sentuhan, klik, ketikan, atau gulir.
+        // 1 menit sebelumnya muncul peringatan dengan tombol "Tetap masuk". Waktu aktivitas terakhir disimpan
+        // di perangkat, jadi berlaku juga antar-tab dan saat aplikasi dibuka lagi setelah lama ditinggal.
+        const IDLE_MS = window.__IDLE_MS || 5 * 60 * 1000;
+        const IDLE_WARN_MS = Math.min(60 * 1000, IDLE_MS / 5);
+        const IDLE_KEY = 'gsm_last_activity';
+        let idleTimer = null, idleLastWrite = 0;
+
+        function idleLast() { try { return Number(localStorage.getItem(IDLE_KEY)) || 0; } catch (e) { return idleMemory || 0; } }
+        let idleMemory = 0;
+        function markActivity(force) {
+            const now = Date.now();
+            idleMemory = now;
+            if (!force && now - idleLastWrite < 5000) return;   // cukup dicatat tiap 5 detik
+            idleLastWrite = now;
+            try { localStorage.setItem(IDLE_KEY, String(now)); } catch (e) {}
+            hideIdleWarning();
+        }
+        function clearActivity() { try { localStorage.removeItem(IDLE_KEY); } catch (e) {} idleMemory = 0; }
+
+        function checkIdle() {
+            if (!currentUserRole) { hideIdleWarning(); return; }
+            const last = Math.max(idleLast(), idleMemory);
+            if (!last) { markActivity(true); return; }
+            const idle = Date.now() - last;
+            if (idle >= IDLE_MS) { autoLogout(); return; }
+            if (idle >= IDLE_MS - IDLE_WARN_MS) showIdleWarning(Math.ceil((IDLE_MS - idle) / 1000));
+            else hideIdleWarning();
+        }
+
+        function showIdleWarning(sec) {
+            const b = document.getElementById('idleBanner');
+            if (!b) return;
+            document.getElementById('idleCountdown').textContent = sec;
+            b.style.display = 'flex';
+        }
+        function hideIdleWarning() { const b = document.getElementById('idleBanner'); if (b) b.style.display = 'none'; }
+        function stayLoggedIn() { markActivity(true); hideIdleWarning(); }
+
+        function autoLogout() {
+            hideIdleWarning();
+            document.querySelectorAll('.modal').forEach(m => { if (m.id !== 'loginModal') m.style.display = 'none'; });
+            logoutAdmin(true);
+            showToast('Anda otomatis keluar karena tidak ada aktivitas selama 5 menit. Silakan login lagi.', 'info');
+        }
+
+        function startIdleWatch() {
+            if (!idleTimer) idleTimer = setInterval(checkIdle, 1000);
+            checkIdle();   // dibuka lagi setelah lama ditinggal → langsung keluar
+        }
+        function stopIdleWatch() { if (idleTimer) { clearInterval(idleTimer); idleTimer = null; } hideIdleWarning(); }
+
+        ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(ev =>
+            window.addEventListener(ev, () => { if (currentUserRole) markActivity(false); }, { passive: true, capture: true }));
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkIdle(); });
+        window.addEventListener('storage', e => { if (e.key === IDLE_KEY) checkIdle(); });   // aktivitas di tab lain
+
         // ==================== PANDUAN PEMAKAIAN ====================
         // Satu sumber isi untuk tampilan di aplikasi dan file PDF, per peran: Admin, Editor, PSM Jemaat (Viewer memakai panduan Editor).
         // Format teks: **tebal**. Ubah di sini bila ada fitur baru, lalu naikkan APP_BUILD.
@@ -9218,8 +9554,10 @@
             'Buka **smgkpsresort-tng.vercel.app** (atau aplikasi GSM Planner yang sudah terpasang).',
             'Gulir ke bagian paling bawah, tekan **Login Portal**, lalu isi **email** dan **password** dari Super Admin.',
             'Setelah berhasil, nama Anda tampil di pojok kanan atas, mis. **Oki (EDITOR)**.',
+            'Ganti password: tekan **nama Anda** di pojok kanan atas atau **Akun Saya** di menu, isi password lama dan password baru (minimal 8 karakter, huruf dan angka), lalu **Ganti Password**. Gantilah password awal dari Super Admin setelah login pertama.',
             'Lupa password: di jendela login tekan **Lupa password?**, isi email, lalu buka email dari Firebase untuk membuat password baru.',
-            'Selesai bekerja, terutama di HP/komputer bersama: tekan **Logout**.'
+            'Selesai bekerja, terutama di HP/komputer bersama: tekan **Logout** (Admin/Editor: di baris tombol pengurus; PSM Jemaat & Viewer: di menu).',
+            'Demi keamanan, aplikasi **keluar otomatis setelah 5 menit tanpa aktivitas**. Satu menit sebelumnya muncul peringatan; tekan **Tetap masuk** bila masih bekerja. Isian yang belum disimpan akan hilang, jadi simpan sebelum meninggalkan HP.'
         ], tips: ['Jangan membagikan password. Setiap orang memakai akunnya sendiri agar Riwayat mencatat siapa mengubah apa.'] };
         const G_INSTALL = { t: 'Pasang aplikasi & pembaruan', icon: 'fa-mobile-screen-button', steps: [
             'Tekan **Pasang Aplikasi** di menu, lalu ikuti langkah untuk perangkat Anda (Android, iPhone/iPad, Huawei, Laptop/PC). Setelah terpasang, tombol ini otomatis hilang.',
@@ -9336,6 +9674,13 @@
                         '**Atur Footer**: periode, tempat & tanggal, serta nama Ketua, Sekretaris, Pembimbing (dipakai juga untuk tanda tangan Laporan Tahunan).'
                     ] },
                     G_DASH, G_PROGRAM, G_KPI, G_NOTULEN, G_BUDGET, G_FOTO, G_JEMAAT_RESORT, G_ARSIP, G_RIWAYAT,
+                    { t: 'Mode pemeliharaan', icon: 'fa-screwdriver-wrench', steps: [
+                        'Sebelum memperbarui aplikasi atau memperbaiki data besar, tekan **Pemeliharaan** di baris tombol pengurus.',
+                        'Tulis pesan untuk pengguna, pilih **Mulai** (sekarang, atau 5/15/30 menit lagi agar pengguna sempat menyimpan) dan **Perkiraan lama**, lalu **Nyalakan pemeliharaan**.',
+                        'Semua pengguna selain Admin langsung melihat layar **Sedang dalam pemeliharaan**, termasuk yang sedang membuka aplikasi. Admin tetap bisa bekerja; di atas halaman tampil pita oranye **Mode pemeliharaan AKTIF**.',
+                        'Selesai: tekan **Atur** di pita oranye (atau **Pemeliharaan**) lalu **Matikan, buka aplikasi**. Aplikasi pengguna terbuka lagi tanpa perlu dimuat ulang.',
+                        'Admin yang belum login saat pemeliharaan aktif: tekan **Login Admin** di bawah layar pemeliharaan.'
+                    ] },
                     { t: 'Backup & pemulihan', icon: 'fa-database', steps: [
                         'Backup berjalan otomatis setiap hari sekitar pukul **02.00 WIB** ke folder Google Drive **Backup GSM Planner** (disimpan 30 hari).',
                         'File: **Backup_GSM_** (data utama), **_files_** (PDF notulen), **_anggaran_**, **_jemaat_**, dan **_foto_**.',
@@ -9343,6 +9688,7 @@
                         'Bila backup gagal, Google mengirim email pemberitahuan ke pemilik skrip.'
                     ] },
                     { t: 'Merilis versi baru', icon: 'fa-rocket', steps: [
+                        'Untuk perubahan besar, nyalakan **Mode pemeliharaan** dulu.',
                         'Upload **index.html** baru ke proyek Vercel **smgkpsresort-tng**, lalu pastikan deployment berstatus **Production / Ready**.',
                         'Pengguna yang sedang membuka aplikasi mendapat pemberitahuan **"Versi baru tersedia"** dalam ±2 menit; yang membuka kemudian melihat **"telah diperbarui"**.',
                         'Simpan salinan index.html terakhir sebagai cadangan, dan hapus salinan lama agar tidak tertukar.'
