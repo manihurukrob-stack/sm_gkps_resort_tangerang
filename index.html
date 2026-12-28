@@ -2978,6 +2978,25 @@
         .pv-close { position: absolute; top: 10px; right: 14px; background: none; border: none; color: white; font-size: 2.2rem; cursor: pointer; line-height: 1; }
         .pv-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.15); border: none; color: white; font-size: 2.4rem; width: 48px; height: 64px; border-radius: 10px; cursor: pointer; }
         .pv-nav.prev { left: 10px; } .pv-nav.next { right: 10px; }
+
+        /* ===== Panduan ===== */
+        .guide-content { max-width: 820px; max-height: 92vh; display: flex; flex-direction: column; }
+        .guide-content .modal-body { overflow-y: auto; }
+        .guide-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+        .guide-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+        .guide-tabs .jemaat-tab { background: rgba(255,255,255,0.15); color: white; border-color: rgba(255,255,255,0.5); }
+        .guide-tabs .jemaat-tab.active { background: white; color: var(--primary); }
+        .guide-pdf { padding: 6px 12px; font-size: 0.85rem; }
+        .guide-intro { background: #EEF2FF; border-radius: 10px; padding: 12px 14px; color: #312E81; margin-bottom: 14px; }
+        .guide-toc { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+        .guide-toc a { font-size: 0.8rem; background: #F3F4F6; color: var(--text); border-radius: 999px; padding: 4px 10px; text-decoration: none; }
+        .guide-sec { margin-bottom: 20px; scroll-margin-top: 10px; }
+        .guide-sec h3 { font-size: 1.05rem; color: var(--primary); margin-bottom: 8px; border-bottom: 2px solid #E0E7FF; padding-bottom: 5px; }
+        .guide-sec ol { padding-left: 22px; margin: 0; }
+        .guide-sec li { margin-bottom: 6px; line-height: 1.55; font-size: 0.93rem; }
+        .guide-tip { background: #FFFBEB; border-radius: 8px; padding: 8px 12px; font-size: 0.85rem; color: #92400E; margin-top: 8px; }
+        .guide-foot { font-size: 0.8rem; color: var(--text-light); text-align: center; margin-top: 10px; }
+        .guide-hint { background: #3730A3; }
 </style>
 </head>
 <body>
@@ -3018,6 +3037,7 @@
             <li><button class="nav-btn admin-only" id="archiveNavBtn" onclick="showView('archive', event)"><i class="fas fa-box-archive"></i> Arsip</button></li>
             <li><button class="nav-btn admin-only" id="historyNavBtn" onclick="showView('history', event)"><i class="fas fa-clock-rotate-left"></i> Riwayat</button></li>
             <li><button class="nav-btn super-admin-only" id="usersNavBtn" onclick="showView('users', event)"><i class="fas fa-users-cog"></i> Users</button></li>
+            <li><button class="nav-btn" id="guideNavBtn" style="display: none;" onclick="openGuide()"><i class="fas fa-book-open"></i> Panduan</button></li>
             <li><button class="nav-btn install-btn" id="installBtn" onclick="openInstallModal()" title="Pasang GSM Planner di perangkat ini"><i class="fas fa-download"></i> Pasang Aplikasi</button></li>
             <li><button class="nav-btn reload-btn" id="reloadAppBtn" onclick="reloadApp()" title="Muat ulang dan ambil versi terbaru" aria-label="Muat ulang aplikasi"><i class="fas fa-rotate"></i><span class="reload-label"> Muat ulang</span></button></li>
         </ul>
@@ -3387,6 +3407,25 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <div class="modal" id="guideModal" onclick="if (event.target === this) closeGuide()">
+        <div class="modal-content guide-content">
+            <div class="modal-header">
+                <span class="modal-close" onclick="closeGuide()">&times;</span>
+                <h2 id="guideTitle">Panduan</h2>
+                <div class="guide-actions">
+                    <div id="guideTabs" class="guide-tabs"></div>
+                    <button type="button" class="btn btn-secondary guide-pdf" onclick="downloadGuidePdf()"><i class="fas fa-file-pdf"></i> Unduh PDF</button>
+                </div>
+            </div>
+            <div class="modal-body" id="guideBody"></div>
+        </div>
+    </div>
+    <div class="update-banner guide-hint" id="guideHint" role="status" style="display: none;">
+        <span><i class="fas fa-book-open"></i> Baru memakai GSM Planner? Lihat cara menggunakannya.</span>
+        <button type="button" class="update-now" onclick="document.getElementById('guideHint').style.display='none'; openGuide()">Buka Panduan</button>
+        <button type="button" class="update-later" onclick="document.getElementById('guideHint').style.display='none'" aria-label="Tutup">&times;</button>
     </div>
 
     <div class="photo-viewer" id="photoViewer" style="display: none;" onclick="if (event.target === this) closePhotoViewer()">
@@ -5315,6 +5354,9 @@
             const jemaatNav = document.getElementById('jemaatNavBtn');
             if (jemaatNav) jemaatNav.style.display = (isPengurus() || myJemaat()) ? '' : 'none';
             startJemaatListener();
+            const guideNav = document.getElementById('guideNavBtn');
+            if (guideNav) guideNav.style.display = '';
+            setTimeout(offerGuideOnce, 1500);
             if (role === 'jemaat' && !jemaatLanded) { jemaatLanded = true; setTimeout(() => { if (dataLoaded) showView('jemaat'); }, 0); }
             
             const badge = document.getElementById('adminBadge');
@@ -5403,6 +5445,9 @@
             jemaatLanded = false;
             const jemaatNav = document.getElementById('jemaatNavBtn');
             if (jemaatNav) jemaatNav.style.display = 'none';
+            const guideNav = document.getElementById('guideNavBtn');
+            if (guideNav) guideNav.style.display = 'none';
+            const gm = document.getElementById('guideModal'); if (gm) gm.style.display = 'none';
             if (document.getElementById('jemaat').classList.contains('active')) showView('dashboard');
             stopHistoryListener();
             
@@ -8859,16 +8904,15 @@
         // Aplikasi bisa dipasang (PWA) di Android, iPhone/iPad, Huawei, Windows, Mac, dan Linux.
         // Pembaruan: setiap beberapa menit aplikasi memeriksa apakah index.html di server berubah;
         // bila ya, muncul tombol "Muat ulang". Tombol ⟳ di menu juga memuat versi terbaru kapan saja.
-        const APP_VERSION = '28 Desember 2026 (rev. 6)';
+        const APP_VERSION = '28 Desember 2026 (rev. 7)';
         // Naikkan APP_BUILD setiap kali index.html baru di-upload, dan isi WHATS_NEW dengan perubahannya.
         // Pengguna yang membuka aplikasi dengan versi baru akan melihat pemberitahuan "GSM Planner telah diperbarui".
-        const APP_BUILD = '2026-12-28-6';
+        const APP_BUILD = '2026-12-28-7';
         const WHATS_NEW = [
+            'Tombol <strong>Panduan</strong> (setelah login): cara memakai aplikasi sesuai peran Anda, bisa diunduh sebagai PDF.',
             '<strong>Foto kegiatan</strong>: buka detail program, kegiatan keuangan, atau rapat, lalu tambah hingga 6 foto. Foto ikut di Laporan Tahunan.',
             'Menu <strong>Jemaat</strong>: laporan bulanan, partisipasi program, guru & anak, dan kas SM per jemaat (akun PSM Jemaat).',
-            '<strong>Perbandingan antar tahun</strong> di menu KPI dan di Laporan Tahunan.',
-            'Pemberitahuan pembaruan lebih cepat: aplikasi yang sedang terbuka diberi tahu dalam ±2 menit setelah ada versi baru.',
-            'Tombol <strong>Pasang Aplikasi</strong> otomatis hilang bila GSM Planner sudah terpasang di perangkat ini (termasuk HP Huawei).'
+            '<strong>Perbandingan antar tahun</strong> di menu KPI dan di Laporan Tahunan.'
         ];
         let deferredInstallPrompt = null;
         let swRegistration = null;
@@ -9166,6 +9210,251 @@
             if (b) b.style.display = 'none';
         }
 
+
+        // ==================== PANDUAN PEMAKAIAN ====================
+        // Satu sumber isi untuk tampilan di aplikasi dan file PDF, per peran: Admin, Editor, PSM Jemaat (Viewer memakai panduan Editor).
+        // Format teks: **tebal**. Ubah di sini bila ada fitur baru, lalu naikkan APP_BUILD.
+        const G_LOGIN = { t: 'Masuk, keluar & lupa password', icon: 'fa-right-to-bracket', steps: [
+            'Buka **smgkpsresort-tng.vercel.app** (atau aplikasi GSM Planner yang sudah terpasang).',
+            'Gulir ke bagian paling bawah, tekan **Login Portal**, lalu isi **email** dan **password** dari Super Admin.',
+            'Setelah berhasil, nama Anda tampil di pojok kanan atas, mis. **Oki (EDITOR)**.',
+            'Lupa password: di jendela login tekan **Lupa password?**, isi email, lalu buka email dari Firebase untuk membuat password baru.',
+            'Selesai bekerja, terutama di HP/komputer bersama: tekan **Logout**.'
+        ], tips: ['Jangan membagikan password. Setiap orang memakai akunnya sendiri agar Riwayat mencatat siapa mengubah apa.'] };
+        const G_INSTALL = { t: 'Pasang aplikasi & pembaruan', icon: 'fa-mobile-screen-button', steps: [
+            'Tekan **Pasang Aplikasi** di menu, lalu ikuti langkah untuk perangkat Anda (Android, iPhone/iPad, Huawei, Laptop/PC). Setelah terpasang, tombol ini otomatis hilang.',
+            'Bila muncul **"Versi baru GSM Planner tersedia"**, tekan **Muat ulang sekarang**. Setelah itu tampil **"GSM Planner telah diperbarui"**; tekan **Lihat yang baru** untuk melihat perubahan.',
+            'Tombol **Muat ulang** di menu selalu bisa dipakai untuk mengambil versi terbaru.',
+            'Tanpa internet aplikasi tetap terbuka, tetapi data terbaru dan semua perubahan butuh koneksi.'
+        ] };
+        const G_DASH = { t: 'Dashboard & pengingat WhatsApp', icon: 'fa-house', steps: [
+            '**Dashboard** menampilkan ringkasan dan **Kegiatan Terdekat** (program dan rapat bertanggal).',
+            'Tombol **WhatsApp** di tiap kegiatan membuat pesan pengingat siap kirim; pilih grup/kontak di WhatsApp lalu kirim.',
+            '**Kirim agenda 30 hari** membuat satu pesan berisi semua kegiatan sebulan ke depan.',
+            'Menu **Kalender** menampilkan kegiatan per bulan; **Simpan ke kalender** menambahkannya ke Google Calendar Anda.'
+        ] };
+        const G_PROGRAM = { t: 'Program, Keuangan & Rapat', icon: 'fa-calendar-alt', steps: [
+            'Tambah data: **Tambah Program**, **Tambah Keuangan**, atau **Tambah Rapat** di bawah menu, isi formulir, lalu **Simpan**.',
+            'Ubah/hapus/arsipkan: arahkan ke kartu program atau rapat, lalu pakai ikon **edit** (pensil), **arsip** (kotak), atau **hapus** (tempat sampah). Untuk Keuangan, tombolnya ada di kolom kanan tabel.',
+            'Klik sebuah kartu untuk membuka **detail**: waktu, lokasi, outcome, impact, anggaran terkait, dan **Foto Kegiatan**.',
+            'Setiap perubahan tersimpan langsung per item, jadi beberapa pengurus bisa bekerja bersamaan tanpa saling menimpa.'
+        ] };
+        const G_KPI = { t: 'KPI & Laporan Tahunan', icon: 'fa-chart-line', steps: [
+            'Perbarui capaian program: ikon **grafik** di kartu program, atau menu **KPI → Status Program → Update**. Isi status (Belum Dimulai, Sedang Berjalan, Selesai, Terlambat), jumlah peserta, nilai kualitas (1–10), dan catatan, lalu **Simpan Progress**.',
+            'Menu **KPI** menampilkan tingkat penyelesaian, ketepatan waktu, partisipasi, dan kualitas. Program yang belum dimulai tidak ikut dihitung.',
+            '**Perbandingan Antar Tahun**: pilih dua tahun (mis. 2026 vs 2027) untuk melihat perubahan; hijau = membaik, merah = menurun.',
+            '**Laporan Tahunan**: pilih tahun dan bagian yang dimasukkan (program, keuangan, rapat & notulen, anggaran, perbandingan, laporan per jemaat, dokumentasi foto), lalu **Buat PDF**. Tanda tangan diambil dari footer.',
+            '**Export Excel / Export PDF** di menu KPI membuat ringkasan KPI singkat.'
+        ] };
+        const G_NOTULEN = { t: 'Notulen rapat', icon: 'fa-file-alt', steps: [
+            'Tekan **Upload Notulen** (atau ikon unggah di kartu rapat), pilih rapat, isi judul & tanggal, lalu pilih file PDF.',
+            'Status: **Publik** (semua bisa mengunduh), **Review** (hanya Admin), atau **Draft** (belum publik).',
+            'Notulen tampil di menu **Rapat & Notulen**, dikelompokkan per tahun.'
+        ] };
+        const G_BUDGET = { t: 'Anggaran (RAB)', icon: 'fa-wallet', steps: [
+            'Buka menu **Anggaran** dan pilih tahun RAB.',
+            '**Catat transaksi** untuk setiap pemasukan/pengeluaran: pilih baris RAB, tanggal, jumlah, keterangan. Realisasi dan saldo kas dihitung otomatis.',
+            'Klik sebuah baris untuk melihat transaksinya; **Tambah baris** untuk pos baru di luar RAB.',
+            '**Import RAB Excel** untuk memasukkan RAB tahun baru dari file Excel; **Unduh laporan** membuat laporan Excel lengkap.',
+            'Anggaran hanya terlihat oleh pengurus Resort (Admin, Editor, Viewer), tidak oleh PSM jemaat dan pengunjung.'
+        ] };
+        const G_FOTO = { t: 'Foto kegiatan', icon: 'fa-camera', steps: [
+            'Buka detail program atau rapat (klik kartunya), atau tombol **Detail & foto** di tabel Keuangan.',
+            'Di bagian **Foto Kegiatan** tekan **Tambah foto**, pilih satu atau beberapa foto, lalu isi keterangan (mis. "Ibadah pembukaan").',
+            'Foto otomatis diperkecil sebelum diunggah. Maksimal **6 foto** per kegiatan.',
+            'Klik foto untuk melihat ukuran penuh; geser dengan tombol panah. Hapus dengan ikon **tempat sampah** di pojok foto.',
+            'Kartu kegiatan menampilkan lencana jumlah foto. Foto bisa dilihat semua pengunjung, jadi pilih foto yang pantas dan hindari data pribadi.'
+        ] };
+        const G_JEMAAT_RESORT = { t: 'Laporan Jemaat (rekap)', icon: 'fa-church', steps: [
+            'Menu **Jemaat → Rekap semua jemaat** menampilkan guru, anak, laporan bulanan terisi, rata-rata kehadiran, peserta program Resort, dan saldo kas tiap jemaat.',
+            'Tekan **Buka** di sebuah jemaat untuk melihat rinciannya. Admin/Editor juga bisa mengisi atas nama jemaat bila PSM berhalangan.',
+            '**Unduh Excel** membuat rekap lengkap (4 sheet). Laporan per jemaat juga bisa dimasukkan ke Laporan Tahunan.'
+        ] };
+        const G_ARSIP = { t: 'Arsip & pergantian tahun', icon: 'fa-box-archive', steps: [
+            'Menu **Arsip** menyimpan data tahun-tahun sebelumnya. Data arsip tetap bisa dilihat, dibandingkan, dan dibuat laporannya.',
+            'Akhir tahun: **Arsipkan Data Aktif** → centang Program, Keuangan, Rapat → beri nama mis. **Program Kerja 2027** → **Arsipkan**. Lalu **Import Data Baru** untuk program tahun berikutnya.',
+            'Bila data dua tahun tercampur: buka **Pilih item satu per satu**, tekan **Hanya tahun …**, periksa item bertanda **?**, lalu arsipkan.',
+            '**Pulihkan Semua** pada arsip tahun lain akan memindahkan data aktif ke arsip terlebih dahulu, sehingga dua tahun tidak tercampur. Untuk sekadar melihat data lama, cukup buka menu Arsip.'
+        ] };
+        const G_RIWAYAT = { t: 'Riwayat perubahan', icon: 'fa-clock-rotate-left', steps: [
+            'Menu **Riwayat** mencatat siapa menambah, mengubah, mengarsipkan, atau menghapus data, beserta waktunya (300 catatan terakhir).',
+            'Saring per jenis (Program, Anggaran, Jemaat, Foto, Akun, …) atau cari nama/judul.'
+        ] };
+        const GUIDES = {
+            editor: { title: 'Panduan Editor', who: 'Pengurus Resort dengan akun Editor', intro: 'Editor mengelola program, keuangan, rapat & notulen, anggaran, KPI, foto kegiatan, dan arsip. Pengaturan aplikasi dan akun pengguna dikelola Super Admin.',
+                sections: [G_LOGIN, G_INSTALL, G_DASH, G_PROGRAM, G_KPI, G_NOTULEN, G_BUDGET, G_FOTO, G_JEMAAT_RESORT, G_ARSIP, G_RIWAYAT] },
+            jemaat: { title: 'Panduan PSM Jemaat', who: 'Pengurus Sekolah Minggu jemaat dengan akun PSM Jemaat', intro: 'Akun PSM Jemaat dipakai untuk mengisi laporan Sekolah Minggu jemaat Anda: laporan bulanan, partisipasi di program Resort, jumlah guru & anak, kas SM, dan foto kegiatan. Data jemaat lain dan anggaran Resort tidak terlihat dari akun ini.',
+                sections: [G_LOGIN, G_INSTALL,
+                    { t: 'Halaman Laporan Jemaat', icon: 'fa-church', steps: [
+                        'Setelah login Anda langsung masuk ke **Laporan Jemaat** untuk jemaat Anda. Bisa juga dibuka lewat menu **Jemaat**.',
+                        'Pilih **tahun** di kanan atas (tahun aktif terpilih otomatis).',
+                        'Kartu di atas menampilkan ringkasan: guru/anak terdaftar, laporan bulanan terisi, rata-rata anak hadir, peserta program Resort, dan saldo kas.',
+                        'Di HP, setiap baris tampil sebagai kartu dengan tombol **Isi** atau **Ubah** di kanan atas.'
+                    ] },
+                    { t: 'Laporan Bulanan', icon: 'fa-calendar-check', steps: [
+                        'Buka tab **Laporan Bulanan**, lalu tekan **Isi** pada bulan yang dilaporkan.',
+                        'Isi **jumlah kebaktian SM**, **rata-rata anak hadir**, **rata-rata guru hadir**, **kegiatan lain** bulan itu, dan **catatan/kendala**, lalu **Simpan**.',
+                        'Salah isi? Tekan **Ubah** lalu perbaiki. Untuk menghapus laporan sebulan, centang **Kosongkan laporan bulan ini**.'
+                    ], tips: ['Disarankan diisi setiap akhir bulan agar rekap Resort selalu terbaru.'] },
+                    { t: 'Partisipasi Program Resort', icon: 'fa-people-group', steps: [
+                        'Buka tab **Partisipasi Program Resort**. Semua program Resort tahun ini tampil.',
+                        'Setelah jemaat Anda mengikuti sebuah program, tekan **Isi**, masukkan jumlah **anak** dan **guru** yang ikut serta catatan (mis. "Juara 2 Vocal Group"), lalu **Simpan**.',
+                        'Tombol **kamera** di baris program membuka detail program untuk menambah foto kegiatan.'
+                    ] },
+                    { t: 'Guru & Anak SM', icon: 'fa-children', steps: [
+                        'Buka tab **Guru & Anak SM**, isi jumlah **guru** dan **anak** yang terdaftar (angka saja, bukan daftar nama), tambahkan catatan bila perlu (mis. jumlah kelas), lalu **Simpan**.',
+                        'Perbarui bila ada perubahan jumlah.'
+                    ] },
+                    { t: 'Kas SM Jemaat', icon: 'fa-coins', steps: [
+                        'Buka tab **Kas SM Jemaat**, tekan **Catat kas**.',
+                        'Pilih tanggal, jenis (**Pemasukan** atau **Pengeluaran**), jumlah, dan keterangan, lalu **Simpan**. Saldo dihitung otomatis.',
+                        'Pertama kali: catat saldo yang ada sebagai pemasukan dengan keterangan **"Saldo awal"**.',
+                        'Salah catat? Hapus dengan ikon **tempat sampah**, lalu catat ulang.'
+                    ] },
+                    { t: 'Foto kegiatan', icon: 'fa-camera', steps: [
+                        'Buka program Resort (dari tab Partisipasi tombol **kamera**, atau menu **Program** lalu klik kartunya).',
+                        'Di **Foto Kegiatan** tekan **Tambah foto**, pilih foto, isi keterangan. Foto Anda diberi label nama jemaat.',
+                        'Anda hanya bisa menghapus foto yang Anda unggah sendiri. Maksimal 6 foto per kegiatan (bersama jemaat lain), jadi pilih yang terbaik.',
+                        'Foto bisa dilihat semua pengunjung; pilih foto yang pantas dan hindari data pribadi.'
+                    ] },
+                    { t: 'Yang juga bisa dilihat', icon: 'fa-eye', steps: [
+                        'Menu **Program**, **Kalender**, **Keuangan**, dan **Rapat & Notulen** untuk melihat rencana Resort (tanpa mengubahnya).',
+                        'Tombol **WhatsApp** di Dashboard untuk meneruskan pengingat kegiatan ke grup jemaat.'
+                    ] }
+                ] },
+            admin: { title: 'Panduan Admin', who: 'Super Admin GSM Planner', intro: 'Admin memiliki semua kemampuan Editor, ditambah pengelolaan akun, pengaturan aplikasi, pergantian tahun, backup, dan rilis versi baru.',
+                sections: [G_LOGIN, G_INSTALL,
+                    { t: 'Mengelola akun pengguna', icon: 'fa-users-cog', steps: [
+                        'Menu **Users → Tambah User**: isi nama, email, password awal (min. 6 karakter), dan **Role**:',
+                        '**Admin** (akses penuh) · **Editor** (input data & program) · **Viewer** (hanya melihat, termasuk anggaran) · **PSM Jemaat** (mengisi laporan jemaatnya; pilih jemaatnya).',
+                        'Sampaikan email & password awal secara pribadi. Pengguna bisa menggantinya lewat **Lupa password?**.',
+                        '**Edit** untuk mengubah nama/peran/jemaat, **Reset** untuk mengirim email ganti password, **Cabut** untuk mencabut akses. Minimal harus ada satu Admin.'
+                    ] },
+                    { t: 'Pengaturan aplikasi', icon: 'fa-sliders', steps: [
+                        '**Atur KPI**: target tingkat penyelesaian, ketepatan waktu, partisipasi, dan kualitas.',
+                        '**Atur Tema**: warna dan tampilan aplikasi.',
+                        '**Atur Footer**: periode, tempat & tanggal, serta nama Ketua, Sekretaris, Pembimbing (dipakai juga untuk tanda tangan Laporan Tahunan).'
+                    ] },
+                    G_DASH, G_PROGRAM, G_KPI, G_NOTULEN, G_BUDGET, G_FOTO, G_JEMAAT_RESORT, G_ARSIP, G_RIWAYAT,
+                    { t: 'Backup & pemulihan', icon: 'fa-database', steps: [
+                        'Backup berjalan otomatis setiap hari sekitar pukul **02.00 WIB** ke folder Google Drive **Backup GSM Planner** (disimpan 30 hari).',
+                        'File: **Backup_GSM_** (data utama), **_files_** (PDF notulen), **_anggaran_**, **_jemaat_**, dan **_foto_**.',
+                        'Memulihkan: Firebase Console → Realtime Database → Data → pilih node → ⋮ → **Import JSON** memakai file backup yang sesuai. Lihat juga **Manual Backup GSM Planner (PDF)**.',
+                        'Bila backup gagal, Google mengirim email pemberitahuan ke pemilik skrip.'
+                    ] },
+                    { t: 'Merilis versi baru', icon: 'fa-rocket', steps: [
+                        'Upload **index.html** baru ke proyek Vercel **smgkpsresort-tng**, lalu pastikan deployment berstatus **Production / Ready**.',
+                        'Pengguna yang sedang membuka aplikasi mendapat pemberitahuan **"Versi baru tersedia"** dalam ±2 menit; yang membuka kemudian melihat **"telah diperbarui"**.',
+                        'Simpan salinan index.html terakhir sebagai cadangan, dan hapus salinan lama agar tidak tertukar.'
+                    ] },
+                    { t: 'Hati-hati', icon: 'fa-triangle-exclamation', steps: [
+                        '**Hapus Kelompok** arsip dan **Reset Semua Data** menghapus data secara permanen. Pastikan ada backup terbaru sebelum memakainya.',
+                        'Aturan keamanan database dan skrip backup diubah lewat Firebase Console / Apps Script; jangan mengubahnya tanpa salinan.'
+                    ] }
+                ] }
+        };
+        GUIDES.viewer = Object.assign({}, GUIDES.editor, { title: 'Panduan Viewer', who: 'Pengurus Resort dengan akun Viewer', intro: 'Akun Viewer bisa melihat semua data pengurus, termasuk anggaran, KPI, dan laporan jemaat, tetapi tidak bisa mengubahnya. Panduan di bawah menjelaskan menu yang tersedia; tombol tambah/ubah/hapus tidak tampil untuk Viewer.' });
+        const GUIDE_TABS = [['admin', 'Admin'], ['editor', 'Editor'], ['jemaat', 'PSM Jemaat']];
+        let guideRole = null;
+
+        const guideMd = s => escapeHtml(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        const guidePlain = s => String(s).replace(/\*\*(.+?)\*\*/g, '$1');
+
+        function myGuideRole() { return currentUserRole === 'admin' ? 'admin' : currentUserRole === 'jemaat' ? 'jemaat' : currentUserRole === 'viewer' ? 'viewer' : 'editor'; }
+
+        function openGuide(role) {
+            if (!currentUserRole) { showToast('Login dulu untuk membuka panduan.', 'error'); return; }
+            guideRole = role || guideRole || myGuideRole();
+            if (currentUserRole !== 'admin') guideRole = myGuideRole();   // selain Admin, hanya panduan perannya sendiri
+            renderGuide();
+            document.getElementById('guideModal').style.display = 'flex';
+            try { localStorage.setItem('gsm_guide_seen_' + (authUser ? authUser.uid : ''), '1'); } catch (e) {}
+        }
+        function closeGuide() { document.getElementById('guideModal').style.display = 'none'; }
+
+        function renderGuide() {
+            const g = GUIDES[guideRole] || GUIDES.editor;
+            const tabs = document.getElementById('guideTabs');
+            tabs.innerHTML = currentUserRole === 'admin' ? GUIDE_TABS.map(([k, l]) => `<button type="button" class="jemaat-tab ${guideRole === k ? 'active' : ''}" onclick="openGuide('${k}')">${l}</button>`).join('') : '';
+            tabs.style.display = currentUserRole === 'admin' ? '' : 'none';
+            document.getElementById('guideTitle').innerHTML = `<i class="fas fa-book-open"></i> ${escapeHtml(g.title)}`;
+            document.getElementById('guideBody').innerHTML = `
+                <p class="guide-intro">${guideMd(g.intro)}</p>
+                <nav class="guide-toc">${g.sections.map((s, i) => `<a href="#guide-s${i}" onclick="document.getElementById('guide-s${i}').scrollIntoView({ behavior: 'smooth' }); return false;"><i class="fas ${s.icon}"></i> ${escapeHtml(s.t)}</a>`).join('')}</nav>
+                ${g.sections.map((s, i) => `
+                    <section class="guide-sec" id="guide-s${i}">
+                        <h3><i class="fas ${s.icon}"></i> ${i + 1}. ${escapeHtml(s.t)}</h3>
+                        <ol>${s.steps.map(x => `<li>${guideMd(x)}</li>`).join('')}</ol>
+                        ${(s.tips || []).map(x => `<p class="guide-tip"><i class="fas fa-lightbulb"></i> ${guideMd(x)}</p>`).join('')}
+                    </section>`).join('')}
+                <p class="guide-foot">GSM Planner versi ${escapeHtml(APP_VERSION)} · Pertanyaan? Hubungi Super Admin.</p>`;
+            document.getElementById('guideBody').scrollTop = 0;
+        }
+
+        // PDF panduan dibuat langsung dari isi di atas, jadi selalu sama dengan yang tampil di aplikasi
+        function downloadGuidePdf(role) {
+            role = role || guideRole || myGuideRole();
+            if (!window.jspdf || !window.jspdf.jsPDF) { showToast('Pustaka PDF belum termuat. Periksa koneksi internet lalu coba lagi.', 'error'); return; }
+            const g = GUIDES[role] || GUIDES.editor;
+            const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+            const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 18;
+            const BLUE = [55, 48, 163], GREY = [107, 114, 128], INK = [31, 41, 55];
+            const clean = s => guidePlain(s).replace(/[→]/g, '>').replace(/[·]/g, '-').replace(/[⋮]/g, ':').replace(/[–—]/g, '-').replace(/[“”]/g, '"').replace(/[^\x09\x0A\x0D\x20-\x7E\u00A0-\u00FF]/g, '');
+            let y = 22;
+            const space = need => { if (y + need > H - 18) { doc.addPage(); y = 20; } };
+            const text = (s, size, color, style, indent = 0, lh = 0.45) => {
+                doc.setFont('helvetica', style || 'normal'); doc.setFontSize(size); doc.setTextColor(...(color || INK));
+                const lines = doc.splitTextToSize(clean(s), W - 2 * M - indent);
+                lines.forEach(l => { space(size * lh); doc.text(l, M + indent, y); y += size * lh; });
+            };
+            // sampul
+            doc.setFillColor(...BLUE); doc.rect(0, 0, W, 52, 'F');
+            doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(24);
+            doc.text(clean(g.title), M, 26);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(11.5);
+            doc.text('GSM Planner - Seksi Sekolah Minggu GKPS Resort Tangerang', M, 35);
+            doc.setFontSize(9.5); doc.text(clean(`Untuk: ${g.who} - versi ${APP_VERSION}`), M, 43);
+            y = 64;
+            text(g.intro, 10.5, INK, 'normal', 0, 0.5); y += 4;
+            // daftar isi
+            text('Daftar isi', 11, BLUE, 'bold'); y += 1;
+            g.sections.forEach((s, i) => text(`${i + 1}. ${s.t}`, 10, INK, 'normal', 3, 0.48));
+            y += 5;
+            g.sections.forEach((s, i) => {
+                space(22);
+                doc.setDrawColor(...BLUE); doc.setLineWidth(0.4);
+                text(`${i + 1}. ${s.t}`, 13, BLUE, 'bold', 0, 0.5);
+                doc.line(M, y - 3.2, W - M, y - 3.2); y += 2;
+                s.steps.forEach((st, k) => {
+                    const before = y;
+                    space(6);
+                    doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(...BLUE);
+                    doc.text(`${k + 1}.`, M + 1, y);
+                    text(st, 10, INK, 'normal', 7, 0.47);
+                    y += 1.6;
+                });
+                (s.tips || []).forEach(tp => { y += 0.5; text('Tips: ' + tp, 9.5, GREY, 'italic', 7, 0.45); y += 1.5; });
+                y += 4;
+            });
+            const pages = doc.getNumberOfPages();
+            for (let i = 1; i <= pages; i++) {
+                doc.setPage(i);
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...GREY);
+                doc.text(clean(`${g.title} - GSM Planner`), M, H - 9);
+                doc.text(`Halaman ${i} dari ${pages}`, W - M, H - 9, { align: 'right' });
+            }
+            doc.save(`${g.title.replace(/\s+/g, '_')}_GSM_Planner.pdf`);
+        }
+
+        // Pertama kali login di perangkat ini: tawarkan panduan sekali
+        function offerGuideOnce() {
+            if (!currentUserRole || !authUser) return;
+            let seen = true;
+            try { seen = !!localStorage.getItem('gsm_guide_seen_' + authUser.uid); localStorage.setItem('gsm_guide_seen_' + authUser.uid, '1'); } catch (e) {}
+            if (seen) return;
+            const t = document.getElementById('guideHint');
+            if (t) { t.style.display = 'flex'; setTimeout(() => { t.style.display = 'none'; }, 15000); }
+        }
 
         // ==================== FOTO KEGIATAN ====================
         // Bukti pelaksanaan program, kegiatan keuangan, dan rapat. Foto dikecilkan di perangkat sebelum diunggah,
