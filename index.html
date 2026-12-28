@@ -1966,6 +1966,11 @@
         .update-banner { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 3000; background: #1F2937; color: white; border-radius: 12px; padding: 10px 12px 10px 16px; display: flex; gap: 12px; align-items: center; box-shadow: 0 8px 24px rgba(0,0,0,0.25); font-size: 0.9rem; max-width: calc(100% - 24px); }
         .update-banner .update-now { border: none; background: #F59E0B; color: #1F2937; font-weight: 700; border-radius: 8px; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
         .update-banner .update-later { border: none; background: none; color: #D1D5DB; font-size: 1.3rem; cursor: pointer; line-height: 1; }
+        .updated-banner { background: #065F46; align-items: flex-start; }
+        .updated-banner .update-now { background: #D1FAE5; color: #065F46; }
+        .updated-body { display: flex; flex-direction: column; gap: 6px; }
+        .updated-list { margin: 2px 0 0 18px; padding: 0; font-size: 0.84rem; line-height: 1.45; }
+        .updated-list li { margin-bottom: 3px; }
         .offline-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 3000; background: #B45309; color: white; text-align: center; font-size: 0.85rem; padding: 6px 10px; }
         .install-status { font-weight: 600; margin-bottom: 10px; }
         .install-now { margin-bottom: 12px; }
@@ -3833,6 +3838,14 @@
         <span><i class="fas fa-circle-arrow-up"></i> Versi baru GSM Planner tersedia.</span>
         <button type="button" class="update-now" onclick="reloadApp()">Muat ulang sekarang</button>
         <button type="button" class="update-later" onclick="hideUpdateBanner()" aria-label="Nanti saja">&times;</button>
+    </div>
+    <div class="update-banner updated-banner" id="updatedBanner" role="status" style="display: none;">
+        <div class="updated-body">
+            <span><i class="fas fa-circle-check"></i> GSM Planner telah diperbarui ke versi <strong id="updatedVersion"></strong>.</span>
+            <ul id="updatedList" class="updated-list" style="display: none;"></ul>
+        </div>
+        <button type="button" class="update-now" id="updatedToggle" onclick="toggleWhatsNew()">Lihat yang baru</button>
+        <button type="button" class="update-later" onclick="hideUpdatedBanner()" aria-label="Tutup">&times;</button>
     </div>
     <div class="offline-banner" id="offlineBanner" role="status" style="display: none;">
         <i class="fas fa-wifi"></i> Tidak ada koneksi internet. Data terbaru akan tampil lagi setelah tersambung.
@@ -8794,7 +8807,15 @@
         // Aplikasi bisa dipasang (PWA) di Android, iPhone/iPad, Huawei, Windows, Mac, dan Linux.
         // Pembaruan: setiap beberapa menit aplikasi memeriksa apakah index.html di server berubah;
         // bila ya, muncul tombol "Muat ulang". Tombol ⟳ di menu juga memuat versi terbaru kapan saja.
-        const APP_VERSION = '28 Desember 2026';
+        const APP_VERSION = '28 Desember 2026 (rev. 3)';
+        // Naikkan APP_BUILD setiap kali index.html baru di-upload, dan isi WHATS_NEW dengan perubahannya.
+        // Pengguna yang membuka aplikasi dengan versi baru akan melihat pemberitahuan "GSM Planner telah diperbarui".
+        const APP_BUILD = '2026-12-28-3';
+        const WHATS_NEW = [
+            'Menu <strong>Jemaat</strong>: laporan bulanan, partisipasi program, guru & anak, dan kas SM per jemaat (akun PSM Jemaat).',
+            '<strong>Perbandingan antar tahun</strong> di menu KPI dan di Laporan Tahunan.',
+            'Pemberitahuan pembaruan lebih cepat: aplikasi yang sedang terbuka diberi tahu dalam ±2 menit setelah ada versi baru.'
+        ];
         let deferredInstallPrompt = null;
         let swRegistration = null;
         let versionBaseline = null;
@@ -8898,6 +8919,10 @@
 
         async function checkForUpdate() {
             if (!/^https?:$/.test(location.protocol) || !navigator.onLine) return false;
+            if (updateAvailable) { showUpdateBanner(); return true; }   // sudah terdeteksi: tampilkan lagi bila sempat ditutup
+            const now = Date.now();
+            if (versionBaseline && now - lastUpdateCheck < Math.min(20000, UPDATE_CHECK_MS / 2)) return false;   // fokus + tampil bersamaan → cukup sekali
+            lastUpdateCheck = now;
             if (swRegistration) swRegistration.update().catch(() => {});
             const sig = await fetchVersionSignature();
             if (!sig) return false;
@@ -8906,8 +8931,40 @@
             return false;
         }
 
+        const UPDATE_CHECK_MS = 2 * 60 * 1000;
+        let lastUpdateCheck = 0;
+
+        // Setelah versi baru terbuka (lewat tombol Muat ulang, atau aplikasi dibuka lagi), beri tahu sekali per versi
+        function noteAppUpdated() {
+            let seen = null, returning = false;
+            try {
+                seen = localStorage.getItem('gsm_app_build');
+                returning = !!localStorage.getItem('gsm_theme_cache');   // pengguna lama yang belum pernah menyimpan versi
+                localStorage.setItem('gsm_app_build', APP_BUILD);
+            } catch (e) { return; }
+            if (seen === APP_BUILD || (!seen && !returning)) return;
+            document.getElementById('updatedVersion').textContent = APP_VERSION;
+            document.getElementById('updatedList').innerHTML = WHATS_NEW.map(x => `<li>${x}</li>`).join('');
+            document.getElementById('updatedBanner').style.display = 'flex';
+            setTimeout(() => { const l = document.getElementById('updatedList'); if (l && l.style.display === 'none') hideUpdatedBanner(); }, 20000);
+        }
+
+        function toggleWhatsNew() {
+            const l = document.getElementById('updatedList');
+            const open = l.style.display === 'none';
+            l.style.display = open ? 'block' : 'none';
+            document.getElementById('updatedToggle').textContent = open ? 'Tutup' : 'Lihat yang baru';
+            if (!open) hideUpdatedBanner();
+        }
+
+        function hideUpdatedBanner() {
+            const b = document.getElementById('updatedBanner');
+            if (b) b.style.display = 'none';
+        }
+
         function showUpdateBanner() {
             updateAvailable = true;
+            hideUpdatedBanner();
             const b = document.getElementById('updateBanner');
             if (b) b.style.display = 'flex';
             const r = document.getElementById('reloadAppBtn');
@@ -8959,8 +9016,12 @@
             }
             // Tanda versi awal, lalu periksa berkala, saat aplikasi dibuka lagi, dan saat kembali online
             setTimeout(checkForUpdate, 4000);
-            setInterval(checkForUpdate, 10 * 60 * 1000);
+            // Cek ringan (HEAD, tanpa mengunduh halaman) tiap 2 menit selama aplikasi terlihat
+            setInterval(() => { if (document.visibilityState !== 'hidden') checkForUpdate(); }, UPDATE_CHECK_MS);
             document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForUpdate(); });
+            window.addEventListener('focus', () => checkForUpdate());
+            window.addEventListener('pageshow', e => { if (e.persisted) checkForUpdate(); });
+            noteAppUpdated();
             window.addEventListener('online', () => { hideOfflineBanner(); checkForUpdate(); });
             window.addEventListener('offline', showOfflineBanner);
             if (!navigator.onLine) showOfflineBanner();
