@@ -2868,7 +2868,53 @@
                 margin-left: 0;
             }
         }
-    </style>
+    
+        /* ===== Perbandingan antar tahun ===== */
+        .compare-pickers { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .compare-pickers select { padding: 8px 12px; border: 2px solid #E2E8F0; border-radius: 10px; font-family: inherit; font-size: 0.95rem; background: #fff; }
+        .compare-pickers span { color: var(--text-light); font-weight: 600; }
+        .compare-note { background: #FFFBEB; border: 1px solid #FCD34D; color: #92400E; border-radius: 10px; padding: 10px 14px; font-size: 0.9rem; margin-bottom: 16px; }
+        .compare-empty { color: var(--text-light); padding: 20px 0; text-align: center; }
+        .compare-table-wrap { overflow-x: auto; }
+        .compare-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+        .compare-table th, .compare-table td { padding: 10px 12px; border-bottom: 1px solid #EEF2F7; text-align: right; white-space: nowrap; }
+        .compare-table th:first-child, .compare-table td:first-child { text-align: left; white-space: normal; }
+        .compare-table thead th { background: #EEF2FF; color: var(--primary); font-weight: 700; }
+        .compare-table tr.compare-group td { background: #F8FAFC; color: var(--text-light); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; text-align: left; }
+        .compare-delta { font-weight: 700; }
+        .compare-delta.good { color: #059669; }
+        .compare-delta.bad { color: #DC2626; }
+        .compare-delta.neutral { color: var(--text-light); }
+        .compare-cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 22px; }
+        .compare-cat h4 { font-size: 0.95rem; margin-bottom: 8px; color: var(--text); }
+        .compare-bar-row { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; font-size: 0.82rem; margin-bottom: 6px; color: var(--text-light); }
+        .compare-bar { height: 12px; background: #EEF2F7; border-radius: 6px; overflow: hidden; }
+        .compare-bar > div { height: 100%; border-radius: 6px; }
+        .compare-bar.a > div { background: #A5B4FC; }
+        .compare-bar.b > div { background: var(--primary); }
+        @media (max-width: 600px) {
+            .compare-pickers { flex-wrap: nowrap; width: 100%; }
+            .compare-pickers select { flex: 1; min-width: 0; padding: 8px; }
+            .compare-table { font-size: 0.8rem; }
+            .compare-table th, .compare-table td { padding: 8px 5px; }
+            .compare-table th:first-child, .compare-table td:first-child { padding-left: 0; }
+        }
+        .compare-legend { font-size: 0.82rem; color: var(--text-light); margin-top: 6px; }
+
+        /* ===== Arsip sebagian ===== */
+        .bulk-pick { margin: 4px 0 18px; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 14px; }
+        .bulk-pick summary { cursor: pointer; font-weight: 600; color: var(--primary); }
+        .bulk-pick-hint { font-size: 0.85rem; color: var(--text-light); margin: 8px 0; }
+        .bulk-pick-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+        .bulk-pick-quick .btn { padding: 6px 12px; font-size: 0.82rem; }
+        .bulk-item-list { max-height: 320px; overflow-y: auto; display: grid; gap: 4px; }
+        .bulk-item-group { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-light); margin-top: 8px; }
+        .bulk-item { display: flex !important; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; background: var(--bg); font-weight: 400 !important; cursor: pointer; }
+        .bulk-item input { width: auto !important; }
+        .bulk-item-title { flex: 1; font-size: 0.9rem; }
+        .bulk-year { font-size: 0.75rem; font-weight: 700; background: #EEF2FF; color: var(--primary); border-radius: 999px; padding: 2px 8px; }
+        .bulk-year.unknown { background: #FEF3C7; color: #92400E; }
+</style>
 </head>
 <body>
 
@@ -3062,6 +3108,19 @@
                 </div>
                 <div class="kpi-chart" id="kpiChart">
                     </div>
+            </div>
+
+
+            <div class="kpi-chart-container" id="kpiCompareSection">
+                <div class="kpi-chart-header">
+                    <h3><i class="fas fa-scale-balanced"></i> Perbandingan Antar Tahun</h3>
+                    <div class="compare-pickers">
+                        <select id="compareYearA" aria-label="Tahun pertama" onchange="onCompareChange()"></select>
+                        <span>vs</span>
+                        <select id="compareYearB" aria-label="Tahun kedua" onchange="onCompareChange()"></select>
+                    </div>
+                </div>
+                <div id="kpiCompare"></div>
             </div>
 
             <div class="kpi-program-list">
@@ -3674,11 +3733,17 @@
                     <div class="form-group">
                         <label>Data yang diarsipkan</label>
                         <div class="check-list">
-                            <label><input type="checkbox" name="bulkArchiveType" value="program" checked> Program <span id="bulkCountProgram" style="margin-left:auto; color: var(--text-light);"></span></label>
-                            <label><input type="checkbox" name="bulkArchiveType" value="finance"> Keuangan <span id="bulkCountFinance" style="margin-left:auto; color: var(--text-light);"></span></label>
-                            <label><input type="checkbox" name="bulkArchiveType" value="meeting"> Rapat <span id="bulkCountMeeting" style="margin-left:auto; color: var(--text-light);"></span></label>
+                            <label><input type="checkbox" name="bulkArchiveType" value="program" checked onchange="renderBulkItemList()"> Program <span id="bulkCountProgram" style="margin-left:auto; color: var(--text-light);"></span></label>
+                            <label><input type="checkbox" name="bulkArchiveType" value="finance" onchange="renderBulkItemList()"> Keuangan <span id="bulkCountFinance" style="margin-left:auto; color: var(--text-light);"></span></label>
+                            <label><input type="checkbox" name="bulkArchiveType" value="meeting" onchange="renderBulkItemList()"> Rapat <span id="bulkCountMeeting" style="margin-left:auto; color: var(--text-light);"></span></label>
                         </div>
                     </div>
+                    <details class="bulk-pick" id="bulkPick">
+                        <summary>Pilih item satu per satu <span id="bulkPickCount"></span></summary>
+                        <p class="bulk-pick-hint">Gunakan ini bila data dua tahun tercampur: centang hanya item tahun yang ingin diarsipkan. Tahun ditebak dari tanggal kegiatan atau dari arsip asalnya; periksa yang bertanda "?".</p>
+                        <div class="bulk-pick-quick" id="bulkPickQuick"></div>
+                        <div id="bulkItemList" class="bulk-item-list"></div>
+                    </details>
                     <div class="form-group">
                         <label>Nama Kelompok Arsip *</label>
                         <input type="text" id="bulkArchiveLabel" required placeholder="Contoh: Program Kerja 2026">
@@ -3737,6 +3802,7 @@
                         <label class="budget-check"><input type="checkbox" id="reportIncFinance" checked> Kegiatan keuangan</label>
                         <label class="budget-check"><input type="checkbox" id="reportIncMeetings" checked> Rapat &amp; notulen</label>
                         <label class="budget-check"><input type="checkbox" id="reportIncBudget" checked onchange="this.dataset.touched = '1'"> Anggaran (rencana &amp; realisasi)</label>
+                        <label class="budget-check"><input type="checkbox" id="reportIncCompare" checked> <span id="reportCompareLabel">Perbandingan dengan tahun sebelumnya</span></label>
                     </div>
                     <div class="form-actions">
                         <button type="button" class="btn btn-secondary" onclick="closeReportModal()">Batal</button>
@@ -5730,6 +5796,7 @@
             renderKpiChart();
             renderKpiProgramList();
             renderKpiSummary();
+            renderYearCompare();
         }
 
         function renderKpiCards() {
@@ -6783,7 +6850,7 @@
                 label: label,
                 archivedAt: new Date().toISOString(),
                 archivedBy: currentUserName(),
-                periodYear: (year !== undefined ? year : getDisplayYear()) || null,   // tahun periode saat diarsipkan
+                periodYear: (item && item.periodYear) || (year !== undefined ? year : getDisplayYear()) || null,   // tahun periode item (tahun asal bila pernah dipulihkan)
                 item: JSON.parse(JSON.stringify(item))
             };
         }
@@ -6841,11 +6908,25 @@
             return count;
         }
 
+        // Arsip sebagian: hanya item terpilih. Tahun periode: tahun asal item, lalu tahun di nama kelompok, lalu tahun aktif
+        function archiveSelectedItems(sel, label) {
+            const fallback = extractYear(label) || getDisplayYear();
+            let count = 0;
+            Object.keys(sel).forEach(type => {
+                const ids = new Set(sel[type].map(it => it.id));
+                if (!ids.size) return;
+                sel[type].forEach(item => { archiveData.push(makeArchiveEntry(type, item, label, fallback)); count++; });
+                setCollection(type, getCollection(type).filter(it => !ids.has(it.id)));
+            });
+            return count;
+        }
+
         function restoreArchiveEntry(archiveId) {
             const idx = archiveData.findIndex(a => a.id === Number(archiveId));
             if (idx === -1) return false;
             const entry = archiveData[idx];
             const item = JSON.parse(JSON.stringify(entry.item));
+            if (entry.periodYear) item.periodYear = String(entry.periodYear);   // ingat tahun asalnya, agar bisa diarsipkan kembali ke tahun yang benar
             const list = getCollection(entry.type);
             if (list.some(x => x.id === item.id)) item.id = newUniqueId();
             if (entry.type === 'program' && !item.kpi) {
@@ -6880,8 +6961,18 @@
                 || inferYearFromItems(entries.filter(a => a.type === 'program').map(a => a.item))
                 || extractYear(label);
 
-            const yearNote = groupYear && groupYear !== getDisplayYear() ? `\n\nJudul aplikasi akan berubah menjadi periode ${groupYear}.` : '';
-            if (!confirm(`Pulihkan semua ${ids.length} item dari arsip "${label}" ke data aktif?${yearNote}`)) return;
+            const curYear = String(getDisplayYear() || '');
+            const activeCount = programsData.length + financeData.length + meetingsData.length;
+            // Tahun berbeda & masih ada data aktif: data aktif diarsipkan dulu supaya dua tahun tidak tercampur
+            const swap = !!(groupYear && curYear && String(groupYear) !== curYear && activeCount);
+            if (swap) {
+                const swapLabel = uniqueArchiveLabel(`Program Kerja ${curYear}`);
+                if (!confirm(`Pulihkan arsip "${label}" (periode ${groupYear})?\n\nSupaya data ${curYear} dan ${groupYear} tidak tercampur, ${activeCount} item aktif periode ${curYear} akan dipindah dulu ke kelompok arsip "${swapLabel}". Data tidak dihapus dan bisa dipulihkan lagi kapan saja.\n\nJudul aplikasi akan berubah menjadi periode ${groupYear}.`)) return;
+                archiveCollections(['program', 'finance', 'meeting'], swapLabel);
+            } else {
+                const yearNote = groupYear && groupYear !== getDisplayYear() ? `\n\nJudul aplikasi akan berubah menjadi periode ${groupYear}.` : '';
+                if (!confirm(`Pulihkan semua ${ids.length} item dari arsip "${label}" ke data aktif?${yearNote}`)) return;
+            }
             ids.forEach(id => restoreArchiveEntry(id));
             if (groupYear) periodYear = String(groupYear);
             saveData();
@@ -7027,7 +7118,82 @@
             document.getElementById('bulkCountFinance').textContent = `${financeData.length} item`;
             document.getElementById('bulkCountMeeting').textContent = `${meetingsData.length} item`;
             document.getElementById('bulkArchiveLabel').value = lastArchiveLabel || defaultArchiveLabel();
+            bulkPicked = null;
+            document.getElementById('bulkPick').open = false;
+            renderBulkItemList();
             document.getElementById('bulkArchiveModal').style.display = 'flex';
+        }
+
+        // Pilihan item untuk arsip sebagian. null = semua item dari jenis yang dicentang
+        let bulkPicked = null;
+        const BULK_TYPE_NAME = { program: 'Program', finance: 'Keuangan', meeting: 'Rapat' };
+
+        function guessItemYear(type, item) {
+            if (item.periodYear) return String(item.periodYear);
+            return extractYear(type === 'program' ? item.date : item.execution) || extractYear(item.title) || null;
+        }
+
+        function bulkKey(type, id) { return type + ':' + id; }
+
+        function bulkCheckedTypes() {
+            return Array.from(document.querySelectorAll('input[name="bulkArchiveType"]:checked')).map(el => el.value);
+        }
+
+        function renderBulkItemList() {
+            const box = document.getElementById('bulkItemList');
+            if (!box) return;
+            const types = bulkCheckedTypes();
+            const all = [];
+            types.forEach(t => getCollection(t).forEach(it => all.push({ t, it, y: guessItemYear(t, it) })));
+            const years = [...new Set(all.map(x => x.y).filter(Boolean))].sort();
+            document.getElementById('bulkPickQuick').innerHTML =
+                `<button type="button" class="btn btn-secondary btn-sm" onclick="bulkPickSet(null)">Pilih semua</button>` +
+                `<button type="button" class="btn btn-secondary btn-sm" onclick="bulkPickSet('none')">Kosongkan</button>` +
+                years.map(y => `<button type="button" class="btn btn-secondary btn-sm" onclick="bulkPickSet('${y}')">Hanya tahun ${y}</button>`).join('');
+            const isOn = x => !bulkPicked || bulkPicked.has(bulkKey(x.t, x.it.id));
+            box.innerHTML = types.map(t => {
+                const rows = all.filter(x => x.t === t);
+                if (!rows.length) return '';
+                return `<div class="bulk-item-group">${BULK_TYPE_NAME[t]}</div>` + rows.map(x => `
+                    <label class="bulk-item"><input type="checkbox" data-key="${bulkKey(x.t, x.it.id)}" ${isOn(x) ? 'checked' : ''} onchange="bulkPickToggle(this)">
+                        <span class="bulk-item-title">${escapeHtml(x.it.title || '(tanpa judul)')}</span>
+                        <span class="bulk-year ${x.y ? '' : 'unknown'}">${x.y || '?'}</span></label>`).join('');
+            }).join('') || '<p class="bulk-pick-hint">Tidak ada data aktif untuk jenis yang dicentang.</p>';
+            updateBulkPickCount();
+        }
+
+        function bulkPickSet(mode) {
+            if (mode === null) bulkPicked = null;
+            else {
+                bulkPicked = new Set();
+                if (mode !== 'none') bulkCheckedTypes().forEach(t => getCollection(t).forEach(it => { if (guessItemYear(t, it) === mode) bulkPicked.add(bulkKey(t, it.id)); }));
+                const label = document.getElementById('bulkArchiveLabel');
+                if (mode !== 'none' && /^\d{4}$/.test(mode)) label.value = `Program Kerja ${mode}`;
+            }
+            renderBulkItemList();
+        }
+
+        function bulkPickToggle(el) {
+            if (!bulkPicked) {
+                bulkPicked = new Set();
+                bulkCheckedTypes().forEach(t => getCollection(t).forEach(it => bulkPicked.add(bulkKey(t, it.id))));
+            }
+            if (el.checked) bulkPicked.add(el.dataset.key); else bulkPicked.delete(el.dataset.key);
+            updateBulkPickCount();
+        }
+
+        // Item yang akan diarsipkan: { type: [item, ...] }
+        function bulkSelection(types) {
+            const sel = {};
+            types.forEach(t => { sel[t] = getCollection(t).filter(it => !bulkPicked || bulkPicked.has(bulkKey(t, it.id))); });
+            return sel;
+        }
+
+        function updateBulkPickCount() {
+            const sel = bulkSelection(bulkCheckedTypes());
+            const n = Object.values(sel).reduce((s, l) => s + l.length, 0);
+            const total = bulkCheckedTypes().reduce((s, t) => s + getCollection(t).length, 0);
+            document.getElementById('bulkPickCount').textContent = bulkPicked ? `(${n} dari ${total} dipilih)` : '';
         }
 
         function closeBulkArchiveModal() {
@@ -7049,9 +7215,11 @@
                 showToast('Nama kelompok arsip wajib diisi!', 'error');
                 return;
             }
-            const total = types.reduce((s, t) => s + getCollection(t).length, 0);
+            const sel = bulkSelection(types);
+            const partial = !!bulkPicked;
+            const total = types.reduce((s, t) => s + sel[t].length, 0);
             if (total === 0) {
-                showToast('Tidak ada data aktif untuk diarsipkan.', 'info');
+                showToast(partial ? 'Belum ada item yang dipilih.' : 'Tidak ada data aktif untuk diarsipkan.', 'info');
                 return;
             }
             // Selalu kelompok baru: bila nama sudah dipakai, diberi nomor
@@ -7059,9 +7227,11 @@
             const renamedNote = finalLabel !== label
                 ? `\n\nNama "${label}" sudah dipakai kelompok lain, jadi kelompok baru ini diberi nama "${finalLabel}".`
                 : '';
-            if (!confirm(`Buat kelompok arsip BARU "${finalLabel}" berisi ${total} item:\n${describeCounts(types)}?${renamedNote}\n\nKelompok arsip yang sudah ada tidak berubah.`)) return;
+            const countText = partial ? types.filter(t => sel[t].length).map(t => `- ${BULK_TYPE_NAME[t]}: ${sel[t].length} item`).join('\n') : describeCounts(types);
+            if (!confirm(`Buat kelompok arsip BARU "${finalLabel}" berisi ${total} item:\n${countText}?${renamedNote}\n\nKelompok arsip yang sudah ada tidak berubah.`)) return;
 
-            const count = archiveCollections(types, finalLabel);
+            const count = partial ? archiveSelectedItems(sel, finalLabel) : archiveCollections(types, finalLabel);
+            bulkPicked = null;
             lastArchiveLabel = finalLabel;
             saveData();
             renderUI();
@@ -7955,6 +8125,7 @@
                 budgetLoading = false;
                 if (!budgetYear || !budgetAll[budgetYear]) budgetYear = pickBudgetYear();
                 renderBudget();
+                if (isAdmin) renderYearCompare();
             }, err => {
                 budgetLoading = false;
                 budgetRef = null;
@@ -8731,6 +8902,159 @@
             if (b) b.style.display = 'none';
         }
 
+
+        // ==================== PERBANDINGAN ANTAR TAHUN ====================
+        // Membandingkan capaian KPI, kegiatan, dan anggaran dua tahun: tahun aktif dan/atau tahun dari Arsip.
+        const COMPARE_ROWS = [
+            { group: 'Program & KPI' },
+            { label: 'Jumlah program', key: 'total', kind: 'count' },
+            { label: 'Program selesai', key: 'completed', kind: 'count', better: 'up' },
+            { label: 'Tingkat penyelesaian', key: 'completion', kind: 'pct', better: 'up' },
+            { label: 'Ketepatan waktu', key: 'timeliness', kind: 'pct', better: 'up' },
+            { label: 'Program terlambat', key: 'delayed', kind: 'count', better: 'down' },
+            { label: 'Total peserta', key: 'participants', kind: 'count', better: 'up' },
+            { label: 'Rata-rata peserta per kegiatan', key: 'avgParticipants', kind: 'count', better: 'up' },
+            { label: 'Kualitas rata-rata', key: 'avgQuality', kind: 'score', better: 'up' },
+            { group: 'Kegiatan lain' },
+            { label: 'Kegiatan keuangan', key: 'finance', kind: 'count' },
+            { label: 'Rapat', key: 'meetings', kind: 'count' },
+            { label: 'Notulen', key: 'notulen', kind: 'count' },
+            { group: 'Anggaran', budget: true },
+            { label: 'Rencana penerimaan (RAB)', key: 'inPlan', kind: 'rp', budget: true },
+            { label: 'Realisasi penerimaan', key: 'inAct', kind: 'rp', better: 'up', budget: true },
+            { label: 'Rencana pengeluaran (RAB)', key: 'outPlan', kind: 'rp', budget: true },
+            { label: 'Realisasi pengeluaran', key: 'outAct', kind: 'rp', budget: true }
+        ];
+        const COMPARE_CATS = ['A', 'B', 'C', 'D'];
+        let compareSel = { a: null, b: null };
+
+        function compareStats(year) {
+            const d = reportData(year);
+            const k = reportKpi(d.programs);
+            const cat = {};
+            COMPARE_CATS.forEach(c => {
+                const l = d.programs.filter(p => p.category === c);
+                cat[c] = l.length ? Math.round(l.filter(p => p.kpi && p.kpi.status === 'completed').length / l.length * 100) : null;
+            });
+            const started = d.programs.filter(p => p.kpi && ['in-progress', 'completed', 'delayed'].includes(p.kpi.status)).length;
+            const b = d.budget;
+            return {
+                year: d.year, active: d.active, started, cat, hasBudget: !!b,
+                v: {
+                    total: k.total, completed: k.completed, completion: k.completion, timeliness: k.timeliness, delayed: k.delayed,
+                    participants: k.participants, avgParticipants: k.avgParticipants, avgQuality: Number(k.avgQuality) || 0,
+                    finance: d.finance.length, meetings: d.meetings.length, notulen: d.notulen.length,
+                    inPlan: b ? b.inPlan : null, inAct: b ? b.inAct : null, outPlan: b ? b.outPlan : null, outAct: b ? b.outAct : null
+                }
+            };
+        }
+
+        // Tahun yang punya data apa pun (program, keuangan, rapat, notulen, atau RAB), terbaru di atas
+        function compareYearList() {
+            return reportYears().filter(y => {
+                const d = reportData(y);
+                return d.programs.length || d.finance.length || d.meetings.length || d.notulen.length || d.budget;
+            });
+        }
+
+        function compareFmt(v, kind) {
+            if (v === null || v === undefined) return '–';
+            if (kind === 'pct') return v + '%';
+            if (kind === 'score') return Number(v).toFixed(1) + '/10';
+            if (kind === 'rp') return rupiah(v);
+            return Number(v).toLocaleString('id-ID');
+        }
+
+        // Selisih tahun kedua dikurangi tahun pertama. cls: good/bad/neutral
+        function compareDelta(a, b, row) {
+            if (a === null || a === undefined || b === null || b === undefined) return { text: '–', cls: 'neutral' };
+            const diff = row.kind === 'score' ? Math.round((b - a) * 10) / 10 : b - a;
+            if (!diff) return { text: 'tetap', cls: 'neutral' };
+            const sign = diff > 0 ? '+' : '−', abs = Math.abs(diff);
+            const text = row.kind === 'pct' ? `${sign}${abs} poin`
+                : row.kind === 'score' ? `${sign}${abs.toFixed(1)}`
+                : row.kind === 'rp' ? `${sign}${rupiah(abs)}`
+                : `${sign}${abs.toLocaleString('id-ID')}`;
+            const cls = !row.better ? 'neutral' : ((diff > 0) === (row.better === 'up') ? 'good' : 'bad');
+            return { text, cls };
+        }
+
+        // Baris tabel perbandingan; baris anggaran hanya jika salah satu tahun punya RAB
+        function compareTableRows(A, B, withBudget) {
+            const out = [];
+            COMPARE_ROWS.forEach(r => {
+                if (r.budget && !withBudget) return;
+                if (r.group) { out.push({ group: r.group }); return; }
+                out.push({ label: r.label, a: compareFmt(A.v[r.key], r.kind), b: compareFmt(B.v[r.key], r.kind), delta: compareDelta(A.v[r.key], B.v[r.key], r) });
+            });
+            return out;
+        }
+
+        function compareNotes(A, B) {
+            return [A, B].filter(s => s.active).map(s => s.started
+                ? `Tahun ${s.year} masih berjalan (${s.started} dari ${s.v.total} program sudah dimulai), jadi angkanya akan terus berubah sampai akhir tahun.`
+                : `Tahun ${s.year} masih berjalan dan belum ada program yang dimulai, jadi capaian KPI-nya masih 0. Perbandingan akan lebih bermakna setelah program berjalan.`);
+        }
+
+        function onCompareChange() {
+            compareSel.a = document.getElementById('compareYearA').value;
+            compareSel.b = document.getElementById('compareYearB').value;
+            renderYearCompare();
+        }
+
+        function renderYearCompare() {
+            const box = document.getElementById('kpiCompare');
+            if (!box) return;
+            const selA = document.getElementById('compareYearA'), selB = document.getElementById('compareYearB');
+            const years = compareYearList();
+            if (years.length < 2) {
+                selA.innerHTML = selB.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+                selA.disabled = selB.disabled = true;
+                box.innerHTML = `<p class="compare-empty"><i class="fas fa-box-archive"></i> Belum ada tahun lain untuk dibandingkan. Setelah program tahun ini diarsipkan pada akhir periode, perbandingan antar tahun muncul di sini.</p>`;
+                return;
+            }
+            selA.disabled = selB.disabled = false;
+            if (!years.includes(compareSel.b)) compareSel.b = years[0];
+            if (!years.includes(compareSel.a) || compareSel.a === compareSel.b) compareSel.a = years.find(y => y < compareSel.b) || years.find(y => y !== compareSel.b);
+            const opt = y => `<option value="${y}">${y}${y === String(getDisplayYear()) ? ' (aktif)' : ''}</option>`;
+            selA.innerHTML = years.map(opt).join(''); selA.value = compareSel.a;
+            selB.innerHTML = years.map(opt).join(''); selB.value = compareSel.b;
+            // Tahun lebih lama selalu di kolom kiri, perubahan dihitung ke tahun lebih baru
+            const [ya, yb] = [compareSel.a, compareSel.b].sort();
+            const A = compareStats(ya), B = compareStats(yb);
+            const withBudget = A.hasBudget || B.hasBudget;
+            const rows = compareTableRows(A, B, withBudget);
+            const notes = compareNotes(A, B);
+            const cats = COMPARE_CATS.filter(c => A.cat[c] !== null || B.cat[c] !== null);
+            const bar = (v, cls) => `<div class="compare-bar ${cls}"><div style="width:${v || 0}%"></div></div>`;
+            box.innerHTML = `
+                ${notes.map(n => `<div class="compare-note"><i class="fas fa-circle-info"></i> ${escapeHtml(n)}</div>`).join('')}
+                <div class="compare-table-wrap">
+                    <table class="compare-table">
+                        <thead><tr><th>Indikator</th><th>${ya}</th><th>${yb}</th><th>Perubahan</th></tr></thead>
+                        <tbody>${rows.map(r => r.group
+                            ? `<tr class="compare-group"><td colspan="4">${escapeHtml(r.group)}</td></tr>`
+                            : `<tr><td>${escapeHtml(r.label)}</td><td>${r.a}</td><td>${r.b}</td><td class="compare-delta ${r.delta.cls}">${r.delta.text}</td></tr>`).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                ${cats.length ? `
+                <h4 style="margin-top:24px; color: var(--primary);">Tingkat penyelesaian per kategori</h4>
+                <div class="compare-cats">${cats.map(c => `
+                    <div class="compare-cat">
+                        <h4>${c}. ${CAT_NAMES[c]}</h4>
+                        <div class="compare-bar-row"><span>${ya}</span>${bar(A.cat[c], 'a')}<span>${A.cat[c] === null ? '–' : A.cat[c] + '%'}</span></div>
+                        <div class="compare-bar-row"><span>${yb}</span>${bar(B.cat[c], 'b')}<span>${B.cat[c] === null ? '–' : B.cat[c] + '%'}</span></div>
+                    </div>`).join('')}
+                </div>
+                <p class="compare-legend">Hijau = membaik, merah = menurun, abu-abu = tidak dinilai naik/turunnya (jumlah kegiatan dan anggaran bergantung pada rencana tiap tahun).</p>` : ''}`;
+        }
+
+        // Tahun pembanding untuk Laporan Tahunan: tahun terdekat sebelum tahun laporan
+        function previousCompareYear(year) {
+            return compareYearList().filter(y => y < String(year)).sort().reverse()[0] || null;
+        }
+
         // ==================== LAPORAN TAHUNAN (PDF) ====================
         // Untuk Rapat Pengurus Lengkap: program & KPI, kegiatan keuangan, rapat & notulen, anggaran,
         // dan tanda tangan pengurus. Tahun bisa tahun aktif atau tahun yang sudah diarsipkan.
@@ -8791,6 +9115,10 @@
             const budgetBox = document.getElementById('reportIncBudget');
             budgetBox.disabled = !d.budget;
             if (!d.budget) budgetBox.checked = false; else if (!budgetBox.dataset.touched) budgetBox.checked = true;
+            const prev = previousCompareYear(d.year);
+            const cmpBox = document.getElementById('reportIncCompare');
+            cmpBox.disabled = !prev; cmpBox.checked = !!prev;
+            document.getElementById('reportCompareLabel').textContent = prev ? `Perbandingan dengan tahun ${prev}` : 'Perbandingan dengan tahun sebelumnya (belum ada data tahun sebelumnya)';
             document.getElementById('reportPreview').innerHTML = `
                 <li>${d.programs.length} program</li>
                 <li>${d.finance.length} kegiatan keuangan</li>
@@ -8814,7 +9142,8 @@
                 programs: document.getElementById('reportIncPrograms').checked,
                 finance: document.getElementById('reportIncFinance').checked,
                 meetings: document.getElementById('reportIncMeetings').checked,
-                budget: document.getElementById('reportIncBudget').checked
+                budget: document.getElementById('reportIncBudget').checked,
+                compare: document.getElementById('reportIncCompare').checked
             };
             const d = reportData(year);
             const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
@@ -8880,6 +9209,25 @@
             });
 
             let sec = 2;
+            const prevYear = inc.compare ? previousCompareYear(year) : null;
+            if (prevYear) {
+                heading(`${sec++}. Perbandingan dengan Tahun ${prevYear}`);
+                const A = compareStats(prevYear), B = compareStats(year);
+                const rows = compareTableRows(A, B, inc.budget && (A.hasBudget || B.hasBudget));
+                const notes = compareNotes(A, B);
+                const body = rows.map(r => r.group
+                    ? [{ content: r.group, colSpan: 4, styles: { fontStyle: 'bold', fillColor: [248, 250, 252], textColor: GREY } }]
+                    : [r.label, r.a, r.b, { content: r.delta.text.replace(/\u2212/g, '-'), styles: { fontStyle: 'bold', textColor: r.delta.cls === 'good' ? [5, 150, 105] : r.delta.cls === 'bad' ? [220, 38, 38] : GREY } }]);
+                table({
+                    head: [['Indikator', String(prevYear), String(year), 'Perubahan']],
+                    body,
+                    columnStyles: { 0: { cellWidth: 70 }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' } },
+                    styles: { font: 'helvetica', fontSize: 9, cellPadding: 2, textColor: INK, lineColor: [209, 213, 219], lineWidth: 0.2 }
+                });
+                y -= 4;
+                notes.concat(['Hijau = membaik, merah = menurun, abu-abu = tidak dinilai naik/turunnya.']).forEach(n => para(clean(n), 8.5, GREY));
+                y += 3;
+            }
             if (inc.programs) {
                 heading(`${sec++}. Program Pelayanan dan Capaian KPI`);
                 if (!d.programs.length) para('Tidak ada program untuk tahun ini.', 10, GREY);
