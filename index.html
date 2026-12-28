@@ -2914,6 +2914,37 @@
         .bulk-item-title { flex: 1; font-size: 0.9rem; }
         .bulk-year { font-size: 0.75rem; font-weight: 700; background: #EEF2FF; color: var(--primary); border-radius: 999px; padding: 2px 8px; }
         .bulk-year.unknown { background: #FEF3C7; color: #92400E; }
+
+        /* ===== Data per jemaat ===== */
+        .admin-badge.jemaat, .role-badge.jemaat { background: #0F766E; color: var(--white); }
+        .jemaat-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 16px 0 12px; }
+        .jemaat-tab { border: 1px solid #C7D2FE; background: white; color: var(--primary); border-radius: 999px; padding: 7px 14px; font-size: 0.88rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+        .jemaat-tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .jemaat-table td.num, .jemaat-table th.num { text-align: right; white-space: nowrap; }
+        .jemaat-table td.empty { color: #9CA3AF; }
+        .jemaat-table tfoot td { font-weight: 700; background: #F8FAFC; }
+        .jemaat-btn { border: 1px solid #C7D2FE; background: #EEF2FF; color: #3730A3; border-radius: 8px; padding: 4px 10px; font-size: 0.8rem; cursor: pointer; font-family: inherit; white-space: nowrap; }
+        .jemaat-btn.danger { border-color: #FECACA; background: #FEF2F2; color: #B91C1C; }
+        .jemaat-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+        .jemaat-inline { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); padding: 16px; }
+        .jemaat-inline .form-actions { margin-top: 12px; }
+        .jemaat-muted { color: var(--text-light); font-size: 0.85rem; }
+        .jemaat-in { color: #059669; font-weight: 600; }
+        .jemaat-out { color: #DC2626; font-weight: 600; }
+        .jemaat-text { white-space: pre-wrap; max-width: 320px; font-size: 0.82rem; }
+        .jemaat-table .stack-only { display: none; }
+        @media (max-width: 640px) {
+            .jemaat-table.stack thead { display: none; }
+            .jemaat-table.stack, .jemaat-table.stack tbody, .jemaat-table.stack tfoot, .jemaat-table.stack tr, .jemaat-table.stack td { display: block; width: 100%; }
+            .jemaat-table.stack tr { border-bottom: 1px solid #E5E7EB; padding: 8px 12px; }
+            .jemaat-table.stack td { border: none !important; padding: 3px 0 !important; text-align: left !important; display: flex; justify-content: space-between; gap: 12px; white-space: normal; max-width: none; }
+            .jemaat-table.stack td[data-label]::before { content: attr(data-label); color: var(--text-light); font-size: 0.8rem; font-weight: 400; flex-shrink: 0; }
+            .jemaat-table.stack td.stack-head { align-items: center; font-size: 0.95rem; padding-bottom: 6px !important; }
+            .jemaat-table.stack .stack-hide { display: none !important; }
+            .jemaat-table.stack .stack-only { display: inline-block; }
+            .jemaat-tab { padding: 6px 11px; font-size: 0.82rem; }
+            .budget-toolbar #jemaatExcelBtn { width: auto; }
+        }
 </style>
 </head>
 <body>
@@ -2948,6 +2979,7 @@
             <li><button class="nav-btn" onclick="showView('calendar', event)"><i class="fas fa-calendar-days"></i> Kalender</button></li>
             <li><button class="nav-btn" onclick="showView('finance', event)"><i class="fas fa-coins"></i> Keuangan</button></li>
             <li><button class="nav-btn" id="budgetNavBtn" style="display: none;" onclick="showView('budget', event)"><i class="fas fa-wallet"></i> Anggaran</button></li>
+            <li><button class="nav-btn" id="jemaatNavBtn" style="display: none;" onclick="showView('jemaat', event)"><i class="fas fa-church"></i> Jemaat</button></li>
             <li><button class="nav-btn" onclick="showView('meetings', event)"><i class="fas fa-users"></i> Rapat & Notulen</button></li>
             <li><button class="nav-btn admin-only" id="kpiNavBtn" onclick="showView('kpi', event)"><i class="fas fa-chart-line"></i> KPI</button></li>
             <li><button class="nav-btn admin-only" id="archiveNavBtn" onclick="showView('archive', event)"><i class="fas fa-box-archive"></i> Arsip</button></li>
@@ -3193,6 +3225,19 @@
             <div id="budgetContent"></div>
         </div>
 
+        <div id="jemaat" class="view-section">
+            <div class="budget-head">
+                <h2 class="section-title" style="margin-bottom: 0;"><i class="fas fa-church"></i> Laporan Jemaat</h2>
+                <div class="budget-toolbar">
+                    <select id="jemaatSelect" onchange="changeJemaat(this.value)" aria-label="Pilih jemaat"></select>
+                    <select id="jemaatYearSelect" onchange="changeJemaatYear(this.value)" aria-label="Pilih tahun"></select>
+                    <button type="button" class="btn btn-secondary" id="jemaatExcelBtn" onclick="downloadJemaatExcel()"><i class="fas fa-file-excel"></i> Unduh Excel</button>
+                </div>
+            </div>
+            <p class="budget-note" id="jemaatNote"></p>
+            <div id="jemaatContent"></div>
+        </div>
+
         <div id="calendar" class="view-section">
             <h2 class="section-title"><i class="fas fa-calendar-days"></i> Kalender Kegiatan</h2>
             <div class="cal-toolbar">
@@ -3232,6 +3277,7 @@
                         <option value="Arsip">Arsip</option>
                         <option value="Pengaturan">Pengaturan</option>
                         <option value="Anggaran">Anggaran</option>
+                        <option value="Jemaat">Jemaat</option>
                         <option value="Akun">Akun</option>
                     </select>
                     <input type="search" id="historySearch" oninput="renderHistory()" class="history-filter" placeholder="Cari judul atau nama pengurus…" aria-label="Cari di riwayat">
@@ -3638,16 +3684,41 @@
 
                     <div class="form-group">
                         <label>Hak Akses (Role) *</label>
-                        <select id="userRole" required>
+                        <select id="userRole" required onchange="toggleUserJemaat()">
                             <option value="admin">Admin (Akses Penuh)</option>
                             <option value="editor">Editor (Input Data & Program)</option>
                             <option value="viewer">Viewer (Hanya Melihat Data)</option>
+                            <option value="jemaat">PSM Jemaat (Mengisi Laporan Jemaatnya)</option>
                         </select>
+                    </div>
+
+                    <div class="form-group" id="userJemaatGroup" style="display: none;">
+                        <label>Jemaat *</label>
+                        <select id="userJemaat"></select>
+                        <p style="font-size: 0.8rem; color: var(--text-light); margin-top: 5px;">Akun ini hanya bisa mengisi laporan jemaat yang dipilih. Program Resort, anggaran, arsip, dan riwayat tidak bisa diubah atau dilihat.</p>
                     </div>
 
                     <div class="form-actions">
                         <button type="button" class="btn btn-secondary" onclick="closeUserModal()">Batal</button>
                         <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan User</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="jemaatModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-close" onclick="closeJemaatModal()">&times;</span>
+                <h2 id="jemaatModalTitle"></h2>
+            </div>
+            <div class="modal-body">
+                <form id="jemaatForm" onsubmit="saveJemaatForm(event)">
+                    <div id="jemaatFormBody"></div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeJemaatModal()">Batal</button>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button>
                     </div>
                 </form>
             </div>
@@ -3803,6 +3874,7 @@
                         <label class="budget-check"><input type="checkbox" id="reportIncMeetings" checked> Rapat &amp; notulen</label>
                         <label class="budget-check"><input type="checkbox" id="reportIncBudget" checked onchange="this.dataset.touched = '1'"> Anggaran (rencana &amp; realisasi)</label>
                         <label class="budget-check"><input type="checkbox" id="reportIncCompare" checked> <span id="reportCompareLabel">Perbandingan dengan tahun sebelumnya</span></label>
+                        <label class="budget-check"><input type="checkbox" id="reportIncJemaat" checked> <span id="reportJemaatLabel">Laporan per jemaat</span></label>
                     </div>
                     <div class="form-actions">
                         <button type="button" class="btn btn-secondary" onclick="closeReportModal()">Batal</button>
@@ -5009,7 +5081,7 @@
         // ==================== ADMIN & ROLE MANAGEMENT ====================
         // ==================== LOGIN (FIREBASE AUTHENTICATION) ====================
         const auth = firebase.auth();
-        const VALID_ROLES = ['admin', 'editor', 'viewer'];
+        const VALID_ROLES = ['admin', 'editor', 'viewer', 'jemaat'];
         let authUser = null;        // akun Firebase yang sedang login
         let authProfile = null;     // { name, email, role } dari gsm_roles/<uid>
         let ownRoleRef = null;      // pemantau hak akses akun sendiri (perubahan langsung berlaku)
@@ -5177,14 +5249,18 @@
             document.body.classList.toggle('can-edit', isAdmin);
             if (role === 'admin' && dataLoaded) setTimeout(migrateNotulenFiles, 1500);
             const budgetNav = document.getElementById('budgetNavBtn');
-            if (budgetNav) budgetNav.style.display = role ? '' : 'none';
-            if (role) startBudgetListener();
+            if (budgetNav) budgetNav.style.display = isPengurus() ? '' : 'none';
+            if (isPengurus()) startBudgetListener(); else stopBudgetListener();
+            const jemaatNav = document.getElementById('jemaatNavBtn');
+            if (jemaatNav) jemaatNav.style.display = (isPengurus() || myJemaat()) ? '' : 'none';
+            startJemaatListener();
+            if (role === 'jemaat' && !jemaatLanded) { jemaatLanded = true; setTimeout(() => { if (dataLoaded) showView('jemaat'); }, 0); }
             
             const badge = document.getElementById('adminBadge');
             if(badge) badge.className = `admin-badge show ${role}`;
             
             const badgeText = document.getElementById('adminBadgeText');
-            if(badgeText) badgeText.textContent = `${username} (${role.toUpperCase()})`;
+            if(badgeText) badgeText.textContent = `${username} (${roleLabel(role, authProfile && authProfile.jemaat).toUpperCase()})`;
 
             // General Admin/Editor UI changes
             if (isAdmin) {
@@ -5262,6 +5338,11 @@
             stopBudgetListener();
             const budgetNav = document.getElementById('budgetNavBtn');
             if (budgetNav) budgetNav.style.display = 'none';
+            stopJemaatListener();
+            jemaatLanded = false;
+            const jemaatNav = document.getElementById('jemaatNavBtn');
+            if (jemaatNav) jemaatNav.style.display = 'none';
+            if (document.getElementById('jemaat').classList.contains('active')) showView('dashboard');
             stopHistoryListener();
             
             const badge = document.getElementById('adminBadge');
@@ -5332,7 +5413,12 @@
                 showToast('Akses ditolak! Riwayat hanya untuk admin/editor.', 'error');
                 return;
             }
-            if (viewId === 'budget' && !currentUserRole) {
+            if (viewId === 'jemaat' && !(isPengurus() || myJemaat())) {
+                showToast('Laporan Jemaat hanya untuk pengurus dan PSM jemaat. Silakan login.', 'error');
+                return;
+            }
+            if (viewId === 'jemaat') { startJemaatListener(); setTimeout(renderJemaat, 0); }
+            if (viewId === 'budget' && !isPengurus()) {
                 showToast('Halaman Anggaran hanya untuk pengurus. Silakan login.', 'error');
                 return;
             }
@@ -5396,7 +5482,7 @@
             return accountCreatorApp.auth();
         }
 
-        const ROLE_ORDER = { admin: 0, editor: 1, viewer: 2 };
+        const ROLE_ORDER = { admin: 0, editor: 1, viewer: 2, jemaat: 3 };
         function roleEntries() {
             return Object.entries(rolesData || {})
                 .filter(([, r]) => r && VALID_ROLES.includes(r.role))
@@ -5422,7 +5508,7 @@
                 <tr>
                     <td><strong>${escapeHtml(u.name || '-')}</strong>${isMe ? ' <small style="color: var(--text-light);">(Anda)</small>' : ''}</td>
                     <td>${escapeHtml(u.email || '-')}</td>
-                    <td><span class="role-badge ${escapeHtml(u.role)}">${escapeHtml(u.role.toUpperCase())}</span></td>
+                    <td><span class="role-badge ${escapeHtml(u.role)}">${escapeHtml(roleLabel(u.role, u.jemaat))}</span></td>
                     <td style="white-space: nowrap;">
                         <button class="btn btn-warning" style="padding: 5px 10px; font-size: 0.8rem;" onclick="openEditUserModal('${escapeHtml(uid)}')"><i class="fas fa-edit"></i> Edit</button>
                         <button class="btn btn-info" style="padding: 5px 10px; font-size: 0.8rem;" onclick="sendUserPasswordReset('${escapeHtml(uid)}')" title="Kirim email untuk membuat password baru"><i class="fas fa-key"></i> Reset</button>
@@ -5439,6 +5525,7 @@
             document.getElementById('userPasswordGroup').style.display = 'block';
             document.getElementById('userPassword').required = true;
             document.getElementById('userModalTitle').innerHTML = '<i class="fas fa-user-plus"></i> Tambah Akun Pengurus';
+            toggleUserJemaat();
             document.getElementById('userModal').style.display = 'flex';
         }
 
@@ -5453,6 +5540,7 @@
             document.getElementById('userPasswordGroup').style.display = 'none';
             document.getElementById('userPassword').required = false;
             document.getElementById('userRole').value = user.role;
+            toggleUserJemaat(user.jemaat);
             document.getElementById('userModalTitle').innerHTML = '<i class="fas fa-user-edit"></i> Edit Akun Pengurus';
             document.getElementById('userModal').style.display = 'flex';
         }
@@ -5470,6 +5558,8 @@
             const email = document.getElementById('userEmail').value.trim().toLowerCase();
             const pass = document.getElementById('userPassword').value;
             const role = document.getElementById('userRole').value;
+            const jemaat = role === 'jemaat' ? document.getElementById('userJemaat').value : null;
+            if (role === 'jemaat' && !JEMAAT_NAME[jemaat]) { showToast('Pilih jemaat untuk akun PSM Jemaat.', 'error'); return; }
             const submitBtn = this.querySelector('button[type="submit"]');
 
             if (uid) {
@@ -5481,8 +5571,8 @@
                     return;
                 }
                 try {
-                    await db.ref('gsm_roles/' + uid).update({ name, role, updatedAt: new Date().toISOString() });
-                    logEvent('Akun', 'ubah', `${name || current.email} (${role})`, current.role !== role ? ['peran'] : ['nama']);
+                    await db.ref('gsm_roles/' + uid).update({ name, role, jemaat: jemaat || null, updatedAt: new Date().toISOString() });
+                    logEvent('Akun', 'ubah', `${name || current.email} (${role === 'jemaat' ? roleLabel(role, jemaat) : role})`, current.role !== role || (current.jemaat || null) !== jemaat ? ['peran'] : ['nama']);
                     showToast('Data akun berhasil diperbarui!', 'success');
                     closeUserModal();
                 } catch (err) {
@@ -5503,12 +5593,12 @@
                 const cred = await creator.createUserWithEmailAndPassword(email, pass);
                 const newUid = cred.user.uid;
                 await creator.signOut();
-                await db.ref('gsm_roles/' + newUid).set({
+                await db.ref('gsm_roles/' + newUid).set(Object.assign({
                     name, email, role,
                     createdAt: new Date().toISOString(),
                     createdBy: currentUserName()
-                });
-                logEvent('Akun', 'buat', `${name} (${role})`);
+                }, jemaat ? { jemaat } : {}));
+                logEvent('Akun', 'buat', `${name} (${role === 'jemaat' ? roleLabel(role, jemaat) : role})`);
                 showToast(`Akun ${name} berhasil dibuat. Sampaikan email & password awal secara pribadi.`, 'success');
                 closeUserModal();
             } catch (err) {
@@ -8116,7 +8206,7 @@
         function budgetCanEdit() { return currentUserRole === 'admin' || currentUserRole === 'editor'; }
 
         function startBudgetListener() {
-            if (budgetRef || !currentUserRole) return;
+            if (budgetRef || !isPengurus()) return;
             budgetLoading = true;
             budgetError = null;
             budgetRef = db.ref('gsm_budget');
@@ -8223,7 +8313,7 @@
                 sel.innerHTML = years.map(y => `<option value="${y}" ${y === budgetYear ? 'selected' : ''}>RAB ${y}</option>`).join('');
                 sel.style.display = years.length ? '' : 'none';
             }
-            if (!currentUserRole) { box.innerHTML = '<div class="budget-empty">Halaman Anggaran hanya untuk pengurus. Silakan login.</div>'; return; }
+            if (!isPengurus()) { box.innerHTML = '<div class="budget-empty">Halaman Anggaran hanya untuk pengurus. Silakan login.</div>'; return; }
             if (budgetError) { box.innerHTML = `<div class="budget-empty">Anggaran belum bisa dibuka (${escapeHtml(budgetError)}).</div>`; return; }
             if (budgetLoading) { box.innerHTML = '<div class="budget-empty">Memuat anggaran…</div>'; return; }
             if (!budgetYear) {
@@ -8693,7 +8783,7 @@
 
         // Ringkasan anggaran untuk jendela detail Program/Keuangan/Rapat (hanya pengurus)
         function budgetForItem(type, id) {
-            if (!currentUserRole || !budgetYear || !budgetAll[budgetYear]) return null;
+            if (!isPengurus() || !budgetYear || !budgetAll[budgetYear]) return null;
             const c = budgetCalc(budgetAll[budgetYear]);
             const ls = c.lines.filter(l => (l.links || []).some(k => k.type === type && Number(k.id) === Number(id)));
             if (!ls.length) return null;
@@ -8903,6 +8993,388 @@
         }
 
 
+        // ==================== DATA PER JEMAAT ====================
+        // Laporan bulanan, partisipasi di program Resort, data guru & anak, dan kas SM tiap jemaat.
+        // Disimpan di gsm_jemaat/<jemaat>/<tahun>/... ; akun PSM jemaat hanya bisa membaca & mengisi jemaatnya sendiri.
+        const JEMAAT_LIST = [
+            { id: 'tangerang', name: 'GKPS Tangerang' },
+            { id: 'graharaya', name: 'GKPS Graha Raya' },
+            { id: 'pasarkemis', name: 'GKPS Pasar Kemis' },
+            { id: 'serang', name: 'GKPS Serang' },
+            { id: 'tigaraksa', name: 'GKPS Tigaraksa' },
+            { id: 'bsd', name: 'Persiapan BSD' }
+        ];
+        const JEMAAT_NAME = Object.fromEntries(JEMAAT_LIST.map(j => [j.id, j.name]));
+        const MONTH_KEYS = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));   // MONTH_NAMES didefinisikan di bagian Kalender
+        const JEMAAT_TABS = [
+            { id: 'monthly', label: 'Laporan Bulanan', icon: 'fa-calendar-check' },
+            { id: 'participation', label: 'Partisipasi Program Resort', icon: 'fa-people-group' },
+            { id: 'profile', label: 'Guru & Anak SM', icon: 'fa-children' },
+            { id: 'cash', label: 'Kas SM Jemaat', icon: 'fa-coins' }
+        ];
+        let jemaatRef = null, jemaatRefPath = null, jemaatAll = {}, jemaatLoading = false, jemaatError = null;
+        let jemaatSel = null, jemaatYear = null, jemaatTab = 'monthly', jemaatModalCtx = null, jemaatLanded = false;
+
+        function isPengurus() { return ['admin', 'editor', 'viewer'].includes(currentUserRole); }
+        function myJemaat() {
+            const j = currentUserRole === 'jemaat' && authProfile ? authProfile.jemaat : null;
+            return j && JEMAAT_NAME[j] ? j : null;
+        }
+        function canEditJemaat(j) { return isAdmin || (!!myJemaat() && myJemaat() === j); }
+        function roleLabel(role, jemaat) {
+            if (role === 'jemaat') return 'PSM ' + (JEMAAT_NAME[jemaat] || 'Jemaat');
+            return String(role || '').toUpperCase();
+        }
+
+        function toggleUserJemaat(value) {
+            const isJ = document.getElementById('userRole').value === 'jemaat';
+            const sel = document.getElementById('userJemaat');
+            if (!sel.options.length) sel.innerHTML = '<option value="">— pilih jemaat —</option>' + JEMAAT_LIST.map(j => `<option value="${j.id}">${escapeHtml(j.name)}</option>`).join('');
+            if (value !== undefined) sel.value = value || '';
+            document.getElementById('userJemaatGroup').style.display = isJ ? 'block' : 'none';
+            sel.required = isJ;
+        }
+
+        function startJemaatListener() {
+            const own = myJemaat();
+            const path = isPengurus() ? 'gsm_jemaat' : own ? 'gsm_jemaat/' + own : null;
+            if (jemaatRef && jemaatRefPath === path) return;
+            stopJemaatListener();
+            if (!path) return;
+            jemaatLoading = true; jemaatError = null; jemaatRefPath = path;
+            jemaatRef = db.ref(path);
+            jemaatRef.on('value', snap => {
+                const v = snap.val() || {};
+                jemaatAll = own && !isPengurus() ? { [own]: v } : v;
+                jemaatLoading = false;
+                renderJemaat();
+            }, err => {
+                jemaatLoading = false; jemaatRef = null; jemaatRefPath = null;
+                jemaatError = (err && err.message) || 'akses ditolak';
+                renderJemaat();
+            });
+        }
+
+        function stopJemaatListener() {
+            if (jemaatRef) { jemaatRef.off(); }
+            jemaatRef = null; jemaatRefPath = null; jemaatAll = {}; jemaatSel = null; jemaatError = null;
+        }
+
+        function jemaatData(j, y) { return ((jemaatAll || {})[j] || {})[String(y)] || {}; }
+
+        function jemaatYears() {
+            const ys = new Set([String(getDisplayYear() || new Date().getFullYear())]);
+            reportYears().forEach(y => ys.add(y));
+            Object.values(jemaatAll || {}).forEach(byYear => Object.keys(byYear || {}).forEach(y => { if (/^\d{4}$/.test(y)) ys.add(y); }));
+            return [...ys].sort().reverse();
+        }
+
+        function jemaatPrograms(y) {
+            const d = reportData(y);
+            return d.programs.slice().sort((a, b) => String(a.category || '').localeCompare(String(b.category || '')));
+        }
+
+        // Ringkasan satu jemaat dalam satu tahun
+        function jemaatSummary(j, y) {
+            const d = jemaatData(j, y);
+            const monthly = d.monthly || {};
+            const filled = MONTH_KEYS.filter(k => monthly[k]);
+            const avg = key => {
+                const vals = filled.map(k => Number(monthly[k][key]) || 0).filter(v => v > 0);
+                return vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
+            };
+            const part = Object.values(d.participation || {});
+            const cash = Object.values(d.cash || {});
+            const cashIn = cash.filter(t => t.kind === 'in').reduce((a, t) => a + (Number(t.amount) || 0), 0);
+            const cashOut = cash.filter(t => t.kind === 'out').reduce((a, t) => a + (Number(t.amount) || 0), 0);
+            return {
+                teachers: Number((d.profile || {}).teachers) || 0,
+                children: Number((d.profile || {}).children) || 0,
+                months: filled.length,
+                services: filled.reduce((a, k) => a + (Number(monthly[k].services) || 0), 0),
+                avgChildren: avg('children'), avgTeachers: avg('teachers'),
+                partChildren: part.reduce((a, p) => a + (Number(p.children) || 0), 0),
+                partTeachers: part.reduce((a, p) => a + (Number(p.teachers) || 0), 0),
+                programs: part.filter(p => (Number(p.children) || 0) + (Number(p.teachers) || 0) > 0).length,
+                cashIn, cashOut, cash: cashIn - cashOut
+            };
+        }
+
+        function changeJemaat(v) { jemaatSel = v; renderJemaat(); }
+        function changeJemaatYear(v) { jemaatYear = v; renderJemaat(); }
+        function setJemaatTab(t) { jemaatTab = t; renderJemaat(); }
+
+        const fmtNum = v => (Number(v) || 0).toLocaleString('id-ID');
+        const cellNum = (v, label) => { const l = label ? ` data-label="${label}"` : ''; return Number(v) ? `<td class="num"${l}>${fmtNum(v)}</td>` : `<td class="num empty"${l}>–</td>`; };
+
+        function renderJemaat() {
+            const box = document.getElementById('jemaatContent');
+            if (!box) return;
+            const own = myJemaat();
+            const pengurus = isPengurus();
+            const note = document.getElementById('jemaatNote');
+            if (!pengurus && !own) {
+                box.innerHTML = currentUserRole === 'jemaat'
+                    ? '<div class="budget-empty">Akun ini belum dihubungkan ke jemaat mana pun. Hubungi Super Admin.</div>'
+                    : '<div class="budget-empty">Laporan Jemaat hanya untuk pengurus dan PSM jemaat. Silakan login.</div>';
+                return;
+            }
+            // Pilihan jemaat & tahun
+            if (own && !pengurus) jemaatSel = own;
+            else if (!jemaatSel || (jemaatSel !== 'all' && !JEMAAT_NAME[jemaatSel])) jemaatSel = 'all';
+            const years = jemaatYears();
+            if (!jemaatYear || !years.includes(jemaatYear)) jemaatYear = String(getDisplayYear() || years[0]);
+            const sel = document.getElementById('jemaatSelect');
+            sel.innerHTML = (pengurus ? '<option value="all">Rekap semua jemaat</option>' : '') +
+                JEMAAT_LIST.filter(j => pengurus || j.id === own).map(j => `<option value="${j.id}">${escapeHtml(j.name)}</option>`).join('');
+            sel.value = jemaatSel; sel.disabled = !pengurus;
+            const ysel = document.getElementById('jemaatYearSelect');
+            ysel.innerHTML = years.map(y => `<option value="${y}">${y}${y === String(getDisplayYear()) ? ' (aktif)' : ''}</option>`).join('');
+            ysel.value = jemaatYear;
+            document.getElementById('jemaatExcelBtn').style.display = pengurus ? '' : 'none';
+            note.innerHTML = pengurus
+                ? '<i class="fas fa-lock"></i> Hanya terlihat oleh pengurus Resort dan PSM jemaat masing-masing. PSM jemaat hanya bisa melihat & mengisi data jemaatnya sendiri.'
+                : `<i class="fas fa-lock"></i> Anda masuk sebagai PSM <strong>${escapeHtml(JEMAAT_NAME[own])}</strong>. Data di sini hanya terlihat oleh jemaat Anda dan pengurus Resort.`;
+            if (jemaatError) { box.innerHTML = `<div class="budget-empty">Data jemaat belum bisa dibuka (${escapeHtml(jemaatError)}).</div>`; return; }
+            if (jemaatLoading) { box.innerHTML = '<div class="budget-empty">Memuat data jemaat…</div>'; return; }
+            box.innerHTML = jemaatSel === 'all' ? jemaatRekapHtml(jemaatYear) : jemaatDetailHtml(jemaatSel, jemaatYear);
+        }
+
+        function jemaatRekapHtml(y) {
+            const rows = JEMAAT_LIST.map(j => ({ j, s: jemaatSummary(j.id, y) }));
+            const tot = k => rows.reduce((a, r) => a + r.s[k], 0);
+            const any = rows.some(r => r.s.months || r.s.teachers || r.s.children || r.s.programs || r.s.cashIn || r.s.cashOut);
+            const progs = jemaatPrograms(y);
+            const partRows = progs.map(p => ({ p, vals: JEMAAT_LIST.map(j => { const x = (jemaatData(j.id, y).participation || {})[p.id] || {}; return (Number(x.children) || 0) + (Number(x.teachers) || 0); }) }))
+                .filter(r => r.vals.some(v => v > 0));
+            return `
+                ${any ? '' : `<div class="compare-note"><i class="fas fa-circle-info"></i> Belum ada jemaat yang mengisi laporan untuk tahun ${escapeHtml(y)}. Buat akun <strong>PSM Jemaat</strong> di menu Users, atau pilih sebuah jemaat di atas untuk mengisinya sebagai pengurus Resort.</div>`}
+                <h3 class="budget-section-title">Rekap ${escapeHtml(y)}</h3>
+                <div class="budget-table-wrap"><table class="budget-table jemaat-table">
+                    <thead><tr><th>Jemaat</th><th class="num">Guru</th><th class="num">Anak</th><th class="num">Laporan bulanan</th><th class="num">Rata-rata anak hadir</th><th class="num">Rata-rata guru hadir</th><th class="num">Peserta program Resort</th><th class="num">Saldo kas SM</th><th></th></tr></thead>
+                    <tbody>${rows.map(({ j, s }) => `<tr>
+                        <td><strong>${escapeHtml(j.name)}</strong></td>${cellNum(s.teachers)}${cellNum(s.children)}
+                        <td class="num ${s.months ? '' : 'empty'}">${s.months}/12</td>${cellNum(s.avgChildren)}${cellNum(s.avgTeachers)}${cellNum(s.partChildren + s.partTeachers)}
+                        <td class="num ${s.cashIn || s.cashOut ? '' : 'empty'}">${s.cashIn || s.cashOut ? rupiah(s.cash) : '–'}</td>
+                        <td><button type="button" class="jemaat-btn" onclick="changeJemaat('${j.id}')">Buka</button></td></tr>`).join('')}</tbody>
+                    <tfoot><tr><td>Total Resort</td>${cellNum(tot('teachers'))}${cellNum(tot('children'))}<td></td>${cellNum(tot('avgChildren'))}${cellNum(tot('avgTeachers'))}${cellNum(tot('partChildren') + tot('partTeachers'))}<td class="num">${rupiah(tot('cash'))}</td><td></td></tr></tfoot>
+                </table></div>
+                <h3 class="budget-section-title">Rata-rata anak hadir per bulan</h3>
+                <div class="budget-table-wrap"><table class="budget-table jemaat-table">
+                    <thead><tr><th>Jemaat</th>${MONTH_NAMES.map(m => `<th class="num">${m.slice(0, 3)}</th>`).join('')}</tr></thead>
+                    <tbody>${JEMAAT_LIST.map(j => { const m = jemaatData(j.id, y).monthly || {}; return `<tr><td>${escapeHtml(j.name)}</td>${MONTH_KEYS.map(k => cellNum(m[k] && m[k].children)).join('')}</tr>`; }).join('')}</tbody>
+                </table></div>
+                <h3 class="budget-section-title">Peserta per program Resort (anak + guru)</h3>
+                ${partRows.length ? `<div class="budget-table-wrap"><table class="budget-table jemaat-table">
+                    <thead><tr><th>Program</th>${JEMAAT_LIST.map(j => `<th class="num">${escapeHtml(j.name.replace('GKPS ', ''))}</th>`).join('')}<th class="num">Total</th></tr></thead>
+                    <tbody>${partRows.map(r => `<tr><td>${escapeHtml(r.p.title)}</td>${r.vals.map(cellNum).join('')}${cellNum(r.vals.reduce((a, b) => a + b, 0))}</tr>`).join('')}</tbody>
+                </table></div>` : '<p class="jemaat-muted">Belum ada partisipasi program yang dicatat.</p>'}`;
+        }
+
+        function jemaatDetailHtml(j, y) {
+            const s = jemaatSummary(j, y);
+            const d = jemaatData(j, y);
+            const edit = canEditJemaat(j);
+            const card = (label, value) => `<div class="budget-card"><span class="jemaat-muted">${label}</span><strong style="font-size:1.3rem">${value}</strong></div>`;
+            let body = '';
+            if (jemaatTab === 'monthly') {
+                const m = d.monthly || {};
+                body = `<div class="budget-table-wrap"><table class="budget-table jemaat-table stack">
+                    <thead><tr><th>Bulan</th><th class="num">Kebaktian SM</th><th class="num">Rata-rata anak hadir</th><th class="num">Rata-rata guru hadir</th><th>Kegiatan lain</th><th>Catatan</th><th></th></tr></thead>
+                    <tbody>${MONTH_KEYS.map((k, i) => { const r = m[k]; return `<tr>
+                        <td class="stack-head"><strong>${MONTH_NAMES[i]}</strong>${edit ? `<button type="button" class="jemaat-btn stack-only" onclick="openJemaatMonth('${k}')">${r ? 'Ubah' : 'Isi'}</button>` : ''}</td>${cellNum(r && r.services, 'Kebaktian SM')}${cellNum(r && r.children, 'Rata-rata anak hadir')}${cellNum(r && r.teachers, 'Rata-rata guru hadir')}
+                        <td class="jemaat-text ${r && r.activities ? '' : 'stack-hide'}" data-label="Kegiatan lain">${r && r.activities ? escapeHtml(r.activities) : '<span class="jemaat-muted">–</span>'}</td>
+                        <td class="jemaat-text ${r && r.notes ? '' : 'stack-hide'}" data-label="Catatan">${r && r.notes ? escapeHtml(r.notes) : '<span class="jemaat-muted">–</span>'}</td>
+                        <td class="stack-hide">${edit ? `<button type="button" class="jemaat-btn" onclick="openJemaatMonth('${k}')">${r ? 'Ubah' : 'Isi'}</button>` : ''}</td></tr>`; }).join('')}</tbody>
+                </table></div>`;
+            } else if (jemaatTab === 'participation') {
+                const progs = jemaatPrograms(y);
+                const part = d.participation || {};
+                body = progs.length ? `<div class="budget-table-wrap"><table class="budget-table jemaat-table stack">
+                    <thead><tr><th>Program Resort</th><th>Waktu</th><th class="num">Anak</th><th class="num">Guru</th><th>Catatan</th><th></th></tr></thead>
+                    <tbody>${progs.map(p => { const r = part[p.id]; return `<tr>
+                        <td class="stack-head"><span><strong>${escapeHtml(p.category || '')}.</strong> ${escapeHtml(p.title)}</span>${edit ? `<button type="button" class="jemaat-btn stack-only" onclick="openJemaatPart(${Number(p.id)})">${r ? 'Ubah' : 'Isi'}</button>` : ''}</td><td class="jemaat-text" data-label="Waktu">${escapeHtml(p.date || '')}</td>
+                        ${cellNum(r && r.children, 'Anak')}${cellNum(r && r.teachers, 'Guru')}
+                        <td class="jemaat-text ${r && r.notes ? '' : 'stack-hide'}" data-label="Catatan">${r && r.notes ? escapeHtml(r.notes) : '<span class="jemaat-muted">–</span>'}</td>
+                        <td class="stack-hide">${edit ? `<button type="button" class="jemaat-btn" onclick="openJemaatPart(${Number(p.id)})">${r ? 'Ubah' : 'Isi'}</button>` : ''}</td></tr>`; }).join('')}</tbody>
+                    <tfoot><tr><td colspan="2" class="stack-head">Total</td>${cellNum(s.partChildren, 'Anak')}${cellNum(s.partTeachers, 'Guru')}<td colspan="2" class="stack-hide"></td></tr></tfoot>
+                </table></div>` : `<div class="budget-empty">Belum ada program Resort untuk tahun ${escapeHtml(y)}.</div>`;
+            } else if (jemaatTab === 'profile') {
+                const pr = d.profile || {};
+                body = `<div class="jemaat-inline">
+                    <p class="jemaat-muted" style="margin-bottom:10px">Jumlah yang terdaftar di jemaat (bukan daftar nama). Perbarui bila ada perubahan.</p>
+                    <form onsubmit="saveJemaatProfile(event)">
+                        <div class="jemaat-form-grid">
+                            <div class="form-group"><label>Guru SM terdaftar</label><input type="number" min="0" step="1" id="jemaatTeachers" value="${Number(pr.teachers) || ''}" ${edit ? '' : 'disabled'}></div>
+                            <div class="form-group"><label>Anak SM terdaftar</label><input type="number" min="0" step="1" id="jemaatChildren" value="${Number(pr.children) || ''}" ${edit ? '' : 'disabled'}></div>
+                        </div>
+                        <div class="form-group"><label>Catatan</label><textarea id="jemaatProfileNotes" rows="2" ${edit ? '' : 'disabled'} placeholder="Contoh: 3 kelas (Indria, Pratama, Madya)">${escapeHtml(pr.notes || '')}</textarea></div>
+                        ${pr.updatedBy ? `<p class="jemaat-muted">Terakhir diperbarui oleh ${escapeHtml(pr.updatedBy)}${pr.updatedAt ? ', ' + escapeHtml(new Date(pr.updatedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })) : ''}</p>` : ''}
+                        ${edit ? '<div class="form-actions"><button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button></div>' : ''}
+                    </form></div>`;
+            } else {
+                const tx = Object.entries(d.cash || {}).map(([id, t]) => ({ id, ...t })).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+                let bal = 0;
+                body = `${edit ? '<div style="margin-bottom:10px"><button type="button" class="btn btn-primary" onclick="openJemaatCash()"><i class="fas fa-plus"></i> Catat kas</button></div>' : ''}
+                    ${tx.length ? `<div class="budget-table-wrap"><table class="budget-table jemaat-table stack">
+                    <thead><tr><th>Tanggal</th><th>Keterangan</th><th class="num">Masuk</th><th class="num">Keluar</th><th class="num">Saldo</th><th></th></tr></thead>
+                    <tbody>${tx.map(t => { const a = Number(t.amount) || 0; bal += t.kind === 'in' ? a : -a; return `<tr>
+                        <td class="stack-head" style="white-space:nowrap"><span>${escapeHtml(t.date ? new Date(t.date + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '')}</span>${edit ? `<button type="button" class="jemaat-btn danger stack-only" onclick="deleteJemaatCash('${escapeHtml(t.id)}')" aria-label="Hapus"><i class="fas fa-trash"></i></button>` : ''}</td>
+                        <td class="jemaat-text" data-label="Keterangan">${escapeHtml(t.desc || '')}</td>
+                        <td class="num jemaat-in ${t.kind === 'in' ? '' : 'stack-hide'}" data-label="Masuk">${t.kind === 'in' ? rupiah(a) : ''}</td><td class="num jemaat-out ${t.kind === 'out' ? '' : 'stack-hide'}" data-label="Keluar">${t.kind === 'out' ? rupiah(a) : ''}</td><td class="num" data-label="Saldo">${rupiah(bal)}</td>
+                        <td class="stack-hide">${edit ? `<button type="button" class="jemaat-btn danger" onclick="deleteJemaatCash('${escapeHtml(t.id)}')" aria-label="Hapus"><i class="fas fa-trash"></i></button>` : ''}</td></tr>`; }).join('')}</tbody>
+                    <tfoot><tr><td colspan="2" class="stack-head">Total</td><td class="num" data-label="Masuk">${rupiah(s.cashIn)}</td><td class="num" data-label="Keluar">${rupiah(s.cashOut)}</td><td class="num" data-label="Saldo">${rupiah(s.cash)}</td><td class="stack-hide"></td></tr></tfoot>
+                </table></div>` : '<div class="budget-empty">Belum ada catatan kas. Catat saldo awal sebagai pemasukan "Saldo awal".</div>'}`;
+            }
+            return `
+                <div class="budget-cards">
+                    ${card('Guru / anak terdaftar', `${fmtNum(s.teachers)} / ${fmtNum(s.children)}`)}
+                    ${card('Laporan bulanan terisi', `${s.months}/12`)}
+                    ${card('Rata-rata anak hadir', fmtNum(s.avgChildren))}
+                    ${card('Peserta program Resort', fmtNum(s.partChildren + s.partTeachers))}
+                    ${card('Saldo kas SM', rupiah(s.cash))}
+                </div>
+                ${edit ? '' : '<p class="jemaat-muted"><i class="fas fa-eye"></i> Hanya melihat. Data jemaat ini diisi oleh PSM jemaat atau Admin/Editor Resort.</p>'}
+                <div class="jemaat-tabs" role="tablist">${JEMAAT_TABS.map(t => `<button type="button" role="tab" class="jemaat-tab ${jemaatTab === t.id ? 'active' : ''}" onclick="setJemaatTab('${t.id}')"><i class="fas ${t.icon}"></i> ${t.label}</button>`).join('')}</div>
+                ${body}`;
+        }
+
+        // ---- Penyimpanan ----
+        function jemaatPath(sub) { return `gsm_jemaat/${jemaatSel}/${jemaatYear}${sub ? '/' + sub : ''}`; }
+        function jemaatStamp(obj) { return Object.assign(obj, { updatedBy: currentUserName(), updatedAt: new Date().toISOString() }); }
+        function jemaatSave(sub, value, action, title) {
+            if (!canEditJemaat(jemaatSel)) { showToast('Anda tidak bisa mengubah data jemaat ini.', 'error'); return Promise.resolve(false); }
+            return Promise.resolve(db.ref(jemaatPath(sub)).set(value)).then(() => {
+                logEvent('Jemaat', action, `${JEMAAT_NAME[jemaatSel]} ${jemaatYear}: ${title}`);
+                showToast('Tersimpan.', 'success');
+                return true;
+            }).catch(err => { showToast('Gagal menyimpan: ' + ((err && err.message) || err), 'error'); return false; });
+        }
+        const nonNeg = id => { const v = Math.round(Number(document.getElementById(id).value) || 0); return v > 0 ? v : 0; };
+
+        function openJemaatModal(title, html, ctx) {
+            jemaatModalCtx = ctx;
+            document.getElementById('jemaatModalTitle').innerHTML = title;
+            document.getElementById('jemaatFormBody').innerHTML = html;
+            document.getElementById('jemaatModal').style.display = 'flex';
+        }
+        function closeJemaatModal() { document.getElementById('jemaatModal').style.display = 'none'; jemaatModalCtx = null; }
+
+        function openJemaatMonth(k) {
+            if (!canEditJemaat(jemaatSel)) return;
+            const r = (jemaatData(jemaatSel, jemaatYear).monthly || {})[k] || {};
+            const i = MONTH_KEYS.indexOf(k);
+            openJemaatModal(`<i class="fas fa-calendar-check"></i> ${MONTH_NAMES[i]} ${escapeHtml(jemaatYear)} – ${escapeHtml(JEMAAT_NAME[jemaatSel])}`, `
+                <div class="jemaat-form-grid">
+                    <div class="form-group"><label>Jumlah kebaktian SM</label><input type="number" min="0" step="1" id="jmServices" value="${Number(r.services) || ''}" placeholder="mis. 4"></div>
+                    <div class="form-group"><label>Rata-rata anak hadir</label><input type="number" min="0" step="1" id="jmChildren" value="${Number(r.children) || ''}"></div>
+                    <div class="form-group"><label>Rata-rata guru hadir</label><input type="number" min="0" step="1" id="jmTeachers" value="${Number(r.teachers) || ''}"></div>
+                </div>
+                <div class="form-group"><label>Kegiatan lain bulan ini</label><textarea id="jmActivities" rows="3" placeholder="Contoh: latihan koor untuk Pesparawi, kunjungan anak sakit">${escapeHtml(r.activities || '')}</textarea></div>
+                <div class="form-group"><label>Catatan / kendala</label><textarea id="jmNotes" rows="2">${escapeHtml(r.notes || '')}</textarea></div>
+                ${Object.keys(r).length ? '<label class="budget-check"><input type="checkbox" id="jmClear"> Kosongkan laporan bulan ini</label>' : ''}`, { kind: 'month', key: k });
+        }
+
+        function openJemaatPart(pid) {
+            if (!canEditJemaat(jemaatSel)) return;
+            const p = jemaatPrograms(jemaatYear).find(x => Number(x.id) === Number(pid));
+            if (!p) return;
+            const r = (jemaatData(jemaatSel, jemaatYear).participation || {})[p.id] || {};
+            openJemaatModal(`<i class="fas fa-people-group"></i> ${escapeHtml(p.title)}`, `
+                <p class="jemaat-muted" style="margin-bottom:10px">Peserta dari <strong>${escapeHtml(JEMAAT_NAME[jemaatSel])}</strong>${p.date ? ' · ' + escapeHtml(p.date) : ''}</p>
+                <div class="jemaat-form-grid">
+                    <div class="form-group"><label>Anak yang ikut</label><input type="number" min="0" step="1" id="jpChildren" value="${Number(r.children) || ''}"></div>
+                    <div class="form-group"><label>Guru yang ikut</label><input type="number" min="0" step="1" id="jpTeachers" value="${Number(r.teachers) || ''}"></div>
+                </div>
+                <div class="form-group"><label>Catatan</label><textarea id="jpNotes" rows="2" placeholder="Contoh: Juara 2 Vocal Group">${escapeHtml(r.notes || '')}</textarea></div>`, { kind: 'part', id: p.id, title: p.title });
+        }
+
+        function openJemaatCash() {
+            if (!canEditJemaat(jemaatSel)) return;
+            const today = new Date();
+            const def = String(today.getFullYear()) === String(jemaatYear) ? today.toISOString().slice(0, 10) : `${jemaatYear}-01-01`;
+            openJemaatModal(`<i class="fas fa-coins"></i> Catat Kas SM – ${escapeHtml(JEMAAT_NAME[jemaatSel])}`, `
+                <div class="jemaat-form-grid">
+                    <div class="form-group"><label>Tanggal *</label><input type="date" id="jcDate" required value="${def}"></div>
+                    <div class="form-group"><label>Jenis *</label><select id="jcKind"><option value="in">Pemasukan</option><option value="out">Pengeluaran</option></select></div>
+                    <div class="form-group"><label>Jumlah (Rp) *</label><input type="number" min="1" step="1" id="jcAmount" required></div>
+                </div>
+                <div class="form-group"><label>Keterangan *</label><input type="text" id="jcDesc" required placeholder="Contoh: Persembahan SM Minggu I / Beli hadiah Natal"></div>`, { kind: 'cash' });
+        }
+
+        function saveJemaatForm(e) {
+            e.preventDefault();
+            const ctx = jemaatModalCtx;
+            if (!ctx) return;
+            let done;
+            if (ctx.kind === 'month') {
+                const label = `laporan ${MONTH_NAMES[MONTH_KEYS.indexOf(ctx.key)]}`;
+                const clear = document.getElementById('jmClear');
+                if (clear && clear.checked) done = jemaatSave('monthly/' + ctx.key, null, 'hapus', label);
+                else {
+                    const v = { services: nonNeg('jmServices'), children: nonNeg('jmChildren'), teachers: nonNeg('jmTeachers'),
+                        activities: document.getElementById('jmActivities').value.trim(), notes: document.getElementById('jmNotes').value.trim() };
+                    if (!v.services && !v.children && !v.teachers && !v.activities && !v.notes) { showToast('Isi minimal satu kolom.', 'error'); return; }
+                    const existed = !!(jemaatData(jemaatSel, jemaatYear).monthly || {})[ctx.key];
+                    done = jemaatSave('monthly/' + ctx.key, jemaatStamp(v), existed ? 'ubah' : 'tambah', label);
+                }
+            } else if (ctx.kind === 'part') {
+                const v = { children: nonNeg('jpChildren'), teachers: nonNeg('jpTeachers'), notes: document.getElementById('jpNotes').value.trim(), title: ctx.title };
+                const empty = !v.children && !v.teachers && !v.notes;
+                done = jemaatSave('participation/' + ctx.id, empty ? null : jemaatStamp(v), empty ? 'hapus' : 'ubah', `peserta ${ctx.title}`);
+            } else if (ctx.kind === 'cash') {
+                const amount = Math.round(Number(document.getElementById('jcAmount').value) || 0);
+                const desc = document.getElementById('jcDesc').value.trim();
+                const date = document.getElementById('jcDate').value;
+                if (amount <= 0 || !desc || !date) { showToast('Tanggal, jumlah, dan keterangan wajib diisi.', 'error'); return; }
+                const kind = document.getElementById('jcKind').value === 'out' ? 'out' : 'in';
+                const id = 'c' + Date.now() + Math.random().toString(36).slice(2, 6);
+                done = jemaatSave('cash/' + id, { date, kind, amount, desc, by: currentUserName(), at: new Date().toISOString() }, 'tambah',
+                    `kas ${kind === 'in' ? 'masuk' : 'keluar'} ${rupiah(amount)} – ${desc}`);
+            }
+            Promise.resolve(done).then(ok => { if (ok) closeJemaatModal(); });
+        }
+
+        function saveJemaatProfile(e) {
+            e.preventDefault();
+            jemaatSave('profile', jemaatStamp({ teachers: nonNeg('jemaatTeachers'), children: nonNeg('jemaatChildren'), notes: document.getElementById('jemaatProfileNotes').value.trim() }), 'ubah', 'jumlah guru & anak');
+        }
+
+        function deleteJemaatCash(id) {
+            const t = (jemaatData(jemaatSel, jemaatYear).cash || {})[id];
+            if (!t || !confirm(`Hapus catatan kas "${t.desc}" (${rupiah(t.amount)})?`)) return;
+            jemaatSave('cash/' + id, null, 'hapus', `kas ${t.desc} ${rupiah(t.amount)}`);
+        }
+
+        // ---- Unduh Excel (pengurus) ----
+        function downloadJemaatExcel() {
+            if (!isPengurus()) return;
+            if (typeof XLSX === 'undefined') { showToast('Pustaka Excel belum termuat. Periksa koneksi internet.', 'error'); return; }
+            const y = jemaatYear || String(getDisplayYear());
+            const wb = XLSX.utils.book_new();
+            const add = (name, aoa, widths) => { const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = widths.map(w => ({ wch: w })); XLSX.utils.book_append_sheet(wb, ws, name); };
+            add('Rekap', [[`Rekap Laporan Jemaat ${y} – Seksi Sekolah Minggu GKPS Resort Tangerang`], [],
+                ['Jemaat', 'Guru terdaftar', 'Anak terdaftar', 'Laporan bulanan terisi', 'Jumlah kebaktian SM', 'Rata-rata anak hadir', 'Rata-rata guru hadir', 'Peserta anak (program Resort)', 'Peserta guru (program Resort)', 'Kas masuk', 'Kas keluar', 'Saldo kas']]
+                .concat(JEMAAT_LIST.map(j => { const s = jemaatSummary(j.id, y); return [j.name, s.teachers, s.children, s.months, s.services, s.avgChildren, s.avgTeachers, s.partChildren, s.partTeachers, s.cashIn, s.cashOut, s.cash]; })),
+                [22, 10, 10, 12, 12, 12, 12, 14, 14, 14, 14, 14]);
+            const monthly = [['Jemaat', 'Bulan', 'Kebaktian SM', 'Rata-rata anak hadir', 'Rata-rata guru hadir', 'Kegiatan lain', 'Catatan', 'Diisi oleh']];
+            JEMAAT_LIST.forEach(j => { const m = jemaatData(j.id, y).monthly || {}; MONTH_KEYS.forEach((k, i) => { const r = m[k]; if (r) monthly.push([j.name, MONTH_NAMES[i], r.services || 0, r.children || 0, r.teachers || 0, r.activities || '', r.notes || '', r.updatedBy || '']); }); });
+            add('Laporan Bulanan', monthly, [22, 11, 12, 12, 12, 40, 30, 16]);
+            const progs = jemaatPrograms(y);
+            const part = [['Program'].concat(JEMAAT_LIST.map(j => j.name)).concat(['Total'])];
+            progs.forEach(p => { const vals = JEMAAT_LIST.map(j => { const x = (jemaatData(j.id, y).participation || {})[p.id] || {}; return (Number(x.children) || 0) + (Number(x.teachers) || 0); }); part.push([p.title].concat(vals).concat([vals.reduce((a, b) => a + b, 0)])); });
+            add('Partisipasi Program', part, [44].concat(JEMAAT_LIST.map(() => 14)).concat([10]));
+            const cash = [['Jemaat', 'Tanggal', 'Jenis', 'Jumlah', 'Keterangan', 'Dicatat oleh']];
+            JEMAAT_LIST.forEach(j => Object.values(jemaatData(j.id, y).cash || {}).sort((a, b) => String(a.date).localeCompare(String(b.date)))
+                .forEach(t => cash.push([j.name, t.date, t.kind === 'in' ? 'Masuk' : 'Keluar', Number(t.amount) || 0, t.desc || '', t.by || ''])));
+            add('Kas SM', cash, [22, 12, 9, 14, 40, 16]);
+            XLSX.writeFile(wb, `Laporan_Jemaat_GSM_${y}.xlsx`);
+        }
+
+        function jemaatHasData(y) {
+            return JEMAAT_LIST.some(j => { const s = jemaatSummary(j.id, y); return s.months || s.teachers || s.children || s.programs || s.cashIn || s.cashOut; });
+        }
+
         // ==================== PERBANDINGAN ANTAR TAHUN ====================
         // Membandingkan capaian KPI, kegiatan, dan anggaran dua tahun: tahun aktif dan/atau tahun dari Arsip.
         const COMPARE_ROWS = [
@@ -9078,7 +9550,7 @@
             const meetings = active ? meetingsData.slice() : fromArchive('meeting');
             const notulen = notulenData.filter(n => n && String(n.date || '').startsWith(y) && (n.status === 'published' || isAdmin))
                 .sort((a, b) => String(a.date).localeCompare(String(b.date)));
-            const budget = currentUserRole && budgetAll && budgetAll[y] ? budgetCalc(budgetAll[y]) : null;
+            const budget = isPengurus() && budgetAll && budgetAll[y] ? budgetCalc(budgetAll[y]) : null;
             return { year: y, active, programs, finance, meetings, notulen, budget };
         }
 
@@ -9099,7 +9571,7 @@
         }
 
         function openReportModal() {
-            if (!currentUserRole) { showToast('Laporan tahunan hanya untuk pengurus. Silakan login.', 'error'); return; }
+            if (!isPengurus()) { showToast('Laporan tahunan hanya untuk pengurus. Silakan login.', 'error'); return; }
             const ys = reportYears();
             if (!ys.length) { showToast('Belum ada data untuk dilaporkan.', 'error'); return; }
             const sel = document.getElementById('reportYear');
@@ -9119,6 +9591,10 @@
             const cmpBox = document.getElementById('reportIncCompare');
             cmpBox.disabled = !prev; cmpBox.checked = !!prev;
             document.getElementById('reportCompareLabel').textContent = prev ? `Perbandingan dengan tahun ${prev}` : 'Perbandingan dengan tahun sebelumnya (belum ada data tahun sebelumnya)';
+            const hasJ = jemaatHasData(d.year);
+            const jBox = document.getElementById('reportIncJemaat');
+            jBox.disabled = !hasJ; jBox.checked = hasJ;
+            document.getElementById('reportJemaatLabel').textContent = hasJ ? 'Laporan per jemaat' : 'Laporan per jemaat (belum ada laporan jemaat untuk tahun ini)';
             document.getElementById('reportPreview').innerHTML = `
                 <li>${d.programs.length} program</li>
                 <li>${d.finance.length} kegiatan keuangan</li>
@@ -9135,7 +9611,7 @@
 
         function generateAnnualReport(e) {
             if (e) e.preventDefault();
-            if (!currentUserRole) return;
+            if (!isPengurus()) return;
             if (!window.jspdf || !window.jspdf.jsPDF) { showToast('Pustaka PDF belum termuat. Periksa koneksi internet lalu coba lagi.', 'error'); return; }
             const year = document.getElementById('reportYear').value;
             const inc = {
@@ -9143,7 +9619,8 @@
                 finance: document.getElementById('reportIncFinance').checked,
                 meetings: document.getElementById('reportIncMeetings').checked,
                 budget: document.getElementById('reportIncBudget').checked,
-                compare: document.getElementById('reportIncCompare').checked
+                compare: document.getElementById('reportIncCompare').checked,
+                jemaat: document.getElementById('reportIncJemaat').checked
             };
             const d = reportData(year);
             const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
@@ -9295,6 +9772,31 @@
                     });
                 });
                 para(`Saldo kas per ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}: ${rp(b.cash)} (dari ${b.tx.length} transaksi tercatat).`, 10, INK, 'bold');
+            }
+
+            if (inc.jemaat && jemaatHasData(year)) {
+                heading(`${sec++}. Laporan per Jemaat`);
+                const rows = JEMAAT_LIST.map(j => ({ j, s: jemaatSummary(j.id, year) }));
+                const n = v => (Number(v) ? fmtNum(v) : '-');
+                const tot = k => rows.reduce((a, r) => a + r.s[k], 0);
+                table({
+                    head: [['Jemaat', 'Guru', 'Anak', 'Laporan bulanan', 'Rata-rata anak hadir', 'Rata-rata guru hadir', 'Peserta program Resort', 'Saldo kas SM']],
+                    body: rows.map(({ j, s }) => [j.name, n(s.teachers), n(s.children), `${s.months}/12`, n(s.avgChildren), n(s.avgTeachers), n(s.partChildren + s.partTeachers), s.cashIn || s.cashOut ? rp(s.cash) : '-'])
+                        .concat([[{ content: 'Total Resort', styles: { fontStyle: 'bold' } }, n(tot('teachers')), n(tot('children')), '', n(tot('avgChildren')), n(tot('avgTeachers')), n(tot('partChildren') + tot('partTeachers')), rp(tot('cash'))]]),
+                    columnStyles: { 0: { cellWidth: 34 }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' }, 6: { halign: 'right' }, 7: { halign: 'right', cellWidth: 28 } }
+                });
+                const progs = jemaatPrograms(year).map(p => ({ p, vals: JEMAAT_LIST.map(j => { const x = (jemaatData(j.id, year).participation || {})[p.id] || {}; return (Number(x.children) || 0) + (Number(x.teachers) || 0); }) }))
+                    .filter(r => r.vals.some(v => v > 0));
+                if (progs.length) {
+                    space(14);
+                    doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.text('Peserta program Resort per jemaat (anak + guru)', M, y); y += 2.5;
+                    table({
+                        head: [['Program'].concat(JEMAAT_LIST.map(j => j.name.replace('GKPS ', ''))).concat(['Total'])],
+                        body: progs.map(r => [clean(r.p.title)].concat(r.vals.map(n)).concat([n(r.vals.reduce((a, b) => a + b, 0))])),
+                        styles: { font: 'helvetica', fontSize: 8, cellPadding: 1.5, textColor: INK, lineColor: [209, 213, 219], lineWidth: 0.2, halign: 'right' },
+                        columnStyles: { 0: { cellWidth: 52, halign: 'left' } }
+                    });
+                }
             }
 
             // Tanda tangan
