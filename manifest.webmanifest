@@ -1,0 +1,23 @@
+{
+  "name": "GSM Planner - GKPS Resort Tangerang",
+  "short_name": "GSM Planner",
+  "description": "Program kerja, kalender, anggaran, dan notulen Seksi Sekolah Minggu GKPS Resort Tangerang",
+  "id": "/",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFFFFF",
+  "theme_color": "#4F46E5",
+  "lang": "id",
+  "dir": "ltr",
+  "categories": ["productivity", "lifestyle"],
+  "icons": [
+    { "src": "/LOGO-GKPS-ASLI-1.png", "sizes": "192x192 512x512 600x600", "type": "image/png", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Kalender", "short_name": "Kalender", "url": "/?view=calendar", "icons": [{ "src": "/LOGO-GKPS-ASLI-1.png", "sizes": "192x192" }] },
+    { "name": "Program", "short_name": "Program", "url": "/?view=programs", "icons": [{ "src": "/LOGO-GKPS-ASLI-1.png", "sizes": "192x192" }] },
+    { "name": "Anggaran", "short_name": "Anggaran", "url": "/?view=budget", "icons": [{ "src": "/LOGO-GKPS-ASLI-1.png", "sizes": "192x192" }] }
+  ]
+}

@@ -4,6 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#4F46E5">
+    <meta name="description" content="Program kerja, kalender, anggaran, dan notulen Seksi Sekolah Minggu GKPS Resort Tangerang">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/LOGO-GKPS-ASLI-1.png">
+    <link rel="apple-touch-icon" href="/LOGO-GKPS-ASLI-1.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="GSM Planner">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="application-name" content="GSM Planner">
     <script>
         // Terapkan tema terakhir yang tersimpan di perangkat sebelum halaman digambar (mencegah warna berkedip)
         try {
@@ -1948,6 +1957,26 @@
             cursor: not-allowed;
         }
 
+        /* ===== Pasang aplikasi & pembaruan ===== */
+        .install-btn { background: #EEF2FF; color: var(--primary); font-weight: 600; box-shadow: inset 0 0 0 1.5px #C7D2FE; }
+        .reload-btn.has-update { position: relative; }
+        .reload-btn.has-update::after { content: ''; position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: #F59E0B; }
+        .reload-btn.spinning i { animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .update-banner { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 3000; background: #1F2937; color: white; border-radius: 12px; padding: 10px 12px 10px 16px; display: flex; gap: 12px; align-items: center; box-shadow: 0 8px 24px rgba(0,0,0,0.25); font-size: 0.9rem; max-width: calc(100% - 24px); }
+        .update-banner .update-now { border: none; background: #F59E0B; color: #1F2937; font-weight: 700; border-radius: 8px; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
+        .update-banner .update-later { border: none; background: none; color: #D1D5DB; font-size: 1.3rem; cursor: pointer; line-height: 1; }
+        .offline-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 3000; background: #B45309; color: white; text-align: center; font-size: 0.85rem; padding: 6px 10px; }
+        .install-status { font-weight: 600; margin-bottom: 10px; }
+        .install-now { margin-bottom: 12px; }
+        .install-guide { border: 1px solid #E5E7EB; border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; background: white; }
+        .install-guide summary { cursor: pointer; font-weight: 600; color: var(--primary); }
+        .install-guide ol { margin: 8px 0 4px 20px; font-size: 0.88rem; line-height: 1.6; }
+        .install-other { font-size: 0.8rem; color: var(--text-light); margin: 12px 0 6px; }
+        .app-version { font-size: 0.78rem; opacity: 0.75; margin-top: 14px; }
+        .app-version a { color: inherit; text-decoration: underline; }
+        @media (max-width: 768px) { .reload-btn .reload-label { display: none; } }
+
         .report-preview { margin: 0 0 14px 18px; font-size: 0.88rem; color: var(--text-light); line-height: 1.6; }
 
         /* ===== Pengingat WhatsApp & Kegiatan Terdekat ===== */
@@ -2851,12 +2880,12 @@
 
     <header class="header">
         <div class="header-top-wrapper">
-            <img src="LOGO-GKPS-ASLI-1.png" alt="Logo GKPS" class="logo-gkps" onerror="this.src='https://via.placeholder.com/110?text=GKPS'">
+            <img src="LOGO-GKPS-ASLI-1.png" alt="Logo GKPS" class="logo-gkps" onerror="this.onerror=null; this.style.visibility='hidden'">
             <div class="header-text">
                 <h1>GSM Planner</h1>
                 <p>GKPS Resort Tangerang</p>
             </div>
-            <img src="logo-tema-gkps.jpg" alt="Logo Tema GKPS" class="logo-tema" onerror="this.src='https://via.placeholder.com/110?text=TEMA'">
+            <img src="logo-tema-gkps.jpg" alt="Logo Tema GKPS" class="logo-tema" onerror="this.onerror=null; this.style.visibility='hidden'">
         </div>
         
         <div class="theme-box">
@@ -2878,6 +2907,8 @@
             <li><button class="nav-btn admin-only" id="archiveNavBtn" onclick="showView('archive', event)"><i class="fas fa-box-archive"></i> Arsip</button></li>
             <li><button class="nav-btn admin-only" id="historyNavBtn" onclick="showView('history', event)"><i class="fas fa-clock-rotate-left"></i> Riwayat</button></li>
             <li><button class="nav-btn super-admin-only" id="usersNavBtn" onclick="showView('users', event)"><i class="fas fa-users-cog"></i> Users</button></li>
+            <li><button class="nav-btn install-btn" id="installBtn" onclick="openInstallModal()" title="Pasang GSM Planner di perangkat ini"><i class="fas fa-download"></i> Pasang Aplikasi</button></li>
+            <li><button class="nav-btn reload-btn" id="reloadAppBtn" onclick="reloadApp()" title="Muat ulang dan ambil versi terbaru" aria-label="Muat ulang aplikasi"><i class="fas fa-rotate"></i><span class="reload-label"> Muat ulang</span></button></li>
         </ul>
         <div class="search-bar" role="search">
             <i class="fas fa-search search-icon"></i>
@@ -3662,6 +3693,30 @@
         </div>
     </div>
 
+    <div class="update-banner" id="updateBanner" role="status" style="display: none;">
+        <span><i class="fas fa-circle-arrow-up"></i> Versi baru GSM Planner tersedia.</span>
+        <button type="button" class="update-now" onclick="reloadApp()">Muat ulang sekarang</button>
+        <button type="button" class="update-later" onclick="hideUpdateBanner()" aria-label="Nanti saja">&times;</button>
+    </div>
+    <div class="offline-banner" id="offlineBanner" role="status" style="display: none;">
+        <i class="fas fa-wifi"></i> Tidak ada koneksi internet. Data terbaru akan tampil lagi setelah tersambung.
+    </div>
+
+    <div class="modal" id="installModal">
+        <div class="modal-content" style="max-width: 540px;">
+            <div class="modal-header">
+                <span class="modal-close" onclick="closeInstallModal()">&times;</span>
+                <h2><i class="fas fa-mobile-screen-button"></i> Pasang GSM Planner</h2>
+            </div>
+            <div class="modal-body">
+                <p class="install-status" id="installStatus"></p>
+                <button type="button" class="btn btn-primary install-now" id="installNow" onclick="promptInstall()" style="display: none;"><i class="fas fa-download"></i> Pasang sekarang</button>
+                <p class="wa-hint">Setelah dipasang, GSM Planner terbuka seperti aplikasi biasa dari layar utama, Dock, atau menu Start, tanpa kolom alamat browser. Pembaruan masuk otomatis; bila ada versi baru, tekan <strong>Muat ulang</strong>.</p>
+                <div id="installGuides"></div>
+            </div>
+        </div>
+    </div>
+
     <div class="modal" id="reportModal">
         <div class="modal-content" style="max-width: 480px;">
             <div class="modal-header">
@@ -3973,6 +4028,7 @@
             </div>
         </div>
 
+        <p class="app-version">GSM Planner versi <span id="appVersion"></span> · <a href="#" onclick="reloadApp(); return false;">Periksa pembaruan</a></p>
         <div class="admin-login-trigger" onclick="openLoginModal()" title="Login Portal">
             <i class="fas fa-lock"></i>
         </div>
@@ -4405,6 +4461,7 @@
                 document.body.classList.add('theme-animated');
             }
             setupAdminTrigger();
+            setupPwa();
             
             // Mulai dengan data kosong dan tampilan "Memuat data..." sampai Firebase menjawab.
             // (Data contoh bawaan hanya dipakai bila database benar-benar masih kosong.)
@@ -8470,6 +8527,208 @@
             const ls = c.lines.filter(l => (l.links || []).some(k => k.type === type && Number(k.id) === Number(id)));
             if (!ls.length) return null;
             return ls.map(l => ({ title: l.title, section: l.section, plan: c.plan.get(l.id) || 0, actual: c.actual.get(l.id) || 0 }));
+        }
+
+        // ==================== PASANG APLIKASI & PEMBARUAN ====================
+        // Aplikasi bisa dipasang (PWA) di Android, iPhone/iPad, Huawei, Windows, Mac, dan Linux.
+        // Pembaruan: setiap beberapa menit aplikasi memeriksa apakah index.html di server berubah;
+        // bila ya, muncul tombol "Muat ulang". Tombol ⟳ di menu juga memuat versi terbaru kapan saja.
+        const APP_VERSION = '28 Desember 2026';
+        let deferredInstallPrompt = null;
+        let swRegistration = null;
+        let versionBaseline = null;
+        let updateAvailable = false;
+
+        function isStandalone() {
+            return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+        }
+
+        function detectPlatform() {
+            const ua = navigator.userAgent || '';
+            const isIPadOS = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+            if (/iPhone|iPod/.test(ua)) return 'iphone';
+            if (/iPad/.test(ua) || isIPadOS) return 'ipad';
+            if (/HuaweiBrowser|HarmonyOS|HMSCore|HUAWEI|Honor/i.test(ua)) return 'huawei';
+            if (/Android/.test(ua)) return 'android';
+            if (/Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua)) return 'mac-safari';
+            if (/Firefox/.test(ua)) return 'firefox';
+            return 'desktop';
+        }
+
+        const INSTALL_GUIDES = {
+            android: { title: 'HP / Tablet Android (Chrome, Edge, Samsung Internet)', steps: ['Tekan tombol <strong>Pasang Aplikasi</strong> di atas, lalu <strong>Instal</strong>.', 'Bila tombol tidak memunculkan jendela: buka menu <strong>⋮</strong> di kanan atas browser, pilih <strong>Instal aplikasi</strong> atau <strong>Tambahkan ke layar utama</strong>.', 'Ikon GSM Planner muncul di layar utama dan daftar aplikasi.'] },
+            huawei: { title: 'HP / Tablet Huawei (Huawei Browser atau Petal)', steps: ['Buka situs ini di <strong>Huawei Browser</strong>.', 'Tekan ikon menu (<strong>☰</strong> atau <strong>⋮</strong>) di bagian bawah atau kanan atas.', 'Pilih <strong>Tambahkan ke layar utama</strong> (<em>Add to home screen</em>), lalu <strong>Tambahkan</strong>.', 'Bila Chrome terpasang di HP Huawei, cara HP Android juga bisa dipakai.'] },
+            iphone: { title: 'iPhone (Safari)', steps: ['Buka situs ini di <strong>Safari</strong>.', 'Tekan tombol <strong>Bagikan</strong> (kotak dengan panah ke atas) di bagian bawah layar.', 'Gulir ke bawah, pilih <strong>Tambah ke Layar Utama</strong> (<em>Add to Home Screen</em>).', 'Tekan <strong>Tambah</strong>. Ikon GSM Planner muncul di layar utama.'] },
+            ipad: { title: 'iPad (Safari)', steps: ['Buka situs ini di <strong>Safari</strong>.', 'Tekan tombol <strong>Bagikan</strong> (kotak dengan panah ke atas) di kanan atas.', 'Pilih <strong>Tambah ke Layar Utama</strong> (<em>Add to Home Screen</em>), lalu <strong>Tambah</strong>.'] },
+            'mac-safari': { title: 'Mac (Safari)', steps: ['Di Safari, buka menu <strong>File</strong> (Arsip) di bagian atas layar.', 'Pilih <strong>Add to Dock</strong> (Tambahkan ke Dock), lalu <strong>Add</strong>.', 'GSM Planner muncul di Dock dan Launchpad. (Perlu macOS Sonoma atau lebih baru; di versi lama pakai Chrome atau Edge.)'] },
+            desktop: { title: 'Laptop / PC Windows, Mac, Linux (Chrome atau Edge)', steps: ['Tekan tombol <strong>Pasang Aplikasi</strong> di atas, lalu <strong>Instal</strong>.', 'Atau klik ikon <strong>pasang</strong> (monitor dengan panah) di ujung kanan kolom alamat.', 'Di Edge juga bisa lewat menu <strong>…</strong> → <strong>Aplikasi</strong> → <strong>Instal situs ini sebagai aplikasi</strong>.', 'GSM Planner terbuka di jendela sendiri dan ada di menu Start / Launchpad.'] },
+            firefox: { title: 'Firefox', steps: ['Firefox di komputer belum bisa memasang aplikasi web. Buka situs ini di <strong>Chrome</strong> atau <strong>Edge</strong>, lalu ikuti cara Laptop / PC.', 'Di HP Android, Firefox bisa: menu <strong>⋮</strong> → <strong>Instal</strong>.'] }
+        };
+
+        function guideHtml(key, open) {
+            const g = INSTALL_GUIDES[key];
+            return `<details class="install-guide" ${open ? 'open' : ''}><summary>${g.title}</summary><ol>${g.steps.map(s => `<li>${s}</li>`).join('')}</ol></details>`;
+        }
+
+        function openInstallModal() {
+            const p = detectPlatform();
+            const canPrompt = !!deferredInstallPrompt;
+            document.getElementById('installNow').style.display = canPrompt ? '' : 'none';
+            document.getElementById('installStatus').innerHTML = isStandalone()
+                ? '<i class="fas fa-check-circle"></i> GSM Planner sudah terpasang dan sedang dibuka sebagai aplikasi.'
+                : canPrompt ? 'Perangkat ini bisa langsung memasang GSM Planner.' : 'Ikuti langkah untuk perangkat Anda di bawah ini.';
+            const order = [p].concat(Object.keys(INSTALL_GUIDES).filter(k => k !== p));
+            document.getElementById('installGuides').innerHTML = guideHtml(order[0], true) +
+                `<p class="install-other">Perangkat lain:</p>` + order.slice(1).map(k => guideHtml(k, false)).join('');
+            document.getElementById('installModal').style.display = 'flex';
+        }
+
+        function closeInstallModal() { document.getElementById('installModal').style.display = 'none'; }
+
+        async function promptInstall() {
+            if (!deferredInstallPrompt) { openInstallModal(); return; }
+            const ev = deferredInstallPrompt;
+            deferredInstallPrompt = null;
+            ev.prompt();
+            try {
+                const choice = await ev.userChoice;
+                if (choice && choice.outcome === 'accepted') { closeInstallModal(); showToast('GSM Planner sedang dipasang', 'success'); }
+            } catch (e) { /* abaikan */ }
+            updateInstallButton();
+        }
+
+        function updateInstallButton() {
+            const b = document.getElementById('installBtn');
+            if (b) b.style.display = isStandalone() ? 'none' : '';
+            const r = document.getElementById('reloadAppBtn');
+            if (r) r.classList.toggle('standalone', isStandalone());
+        }
+
+        window.addEventListener('beforeinstallprompt', e => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            updateInstallButton();
+        });
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            updateInstallButton();
+            showToast('GSM Planner terpasang. Buka dari layar utama atau menu aplikasi.', 'success');
+        });
+
+        // ---- Pembaruan ----
+        async function fetchVersionSignature() {
+            const url = location.pathname + '?versi=' + Date.now();
+            try {
+                const head = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+                const tag = head.headers.get('etag') || head.headers.get('last-modified');
+                if (head.ok && tag) return tag;
+            } catch (e) { /* lanjut ke cara kedua */ }
+            try {
+                const res = await fetch(url, { cache: 'no-store' });
+                if (!res.ok) return null;
+                const text = await res.text();
+                if (window.crypto && crypto.subtle) {
+                    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+                    return [...new Uint8Array(buf)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+                }
+                return String(text.length);
+            } catch (e) { return null; }
+        }
+
+        async function checkForUpdate() {
+            if (!/^https?:$/.test(location.protocol) || !navigator.onLine) return false;
+            if (swRegistration) swRegistration.update().catch(() => {});
+            const sig = await fetchVersionSignature();
+            if (!sig) return false;
+            if (!versionBaseline) { versionBaseline = sig; return false; }
+            if (sig !== versionBaseline) { showUpdateBanner(); return true; }
+            return false;
+        }
+
+        function showUpdateBanner() {
+            updateAvailable = true;
+            const b = document.getElementById('updateBanner');
+            if (b) b.style.display = 'flex';
+            const r = document.getElementById('reloadAppBtn');
+            if (r) r.classList.add('has-update');
+        }
+
+        function hideUpdateBanner() {
+            const b = document.getElementById('updateBanner');
+            if (b) b.style.display = 'none';
+        }
+
+        // Muat versi terbaru: aktifkan service worker baru (bila ada), lalu muat ulang halaman
+        async function reloadApp() {
+            const r = document.getElementById('reloadAppBtn');
+            if (r) r.classList.add('spinning');
+            try {
+                if (!swRegistration && 'serviceWorker' in navigator) swRegistration = await navigator.serviceWorker.getRegistration().catch(() => null) || null;
+                if (swRegistration) {
+                    await swRegistration.update().catch(() => {});
+                    const waiting = swRegistration.waiting;
+                    if (waiting) {
+                        let done = false;
+                        navigator.serviceWorker.addEventListener('controllerchange', () => { if (!done) { done = true; location.reload(); } });
+                        waiting.postMessage({ type: 'SKIP_WAITING' });
+                        setTimeout(() => { if (!done) { done = true; location.reload(); } }, 2500);
+                        return;
+                    }
+                }
+            } catch (e) { /* tetap muat ulang */ }
+            location.reload();
+        }
+
+        function setupPwa() {
+            updateInstallButton();
+            const v = document.getElementById('appVersion');
+            if (v) v.textContent = APP_VERSION;
+            if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+                navigator.serviceWorker.register('/sw.js').then(reg => {
+                    swRegistration = reg;
+                    if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner();
+                    reg.addEventListener('updatefound', () => {
+                        const nw = reg.installing;
+                        if (!nw) return;
+                        nw.addEventListener('statechange', () => {
+                            if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdateBanner();
+                        });
+                    });
+                }).catch(err => console.warn('Service worker tidak aktif:', err && err.message));
+            }
+            // Tanda versi awal, lalu periksa berkala, saat aplikasi dibuka lagi, dan saat kembali online
+            setTimeout(checkForUpdate, 4000);
+            setInterval(checkForUpdate, 10 * 60 * 1000);
+            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForUpdate(); });
+            window.addEventListener('online', () => { hideOfflineBanner(); checkForUpdate(); });
+            window.addEventListener('offline', showOfflineBanner);
+            if (!navigator.onLine) showOfflineBanner();
+            // Sinyal paling jujur: koneksi ke database. Putus lebih dari 5 detik setelah sempat tersambung → beri tahu
+            try {
+                let wasConnected = false, offTimer = null;
+                db.ref('.info/connected').on('value', snap => {
+                    const on = !!(snap && snap.val && snap.val());
+                    clearTimeout(offTimer);
+                    if (on) { wasConnected = true; if (navigator.onLine) hideOfflineBanner(); }
+                    else if (wasConnected) offTimer = setTimeout(showOfflineBanner, 5000);
+                });
+            } catch (e) { /* abaikan */ }
+            // Pintasan aplikasi: ?view=calendar / programs / budget
+            const view = new URLSearchParams(location.search).get('view');
+            if (view && document.getElementById(view)) {
+                const go = () => { if (dataLoaded) showView(view); else setTimeout(go, 400); };
+                setTimeout(go, view === 'budget' ? 1500 : 300);
+            }
+        }
+
+        function showOfflineBanner() {
+            const b = document.getElementById('offlineBanner');
+            if (b) b.style.display = 'block';
+        }
+
+        function hideOfflineBanner() {
+            const b = document.getElementById('offlineBanner');
+            if (b) b.style.display = 'none';
         }
 
         // ==================== LAPORAN TAHUNAN (PDF) ====================
